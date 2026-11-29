@@ -1,5 +1,22 @@
 [
  {
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 6,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:22:02Z",
+  "updated": "2026-11-29T06:22:13Z",
+  "elapsed_s": 11.2,
+  "peak_mib": 204.8,
+  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46233053429",
+  "attempt": 1
+ },
+ {
   "field": "Q",
   "spaces": [
    "whole",

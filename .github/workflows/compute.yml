@@ -75,7 +75,7 @@ jobs:
           if-no-files-found: ignore
       - name: Mark cancelled
         if: cancelled() || failure()
-        env: {RID: "${{ steps.rack.outputs.id }}", STATE: "${{ cancelled() && 'cancelled' || 'failed' }}"}
+        env: {RID: "${{ steps.rack.outputs.id }}", JOB_STATUS: "${{ job.status }}"}
         run: |
           python - <<'PY'
           import json, os
@@ -84,7 +84,7 @@ jobs:
           p = Path("data/status") / (os.environ["RID"] + ".json")
           st = json.loads(p.read_text()) if p.exists() else {"id": os.environ["RID"]}
           if st.get("state") in (None, "running", "queued"):
-              st["state"] = os.environ["STATE"]
+              st["state"] = "cancelled" if os.environ["JOB_STATUS"] == "cancelled" else "failed"
               p.parent.mkdir(parents=True, exist_ok=True)
               p.write_text(json.dumps(st, indent=1) + "\n")
               write_summary(Path("data"))

@@ -1481,7 +1481,7 @@
  },
  "sym-3--chur": {
   "max_n": 30,
-  "max_j": 6
+  "max_j": 7
  },
  "sym-3--q": {
   "max_n": 30,
@@ -1495,13 +1495,13 @@
  },
  "sym-3": {
   "max_n": 30,
-  "max_j": 6,
+  "max_j": 7,
   "state": "running",
   "k": 7,
   "target_n": 30,
-  "completed_n": 0,
-  "current_n": null,
-  "updated": "2026-11-29T06:34:45Z"
+  "completed_n": 10,
+  "current_n": 10,
+  "updated": "2026-11-29T06:35:02Z"
  },
  "sym-4--chur-q": {
   "max_n": 30,

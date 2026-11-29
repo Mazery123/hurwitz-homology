@@ -1,5 +1,94 @@
 [
  {
+  "rack": "Aff8-Ta",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:36:25Z",
+  "updated": "2026-11-29T07:36:37Z",
+  "elapsed_s": 11.9,
+  "peak_mib": 21.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "A5-5A",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 26,
+  "state": "saved",
+  "started": "2026-11-29T07:35:12Z",
+  "updated": "2026-11-29T07:36:25Z",
+  "elapsed_s": 72.1,
+  "peak_mib": 119.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "A5-3A",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 10,
+  "state": "saved",
+  "started": "2026-11-29T07:34:12Z",
+  "updated": "2026-11-29T07:35:12Z",
+  "elapsed_s": 60.2,
+  "peak_mib": 628.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "A5-2A",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 18,
+  "state": "saved",
+  "started": "2026-11-29T07:33:12Z",
+  "updated": "2026-11-29T07:34:12Z",
+  "elapsed_s": 60.1,
+  "peak_mib": 192.7,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "perm-4-0-1-1-2-2-3-0-1-0-1-2-3",
+  "field": "Q",
+  "spaces": [
+   "whole"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 28,
+  "state": "saved",
+  "started": "2026-11-29T07:32:11Z",
+  "updated": "2026-11-29T07:33:11Z",
+  "elapsed_s": 60.2,
+  "peak_mib": 138.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
   "rack": "perm-4-0-1-2-3-0-1-0-1-2-3",
   "field": "Q",
   "spaces": [

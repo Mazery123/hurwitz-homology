@@ -1,7 +1,7 @@
 {
  "A5-2A--chur-q": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "A5-2A--chur": {
   "max_n": 30,
@@ -9,13 +9,13 @@
  },
  "A5-2A--q": {
   "max_n": 30,
-  "max_j": 0,
-  "state": "done",
-  "k": 0,
+  "max_j": 1,
+  "state": "saved",
+  "k": 1,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T06:37:25Z"
+  "completed_n": 18,
+  "current_n": 19,
+  "updated": "2026-11-29T07:34:12Z"
  },
  "A5-2A": {
   "max_n": 30,
@@ -29,7 +29,7 @@
  },
  "A5-3A--chur-q": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "A5-3A--chur": {
   "max_n": 30,
@@ -37,13 +37,13 @@
  },
  "A5-3A--q": {
   "max_n": 30,
-  "max_j": 0,
-  "state": "done",
-  "k": 0,
+  "max_j": 1,
+  "state": "saved",
+  "k": 1,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T06:38:18Z"
+  "completed_n": 10,
+  "current_n": 11,
+  "updated": "2026-11-29T07:35:12Z"
  },
  "A5-3A": {
   "max_n": 30,
@@ -57,7 +57,7 @@
  },
  "A5-5A--chur-q": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "A5-5A--chur": {
   "max_n": 30,
@@ -65,13 +65,13 @@
  },
  "A5-5A--q": {
   "max_n": 30,
-  "max_j": 0,
-  "state": "done",
-  "k": 0,
+  "max_j": 1,
+  "state": "saved",
+  "k": 1,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T06:39:04Z"
+  "completed_n": 26,
+  "current_n": 27,
+  "updated": "2026-11-29T07:36:25Z"
  },
  "A5-5A": {
   "max_n": 30,
@@ -95,7 +95,7 @@
  },
  "Aff8-Ta--chur-q": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "Aff8-Ta--chur": {
   "max_n": 30,
@@ -103,13 +103,13 @@
  },
  "Aff8-Ta--q": {
   "max_n": 30,
-  "max_j": 0,
+  "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:39:15Z"
+  "updated": "2026-11-29T07:36:37Z"
  },
  "Aff8-Ta": {
   "max_n": 30,
@@ -235,7 +235,7 @@
  },
  "Aff9-Ti--chur-q": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "Aff9-Ti--chur": {
   "max_n": 30,
@@ -243,13 +243,13 @@
  },
  "Aff9-Ti--q": {
   "max_n": 30,
-  "max_j": 0,
-  "state": "done",
-  "k": 0,
+  "max_j": 1,
+  "state": "running",
+  "k": 1,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T06:39:27Z"
+  "completed_n": 5,
+  "current_n": 6,
+  "updated": "2026-11-29T14:13:04Z"
  },
  "Aff9-Ti": {
   "max_n": 30,
@@ -1642,12 +1642,12 @@
  "perm-4-0-1-1-2-2-3-0-1-0-1-2-3--q": {
   "max_n": 30,
   "max_j": 1,
-  "state": "running",
+  "state": "saved",
   "k": 1,
   "target_n": 30,
-  "completed_n": 22,
-  "current_n": 23,
-  "updated": "2026-11-29T07:32:47Z"
+  "completed_n": 28,
+  "current_n": 29,
+  "updated": "2026-11-29T07:33:11Z"
  },
  "perm-4-0-1-1-2-2-3-0-1-0-1-2-3": {
   "max_n": 30,

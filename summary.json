@@ -12,11 +12,11 @@
  "sym-4": {
   "max_n": 9,
   "max_j": 4,
-  "state": "running",
+  "state": "saved",
   "k": 4,
   "target_n": 20,
   "completed_n": 8,
-  "current_n": 8,
-  "updated": "2026-11-29T05:40:15Z"
+  "current_n": 9,
+  "updated": "2026-11-29T05:40:37Z"
  }
 }

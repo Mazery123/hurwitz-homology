@@ -135,7 +135,7 @@ def report(data: Path, rid: str, max_cols: int = 40) -> str:
         out.append("\n| j \\ n | " + " | ".join(map(str, ns)) + " |")
         out.append("|---" * (len(ns) + 1) + "|")
         for j in range(k, -1, -1):
-            cells = [str(rows[str(n)][j]) if j < len(rows[str(n)]) else "" for n in ns]
+            cells = ["0" if j > n - 1 else str(rows[str(n)][j]) if j < len(rows[str(n)]) else "?" for n in ns]
             out.append(f"| **{j}** | " + " | ".join(cells) + " |")
     out.append(f"\n[table on the site](https://mazery123.github.io/hurwitz-homology/#{rid})")
     return "\n".join(out)

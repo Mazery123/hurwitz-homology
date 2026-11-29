@@ -138,6 +138,30 @@ function dispatch(ev) {
   refreshDetail();
 }
 
+async function refreshJobs() {
+  let runs;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/runs?per_page=50`);
+    if (!r.ok) throw new Error(r.status);
+    runs = (await r.json()).workflow_runs.filter(x => x.status !== "completed");
+  } catch (e) {
+    $("#jobnote").textContent = "could not load jobs from GitHub (rate limit?); retrying";
+    return;
+  }
+  const now = Date.now();
+  const rows = runs.reverse().map(x => {
+    const m = x.display_title.match(/^compute (\S+) j<=(\d+) n<=(\d+) \(attempt (\d+)\)(?: by @(\S+))?/) || [];
+    const run = x.status === "in_progress";
+    const since = new Date(run ? x.run_started_at : x.created_at).getTime();
+    return `<tr data-id="${esc(m[1] || "")}"><td>${stateBadge(run ? "running" : "queued")}</td><td><code>${esc(m[1] || x.display_title)}</code></td>` +
+      `<td>${m[2] || ""}</td><td>${m[3] || ""}</td><td><a href="${x.html_url}" target="_blank">#${m[4] || 1}</a></td>` +
+      `<td>${m[5] ? esc(m[5]) : x.actor ? esc(x.actor.login) : ""}</td><td>${fmtTime((now - since) / 1000)}${run ? "" : " waiting"}</td></tr>`;
+  });
+  $("#jobs tbody").innerHTML = rows.join("") || `<tr><td colspan="7" class="muted">no queued or running jobs</td></tr>`;
+  $("#jobcount").textContent = runs.length ? `(${runs.filter(x => x.status === "in_progress").length} running, ${runs.filter(x => x.status !== "in_progress").length} queued)` : "(none)";
+  $("#jobnote").textContent = `updated ${new Date().toLocaleTimeString()} · up to 20 jobs run at once; same rack and j run one at a time`;
+}
+
 async function init() {
   $("#filter").oninput = renderList; $("#fastonly").onchange = renderList;
   $("#racks tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr) openRack(racks.find(r => r.id === tr.dataset.id)); };
@@ -148,5 +172,7 @@ async function init() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h) await openCustom(h); else if (racks.length) openRack(racks[0]);
   setInterval(async () => { summary = await getJSON("summary.json", summary); renderList(); }, 120000);
+  $("#jobs tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr && tr.dataset.id && !e.target.closest("a")) openCustom(tr.dataset.id); };
+  refreshJobs(); setInterval(() => { if (!document.hidden) refreshJobs(); }, 90000);
 }
 init();

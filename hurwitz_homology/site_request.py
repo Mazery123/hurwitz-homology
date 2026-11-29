@@ -29,7 +29,7 @@ import re
 import sys
 import time
 from pathlib import Path
-from typing import Dict, Tuple
+from typing import Dict, List, Tuple
 
 LIMITS_FILE = Path(__file__).resolve().parent.parent / ".github" / "compute-limits.json"
 
@@ -65,7 +65,7 @@ def parse_request(body: str, comment: str = "") -> Dict[str, str]:
     except KeyError:
         raise ValueError("`space` must be Hur or CHur and `field` must be F31 or Q")
     req["auto_resume"] = "true" if req["auto_resume"].lower() in ("true", "yes", "1", "on") else "false"
-    return {k: req[k] for k in ("rack", "j", "n", "budget_minutes", "auto_resume", "space", "field")}
+    return {k: req[k] for k in ("rack", "j", "n", "budget_minutes", "auto_resume", "field")}
 
 
 def variant_key(rid: str, space: str = "whole", field: str = "F31") -> str:
@@ -136,12 +136,23 @@ def record_usage(data: Path, run_id: str, user: str, assoc: str, minutes: float,
 def report(data: Path, rid: str, max_cols: int = 40) -> str:
     """Markdown summary of a rack's status and table, for the issue comment."""
     st = json.loads((data / "status" / f"{rid}.json").read_text())
-    rows = json.loads((data / "tables" / f"{rid}.json").read_text()).get("rows", {})
     out = [f"**{st.get('state')}**: `{rid}`, j≤{st.get('k')}, completed n={st.get('completed_n')}"
            f"/{st.get('target_n')}, elapsed {st.get('elapsed_s', 0) / 60:.1f} min, "
            f"peak memory {st.get('peak_mib', 0) / 1024:.2f} GiB"]
     if st.get("message"):
         out.append(f"\n> {st['message']}")
+    base, field = (rid[:-3], "Q") if rid.endswith("--q") else (rid, "F31")
+    for sp, name in (("whole", "Hur"), ("full", "CHur")):
+        f = data / "tables" / f"{variant_key(base, sp, field)}.json"
+        if f.exists():
+            out.append(f"\n**{name}, {field}**")
+            out += _table(json.loads(f.read_text()).get("rows", {}), max_cols)
+    out.append(f"\n[table on the site](https://mazery123.github.io/hurwitz-homology/#{rid})")
+    return "\n".join(out)
+
+
+def _table(rows: dict, max_cols: int) -> List[str]:
+    out: List[str] = []
     ns = sorted(map(int, rows))[-max_cols:]
     if ns:
         k = max(len(rows[str(n)]) for n in ns) - 1
@@ -150,8 +161,7 @@ def report(data: Path, rid: str, max_cols: int = 40) -> str:
         for j in range(k, -1, -1):
             cells = ["0" if j > n - 1 else str(rows[str(n)][j]) if j < len(rows[str(n)]) else "?" for n in ns]
             out.append(f"| **{j}** | " + " | ".join(cells) + " |")
-    out.append(f"\n[table on the site](https://mazery123.github.io/hurwitz-homology/#{rid})")
-    return "\n".join(out)
+    return out
 
 
 def main(argv=None) -> int:

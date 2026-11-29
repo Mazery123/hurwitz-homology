@@ -40,3 +40,8 @@ h2{margin:0 0 4px;font-size:18px}
 #jobs tbody tr[data-id]:not([data-id=""]){cursor:pointer}
 .muted{color:#7a8190;font-size:12px}
 button.secondary{background:#fff;color:var(--acc)}
+.variants{display:flex;gap:12px;align-items:center;margin:4px 0 10px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--acc);border-radius:6px;overflow:hidden}
+.seg label{padding:3px 10px;cursor:pointer;font-size:13px}
+.seg input{display:none}
+.seg label:has(input:checked){background:var(--acc);color:#fff}

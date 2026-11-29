@@ -35,13 +35,13 @@ jobs:
         run: PYTHONPATH=. python -m hurwitz_homology.site_request parse >> "$GITHUB_OUTPUT"
       - id: quota
         if: ${{ !steps.req.outputs.error }}
-        env: {B: "${{ steps.req.outputs.budget_minutes }}", RACK: "${{ steps.req.outputs.rack }}", K: "${{ steps.req.outputs.j }}", SPACE: "${{ steps.req.outputs.space }}", FIELD: "${{ steps.req.outputs.field }}"}
+        env: {B: "${{ steps.req.outputs.budget_minutes }}", RACK: "${{ steps.req.outputs.rack }}", K: "${{ steps.req.outputs.j }}", FIELD: "${{ steps.req.outputs.field }}"}
         run: |
           rid=$(PYTHONPATH=. python -m hurwitz_homology.site_request canon data "$RACK")
           echo "rack=$rid" >> "$GITHUB_OUTPUT"
           gh run list -w compute.yml -L 200 --json displayTitle,status --jq '.[] | select(.status != "completed") | .displayTitle' > active.txt
-          if grep -qF "compute $rid $SPACE/$FIELD j<=$K " active.txt; then
-            echo "error=a job for \`$rid\` with j≤$K is (same space and field) already queued or running (they share a checkpoint); comment \`/resume\` after it finishes" >> "$GITHUB_OUTPUT"
+          if grep -qF "compute $rid $FIELD j<=$K " active.txt; then
+            echo "error=a job for \`$rid\` with j≤$K is over $FIELD already queued or running (they share a checkpoint); comment \`/resume\` after it finishes" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           active=$(grep -cF " by @$REQ_USER" active.txt || true)
@@ -59,9 +59,8 @@ jobs:
           N: ${{ steps.req.outputs.n }}
           B: ${{ steps.quota.outputs.budget_minutes }}
           A: ${{ steps.req.outputs.auto_resume }}
-          SPACE: ${{ steps.req.outputs.space }}
           FIELD: ${{ steps.req.outputs.field }}
         run: |
           gh issue reopen "$NUM" 2>/dev/null || true
           gh workflow run compute.yml -f rack="$RACK" -f k="$K" -f n="$N" -f budget_minutes="$B" \
-            -f auto_resume="$A" -f issue="$NUM" -f table="$SPACE/$FIELD" -f requester="$REQ_USER" -f assoc="$ASSOC"
+            -f auto_resume="$A" -f issue="$NUM" -f field="$FIELD" -f requester="$REQ_USER" -f assoc="$ASSOC"

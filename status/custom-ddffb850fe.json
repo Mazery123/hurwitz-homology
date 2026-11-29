@@ -10,18 +10,51 @@
  "k": 3,
  "target_n": 8,
  "completed_n": 0,
- "current_n": null,
- "sectors": null,
- "elapsed_s": 0.1,
- "mem_mib": 0,
- "peak_mib": 0,
+ "current_n": 8,
+ "sectors": "14/14",
+ "elapsed_s": 5.4,
+ "mem_mib": 41.6,
+ "peak_mib": 67.8,
  "started": "2026-11-29T15:03:35Z",
- "updated": "2026-11-29T15:03:35Z",
+ "updated": "2026-11-29T15:03:40Z",
  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46276093484",
  "attempt": 1,
  "auto_resume": false,
  "budget_minutes": 330.0,
- "weights": {},
- "message": "pass 1/2: Hur",
+ "weights": {
+  "1": {
+   "seconds": 0.0,
+   "peak_mib": 10.1
+  },
+  "2": {
+   "seconds": 0.0,
+   "peak_mib": 12.2
+  },
+  "3": {
+   "seconds": 0.0,
+   "peak_mib": 13.3
+  },
+  "4": {
+   "seconds": 0.0,
+   "peak_mib": 14.7
+  },
+  "5": {
+   "seconds": 0.1,
+   "peak_mib": 17.5
+  },
+  "6": {
+   "seconds": 0.2,
+   "peak_mib": 37.7
+  },
+  "7": {
+   "seconds": 0.4,
+   "peak_mib": 60.3
+  },
+  "8": {
+   "seconds": 0.4,
+   "peak_mib": 67.8
+  }
+ },
+ "message": "pass 2/2: CHur",
  "checkpoints": {}
 }

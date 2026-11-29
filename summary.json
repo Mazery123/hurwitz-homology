@@ -1177,13 +1177,13 @@
   "current_n": 30,
   "updated": "2026-11-29T14:51:23Z"
  },
- "custom-c7974b2b0b": {
+ "custom-ddffb850fe": {
   "max_n": 8,
   "max_j": 3,
-  "state": "done",
+  "state": "running",
   "k": 3,
   "target_n": 8,
-  "completed_n": 8,
+  "completed_n": 0,
   "current_n": 8,
   "updated": "2026-11-29T15:03:40Z"
  },
@@ -1989,12 +1989,12 @@
   "current_n": 30,
   "updated": "2026-11-29T14:54:19Z"
  },
- "custom-ddffb850fe": {
+ "custom-c7974b2b0b": {
   "state": "running",
   "k": 3,
   "target_n": 8,
   "completed_n": 0,
   "current_n": null,
-  "updated": "2026-11-29T15:03:35Z"
+  "updated": "2026-11-29T15:03:17Z"
  }
 }

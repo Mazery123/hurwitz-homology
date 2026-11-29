@@ -61,6 +61,18 @@ def parse_request(body: str, comment: str = "") -> Dict[str, str]:
     return {k: req[k] for k in ("rack", "j", "n", "budget_minutes", "auto_resume")}
 
 
+def canonical_rack(data: Path, rack: str) -> str:
+    """``racks.json`` id for an id, spec or instance name; otherwise the string itself."""
+    try:
+        racks = json.loads((data / "racks.json").read_text())
+    except (OSError, ValueError):
+        racks = []
+    for e in racks:
+        if rack in (e["id"], e.get("spec"), e.get("instance")):
+            return e["id"]
+    return rack
+
+
 def load_limits() -> Dict:
     return json.loads(LIMITS_FILE.read_text())
 
@@ -143,6 +155,9 @@ def main(argv=None) -> int:
     if argv[:1] == ["quota"]:
         budget, err = quota(Path(argv[1]), argv[2], argv[3], float(argv[4]), int(argv[5]))
         print(f"error={err}" if err else f"budget_minutes={budget:g}")
+        return 0
+    if argv[:1] == ["canon"]:
+        print(canonical_rack(Path(argv[1]), argv[2]))
         return 0
     if argv[:1] == ["usage"]:
         record_usage(Path(argv[1]), argv[2], argv[3], argv[4], float(argv[5]), argv[6])

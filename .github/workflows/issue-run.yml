@@ -10,7 +10,6 @@ permissions:
   actions: write
   issues: write
   contents: read
-concurrency: {group: issue-run, cancel-in-progress: false}
 jobs:
   dispatch:
     if: >-
@@ -31,14 +30,21 @@ jobs:
         with: {ref: data, path: data}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
+      - run: pip install -q numpy
       - id: req
         run: PYTHONPATH=. python -m hurwitz_homology.site_request parse >> "$GITHUB_OUTPUT"
       - id: quota
         if: ${{ !steps.req.outputs.error }}
-        env: {B: "${{ steps.req.outputs.budget_minutes }}"}
+        env: {B: "${{ steps.req.outputs.budget_minutes }}", RACK: "${{ steps.req.outputs.rack }}", K: "${{ steps.req.outputs.j }}"}
         run: |
-          active=$(gh run list -w compute.yml -L 100 --json displayTitle,status \
-            --jq "[.[] | select(.status != \"completed\" and (.displayTitle | endswith(\" by @$REQ_USER\")))] | length")
+          rid=$(PYTHONPATH=. python -m hurwitz_homology.site_request canon data "$RACK")
+          echo "rack=$rid" >> "$GITHUB_OUTPUT"
+          gh run list -w compute.yml -L 200 --json displayTitle,status --jq '.[] | select(.status != "completed") | .displayTitle' > active.txt
+          if grep -qF "compute $rid j<=$K " active.txt; then
+            echo "error=a job for \`$rid\` with j≤$K is already queued or running (they share a checkpoint); comment \`/resume\` after it finishes" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          active=$(grep -cF " by @$REQ_USER" active.txt || true)
           PYTHONPATH=. python -m hurwitz_homology.site_request quota data "$REQ_USER" "$ASSOC" "$B" "$active" >> "$GITHUB_OUTPUT"
       - name: Reject
         if: steps.req.outputs.error || steps.quota.outputs.error
@@ -48,7 +54,7 @@ jobs:
       - name: Dispatch
         if: ${{ !steps.req.outputs.error && steps.quota.outputs.budget_minutes }}
         env:
-          RACK: ${{ steps.req.outputs.rack }}
+          RACK: ${{ steps.quota.outputs.rack }}
           K: ${{ steps.req.outputs.j }}
           N: ${{ steps.req.outputs.n }}
           B: ${{ steps.quota.outputs.budget_minutes }}

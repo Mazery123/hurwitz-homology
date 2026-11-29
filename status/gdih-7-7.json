@@ -1,16 +1,19 @@
 {
  "id": "gdih-7-7",
+ "rack": "gdih-7-7",
+ "space": "whole",
+ "field": "F31",
  "state": "saved",
- "k": 1,
+ "k": 2,
  "target_n": 30,
- "completed_n": 4,
- "current_n": 5,
+ "completed_n": 3,
+ "current_n": 4,
  "sectors": null,
- "elapsed_s": 37.6,
- "mem_mib": 743.8,
- "peak_mib": 748.3,
- "started": "2026-11-29T05:44:52Z",
- "updated": "2026-11-29T05:45:30Z",
+ "elapsed_s": 32.7,
+ "mem_mib": 1377.3,
+ "peak_mib": 1493.5,
+ "started": "2026-11-29T06:00:27Z",
+ "updated": "2026-11-29T06:01:00Z",
  "run_url": "",
  "attempt": 1,
  "auto_resume": false,
@@ -18,19 +21,15 @@
  "weights": {
   "1": {
    "seconds": 0.0,
-   "peak_mib": 9.2
+   "peak_mib": 97.2
   },
   "2": {
-   "seconds": 0.3,
-   "peak_mib": 18.1
+   "seconds": 1.1,
+   "peak_mib": 103.8
   },
   "3": {
-   "seconds": 0.0,
-   "peak_mib": 19.6
-  },
-  "4": {
-   "seconds": 26.6,
-   "peak_mib": 748.3
+   "seconds": 0.1,
+   "peak_mib": 111.3
   }
  },
  "message": "time budget of 0.5 min reached; checkpoint saved",

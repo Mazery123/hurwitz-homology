@@ -71,9 +71,6 @@ hurwitz-homology betti --rack sym:3 -n 7
 # Only H_0..H_3, up to n = 12 (defect strip; a few seconds)
 hurwitz-homology betti --rack sym:3 -n 12 -j 3 --json s3.json
 
-# no -n: keep going until every b_j (j <= 7) is unchanged for 3 consecutive weights
-hurwitz-homology betti --rack sym:3 -j 7
-
 # Certify staircases -> (10, 2), slope 3/11, exponent <= 19/22
 hurwitz-homology staircase --from-json s3.json
 

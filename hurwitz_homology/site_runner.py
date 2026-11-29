@@ -91,6 +91,20 @@ def merge_rows(table: Dict, n: int, row: List[int]) -> None:
         rows[str(n)] = row
 
 
+def write_summary(data: Path) -> None:
+    """``summary.json``: per rack, the computed range and the state of its last run."""
+    out = {}
+    for f in sorted((data / "tables").glob("*.json")):
+        rows = load_json(f, {}).get("rows", {})
+        if rows:
+            out[f.stem] = {"max_n": max(map(int, rows)), "max_j": max(len(r) for r in rows.values()) - 1}
+    for f in sorted((data / "status").glob("*.json")):
+        st = load_json(f, {})
+        out.setdefault(f.stem, {}).update({k: st.get(k) for k in ("state", "k", "target_n", "completed_n",
+                                                                     "current_n", "updated")})
+    save_json(data / "summary.json", out)
+
+
 def git_push(data: Path, message: str) -> None:
     def git(*a, check=True):
         return subprocess.run(["git", "-C", str(data), *a], check=check,
@@ -110,8 +124,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--rack", required=True, help="racks.json id, rack spec or native instance")
     p.add_argument("--k", type=int, required=True, help="maximum homological degree j")
-    p.add_argument("--n", type=int, default=None,
-                   help="target weight (default: until every b_j, j <= k, is unchanged for 3 weights)")
+    p.add_argument("--n", type=int, required=True, help="target weight")
     p.add_argument("--data", type=Path, required=True, help="checkout of the data branch")
     p.add_argument("--checkpoint-dir", type=Path, required=True)
     p.add_argument("--budget-minutes", type=float, default=330.0)
@@ -148,8 +161,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         table["updated"] = status["updated"]
         save_json(table_path, table)
         save_json(status_path, status)
+        write_summary(data)
         if a.push and (force or time.time() - last_push >= a.interval):
-            git_push(data, f"{rid}: {status['state']} n={status['completed_n']}/{a.n or 'stable'} k={a.k}")
+            git_push(data, f"{rid}: {status['state']} n={status['completed_n']}/{a.n} k={a.k}")
             last_push = time.time()
 
     t0, last_push = time.time(), 0.0
@@ -163,12 +177,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         status["message"] = "native solver not built"
         flush(True, "failed")
         return 1
-    cmd = [str(exe), *native_args(entry, ckpt), "--k", str(a.k), "--n", str(a.n or native.ZERO_CAP),
+    cmd = [str(exe), *native_args(entry, ckpt), "--k", str(a.k), "--n", str(a.n),
            "--space", "whole", "--workers", str(a.workers or os.cpu_count() or 1),
            "--memory-gb", str(a.memory_gb or native._memory_gb()),
            "--checkpoint-dir", str(ckpt), "--no-combined", "--progress", "compact"]
-    if a.n is None:
-        cmd += ["--stable-tail", str(native.STABLE_TAIL)]
     print(" ".join(cmd), flush=True)
     flush(True)
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
@@ -209,7 +221,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             continue
         flush()
     code = proc.wait()
-    if code == 0 and not stopped and (a.n is None or status["completed_n"] >= a.n):
+    if code == 0 and not stopped and status["completed_n"] >= a.n:
         status["message"] = ""
         flush(True, "done")
         return 0

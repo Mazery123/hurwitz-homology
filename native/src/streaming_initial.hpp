@@ -12,10 +12,14 @@ public:
   progress_phase("streaming boundary reverse index",domain.blocks.size());
   int workers=domain.blocks.size()>=16?internal_workers():1;
   struct RawItem{uint32_t target;uint8_t length;uint64_t key;Entry coefficient;};
+  auto used=budget_bytes(),available=used>=memory_limit?0:memory_limit-used;
+  uint64_t max_staged=available/(4*sizeof(RawItem));
   vector<vector<RawItem>>parts(workers);
   vector<uint8_t>wide_flags(workers);
-  parallel_for(workers,workers,[&](size_t tid){
-   auto&local=parts[tid];bool local_wide=false;
+  atomic<uint64_t>staged_count{0};
+  atomic<bool>overflowed{max_staged==0};
+  if(max_staged>0)parallel_for(workers,workers,[&](size_t tid){
+   auto&local=parts[tid];bool local_wide=false;uint64_t local_added=0;
    for(size_t i=tid;i<domain.blocks.size();i+=workers){
     if((i&127)==tid)check_resources();
     auto block=domain.blocks[i];int bw=gs[block.gid].w;
@@ -24,19 +28,40 @@ public:
      if(length<=0||length>=32)throw runtime_error("streamed boundary requires positive word lengths below32");
      uint64_t key=word_offsets[length]+t.word;
      local_wide|=key>UINT32_MAX;
-     local.push_back({uint32_t(t.target),uint8_t(length),key,{block.gid,uint32_t(t.residue)}});
+     if(!overflowed.load(memory_order_relaxed)){
+      if(++local_added>=1024){
+       if(staged_count.fetch_add(local_added,memory_order_relaxed)+local_added>max_staged){overflowed.store(true,memory_order_relaxed);vector<RawItem>().swap(local);}
+       local_added=0;
+      }
+      if(!overflowed.load(memory_order_relaxed))local.push_back({uint32_t(t.target),uint8_t(length),key,{block.gid,uint32_t(t.residue)}});
+     }
     }
+   }
+   if(local_added&&!overflowed.load(memory_order_relaxed)){
+    if(staged_count.fetch_add(local_added,memory_order_relaxed)+local_added>max_staged){overflowed.store(true,memory_order_relaxed);vector<RawItem>().swap(local);}
    }
    wide_flags[tid]=local_wide;
   });
   bool wide=false;for(auto wf:wide_flags)wide|=wf!=0;
-  for(const auto&local:parts)for(const auto&it:local){offset[it.target+1]++;lengths[it.target]|=uint32_t(1)<<it.length;}
+  bool use_staged=!overflowed.load(memory_order_relaxed);
+  if(use_staged){
+   for(const auto&local:parts)for(const auto&it:local){offset[it.target+1]++;lengths[it.target]|=uint32_t(1)<<it.length;}
+  }else{
+   for(auto&local:parts)vector<RawItem>().swap(local);
+   size_t done=0;
+   for(auto block:domain.blocks){if((done++&127)==0){check_resources();progress_count(done);}for(const auto&t:boundary_terms(gs,block.gid))if(t.residue&&b.offset[t.target]>=0){int length=gs[block.gid].w-gs[t.target].w;if(length<=0||length>=32)throw runtime_error("streamed boundary requires positive word lengths below32");offset[t.target+1]++;lengths[t.target]|=uint32_t(1)<<length;wide|=word_offsets[length]+t.word>UINT32_MAX;}}
+  }
   for(size_t i=1;i<offset.size();i++)offset[i]+=offset[i-1];
   if(wide)data=vector<Source<uint64_t>>();
   visit([&](auto&sources){using Item=typename decay_t<decltype(sources)>::value_type;check_resources(offset.back()*sizeof(Item));sources.resize(offset.back());auto at=offset;
-   for(auto&local:parts){
-    for(const auto&it:local){Item item;item.key=it.key;item.coefficient=it.coefficient;sources[at[it.target]++]=item;}
-    vector<RawItem>().swap(local);
+   if(use_staged){
+    for(auto&local:parts){
+     for(const auto&it:local){Item item;item.key=it.key;item.coefficient=it.coefficient;sources[at[it.target]++]=item;}
+     vector<RawItem>().swap(local);
+    }
+   }else{
+    size_t done=0;
+    for(auto block:domain.blocks){if((done++&127)==0)check_resources();for(const auto&t:boundary_terms(gs,block.gid))if(t.residue&&b.offset[t.target]>=0){int length=gs[block.gid].w-gs[t.target].w;Item item;item.key=word_offsets[length]+t.word;item.coefficient={block.gid,uint32_t(t.residue)};sources[at[t.target]++]=item;}}
    }
    int sort_workers=internal_workers();
    parallel_for(sort_workers,sort_workers,[&](size_t tid){for(size_t i=tid;i<b.blocks.size();i+=sort_workers){if((i&1023)==tid)check_resources();auto gid=b.blocks[i].gid;sort(sources.begin()+offset[gid],sources.begin()+offset[gid+1],[](auto a,auto b){return a.key!=b.key?a.key<b.key:a.coefficient.col<b.coefficient.col;});}});

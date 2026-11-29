@@ -12,7 +12,7 @@
   <p class="lede">Betti numbers of Hurwitz spaces for finite racks, computed with the native solver from
     <a href="https://github.com/Mazery123/hurwitz-homology">hurwitz-homology</a>.
     Values over F<sub>31</sub> are upper bounds for rational Betti numbers; a zero certifies rational vanishing.</p>
-  <p class="lede">Run opens a pre-filled GitHub issue; submit it (any GitHub account) to start the job. Public runs are capped at 60 min per job, 2 h per person per week and 24 h per day in total.
+  <p class="lede">Request run opens a pre-filled GitHub issue; submit it (any GitHub account) to start the job. Public runs are capped at 60 min per job, 2 h per person per week and 24 h per day in total.
     The job posts progress and the final table on the issue; comment <code>/resume</code> to continue from a saved checkpoint.</p>
 </header>
 <details id="jobs" open>
@@ -59,8 +59,8 @@
       <label>target n <input id="rn" type="number" min="1" max="200" value="20"></label>
       <label>budget (min) <input id="rb" type="number" min="5" max="340" value="330"></label>
       <label title="when the budget runs out, start another job that resumes from the checkpoint"><input id="ra" type="checkbox"> auto-resume</label>
-      <button id="rgo" type="submit">Run</button>
-      <button id="ract" type="button" class="secondary" title="collaborators only: start the run from the Actions tab (no issue, no emails, no quota)">Private run</button>
+      <button id="rgo" type="submit" title="opens a pre-filled GitHub issue; anyone with a GitHub account can submit it">Request run</button>
+      <button id="ract" type="button" class="secondary" title="collaborators only: start the run from the Actions tab (no issue, no emails, no quota)">Start directly (collaborators)</button>
       <span id="rmsg" class="meta"></span>
     </form>
     <p class="meta">By default a job saves its checkpoint and stops when the budget runs out; running again with the same j resumes it.</p>

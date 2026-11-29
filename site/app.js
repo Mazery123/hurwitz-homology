@@ -45,7 +45,7 @@ function renderList() {
 
 function renderTable(table, status) {
   const rows = table.rows || {}, ns = Object.keys(rows).map(Number).sort((a, b) => a - b);
-  if (!ns.length) { $("#betti").innerHTML = "<tr><td>no data yet: press Run</td></tr>"; $("#tupdated").textContent = ""; return; }
+  if (!ns.length) { $("#betti").innerHTML = "<tr><td>no data yet: press Request run</td></tr>"; $("#tupdated").textContent = ""; return; }
   const maxN = ns[ns.length - 1], maxJ = Math.max(...ns.map(n => rows[n].length - 1));
   const fresh = status && status.state === "running" ? status.completed_n : -1;
   let h = "";

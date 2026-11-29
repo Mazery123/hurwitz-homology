@@ -131,7 +131,10 @@ template<class Generate>vector<vector<Entry>>ordered_matrix_columns(uint32_t col
  int lanes=columns>=128?internal_workers():1;
  size_t tile=max<size_t>(32,min<size_t>(256,(size_t(columns)+lanes-1)/lanes));
  progress_phase(phase,columns);
- const bool use_stamp=rowcount<=262144;
+ auto used=budget_bytes(),available=used>=memory_limit?0:memory_limit-used;
+ uint64_t stamp_bytes=uint64_t(lanes)*rowcount*8;
+ const bool use_stamp=rowcount<=262144&&stamp_bytes<=available/8;
+ if(use_stamp)check_resources(stamp_bytes);
  if(lanes==1){
   vector<uint32_t>stamp,acc,touched;
   vector<pair<uint32_t,uint32_t>>col_buf;

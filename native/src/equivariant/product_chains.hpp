@@ -42,7 +42,8 @@ struct ProductContext:ReducedChainContext {
  }
  template<class Emit>void project_term(uint32_t gid,uint64_t word,int length,uint32_t value,const TranslationBasis&b,Emit emit)const{
   auto item=orbit(word,length);value=f.mul(value,inverse_eigenpowers[item.normalizer]);
-  auto append=[&](uint32_t target,uint32_t coefficient){if(b.full.offset[target]<0)throw runtime_error("product projection left the chain degree");auto coordinate=uint32_t(b.full.offset[target])+word_index[length][item.word];auto reduced=b.reduced.at(coordinate);if(reduced<0)throw runtime_error("product projection left its quotient basis");auto v=f.mul(value,coefficient);if(v)emit(uint32_t(reduced),v);};
+  const uint32_t widx=word_tables->dense[length]?word_tables->dense[length]->index[item.word]:word_tables->index(length,item.word);
+  auto append=[&](uint32_t target,uint32_t coefficient){if(b.full.offset[target]<0)throw runtime_error("product projection left the chain degree");auto coordinate=uint32_t(b.full.offset[target])+widx;auto reduced=b.reduced[coordinate];if(reduced<0)throw runtime_error("product projection left its quotient basis");auto v=f.mul(value,coefficient);if(v)emit(uint32_t(reduced),v);};
   for(auto image:actions[item.normalizer][gid]){
    auto owner=state.owners[image.col];if(item.period==order||owner.orbit<0){if(owner.orbit<0&&eigenpowers[item.period%order]!=1)continue;append(image.col,image.value);continue;}
    auto found=fixed.find(make_tuple(int(item.period),owner.orbit,owner.position));if(found==fixed.end())throw runtime_error("missing fixed-word quotient");for(auto x:found->second->columns[owner.index])append(x.col,f.mul(image.value,x.value));

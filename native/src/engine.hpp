@@ -6,26 +6,28 @@
 struct WordTerm{uint64_t word;int32_t value;};
 using Product=vector<WordTerm>;
 class Shuffle {
- unordered_map<WideKey,shared_ptr<Product>,WideHash> small,large;
- array<array<vector<shared_ptr<Product>>,33>,33> direct;
+ unordered_map<WideKey,unique_ptr<Product>,WideHash> small,large;
+ array<array<vector<unique_ptr<Product>>,33>,33> direct;
  size_t large_entries=0,limit;
- shared_ptr<Product> rec(uint64_t a,int r,uint64_t b,int s){
+ const Product* rec(uint64_t a,int r,uint64_t b,int s){
   WideKey key{word_offsets[r]+a,word_offsets[s]+b};
   auto &cache=(r+s<=4)?small:large;
-  shared_ptr<Product>*slot=nullptr;
-  if((r+s<=4&&pw[r+s]<=65536)||((r==1||s==1)&&pw[r+s]<=262144)){
-   auto&table=direct[r][s];if(table.empty())table.resize(pw[r+s]);slot=&table[a*pw[s]+b];if(*slot)return *slot;
-  }else{auto it=cache.find(key);if(it!=cache.end())return it->second;}
-  auto out=make_shared<Product>();
+  unique_ptr<Product>*slot=nullptr;
+  if(pw[r+s]<=65536||((r==1||s==1)&&pw[r+s]<=262144)){
+   auto&table=direct[r][s];if(table.empty())table.resize(pw[r+s]);slot=&table[a*pw[s]+b];if(*slot)return slot->get();
+  }else{auto it=cache.find(key);if(it!=cache.end())return it->second.get();}
+  auto out=make_unique<Product>();
   if(!r)out->push_back({b,1});
   else if(!s)out->push_back({a,1});
   else if(s==1){
+   out->reserve(r+1);
    for(int k=0;k<=r;k++){
     uint64_t prefix=a/pw[r-k],suffix=a%pw[r-k];
     uint64_t w=prefix*pw[r-k+1]+b*pw[r-k]+conjugated[b][r-k][suffix];
     out->push_back({w,(r-k)%2?-1:1});
    }
   }else if(r==1){
+   out->reserve(s+1);
    uint32_t current=a;
    for(int k=0;k<=s;k++){
     if(k){int next=(b/pw[s-k])%alphabet;current=rack[next][current];}
@@ -34,12 +36,13 @@ class Shuffle {
    }
   }else{
    int af=a/pw[r-1],bf=b/pw[s-1];
-   auto l=rec(a%pw[r-1],r-1,b,s);
-   auto rr=rec(conjugated[bf][r][a],r,b%pw[s-1],s-1);
+   const Product* l=rec(a%pw[r-1],r-1,b,s);
+   const Product* rr=rec(conjugated[bf][r][a],r,b%pw[s-1],s-1);
    out->reserve(l->size()+rr->size());
-   for(auto x:*l)out->push_back({af*pw[r+s-1]+x.word,x.value});
+   uint64_t af_shift=af*pw[r+s-1],bf_shift=bf*pw[r+s-1];
+   for(auto x:*l)out->push_back({af_shift+x.word,x.value});
    int sign=r%2?-1:1;
-   for(auto x:*rr)out->push_back({bf*pw[r+s-1]+x.word,sign*x.value});
+   for(auto x:*rr)out->push_back({bf_shift+x.word,sign*x.value});
   }
   sort(out->begin(),out->end(),[](auto a,auto b){return a.word<b.word;});
   size_t used=0;
@@ -50,11 +53,12 @@ class Shuffle {
   size_t nz=0;for(size_t i=0;i<used;i++)if((*out)[i].value)(*out)[nz++]=(*out)[i];
   out->resize(nz);
   if(r+s>4&&!slot)large_entries+=out->size();
-  if(slot)*slot=out;else cache.emplace(key,out);return out;
+  const Product* ptr=out.get();
+  if(slot)*slot=move(out);else cache.emplace(key,move(out));return ptr;
  }
 public:
  Shuffle(size_t limit_=1500000):limit(limit_){}
- shared_ptr<Product> get(uint64_t a,int r,uint64_t b,int s){
+ const Product* get(uint64_t a,int r,uint64_t b,int s){
   if(large_entries>limit){large.clear();large_entries=0;}
   return rec(a,r,b,s);
  }
@@ -87,7 +91,14 @@ struct Field {
   if(!a)throw runtime_error("inverse of zero");
   uint32_t ans=1,e=p-2;while(e){if(e&1)ans=mul(ans,a);a=mul(a,a);e>>=1;}return ans;
  }
- uint32_t fromint(int64_t a)const{a%=p;if(a<0)a+=p;return a;}
+ uint32_t fromint(int64_t a)const{
+  if(a==1)return 1;
+  if(a==-1)return p-1;
+  if(!a)return 0;
+  if(a>0&&uint64_t(a)<p)return uint32_t(a);
+  if(a<0&&uint64_t(-a)<p)return uint32_t(p+a);
+  a%=int64_t(p);if(a<0)a+=p;return uint32_t(a);
+ }
  uint32_t frombig(const cpp_int&a)const{cpp_int x=a%p;if(x<0)x+=p;return x.convert_to<uint32_t>();}
 };
 #ifdef HUR_PACKED31
@@ -114,16 +125,93 @@ inline thread_local const vector<Term>&(*boundary_provider)(const vector<Gen>&,u
 inline const vector<Term>&boundary_terms(const vector<Gen>&gs,uint32_t id){return boundary_provider?boundary_provider(gs,id):gs[id].d;}
 
 // Build independent column tiles in parallel, then merge in column order.
-// Each tile owns its rows; no concurrent push_back touches an output row.
+// Each tile emits flat (row, entry) pairs; no per-tile rowcount-sized vector allocation.
 template<class Generate>vector<vector<Entry>>ordered_matrix_columns(uint32_t columns,size_t rowcount,const string&phase,Field f,Generate generate){
- vector<vector<Entry>>out(rowcount);int lanes=columns>=256?internal_workers():1;size_t tile=256;
- auto available=memory_limit>budget_bytes()?memory_limit-budget_bytes():0;while(lanes>1&&uint64_t(lanes)*rowcount*sizeof(vector<Entry>)>available/8)--lanes;
- check_resources(uint64_t(lanes)*rowcount*sizeof(vector<Entry>));progress_phase(phase,columns);
- for(size_t begin=0;begin<columns;begin+=tile*lanes){size_t jobs=min<size_t>(lanes,(columns-begin+tile-1)/tile);vector<vector<vector<Entry>>>parts(jobs);
-  parallel_for(jobs,lanes,[&](size_t job){auto&rows=parts[job];rows.resize(rowcount);auto first=begin+job*tile,last=min<size_t>(columns,first+tile);
-   for(size_t col=first;col<last;col++){if((col&31)==0)check_resources();generate(uint32_t(col),[&](uint32_t row,uint32_t value){if(!value)return;auto&r=rows.at(row);if(!r.empty()&&r.back().col==col){r.back().value=f.add(r.back().value,value);if(!r.back().value)r.pop_back();}else r.push_back({uint32_t(col),value});});}
+ vector<vector<Entry>>out(rowcount);if(!columns||!rowcount)return out;
+ int lanes=columns>=128?internal_workers():1;
+ size_t tile=max<size_t>(32,min<size_t>(256,(size_t(columns)+lanes-1)/lanes));
+ progress_phase(phase,columns);
+ auto used=budget_bytes(),available=used>=memory_limit?0:memory_limit-used;
+ uint64_t stamp_bytes=uint64_t(lanes)*rowcount*8;
+ const bool use_stamp=rowcount<=262144&&stamp_bytes<=available/8;
+ if(use_stamp)check_resources(stamp_bytes);
+ if(lanes==1){
+  vector<uint32_t>stamp,acc,touched;
+  vector<pair<uint32_t,uint32_t>>col_buf;
+  uint32_t epoch=0;
+  if(use_stamp){stamp.assign(rowcount,0);acc.resize(rowcount);}
+  for(size_t col=0;col<columns;col++){
+   if((col&31)==0)check_resources();
+   if(use_stamp){
+    if(++epoch==0){fill(stamp.begin(),stamp.end(),0);epoch=1;}
+    touched.clear();
+    generate(uint32_t(col),[&](uint32_t row,uint32_t value){
+     if(!value)return;
+     if(stamp[row]!=epoch){stamp[row]=epoch;acc[row]=value;touched.push_back(row);}
+     else acc[row]=f.add(acc[row],value);
+    });
+    for(auto row:touched)if(auto v=acc[row])out[row].push_back({uint32_t(col),v});
+   }else{
+    col_buf.clear();
+    generate(uint32_t(col),[&](uint32_t row,uint32_t value){if(value)col_buf.push_back({row,value});});
+    if(col_buf.empty())continue;
+    if(col_buf.size()>1){
+     sort(col_buf.begin(),col_buf.end(),[](auto a,auto b){return a.first<b.first;});
+     size_t used=0;for(auto x:col_buf){if(used&&col_buf[used-1].first==x.first)col_buf[used-1].second=f.add(col_buf[used-1].second,x.second);else col_buf[used++]=x;}
+     for(size_t i=0;i<used;i++)if(col_buf[i].second)out[col_buf[i].first].push_back({uint32_t(col),col_buf[i].second});
+    }else{out[col_buf[0].first].push_back({uint32_t(col),col_buf[0].second});}
+   }
+  }
+  progress_count(columns);return out;
+ }
+ struct TileItem{uint32_t row;Entry entry;};
+ vector<vector<TileItem>>parts(lanes);
+ vector<vector<uint32_t>>stamps,accs,toucheds;
+ vector<uint32_t>epochs(lanes,0);
+ if(use_stamp){stamps.assign(lanes,vector<uint32_t>(rowcount,0));accs.assign(lanes,vector<uint32_t>(rowcount));toucheds.resize(lanes);}
+ for(size_t begin=0;begin<columns;begin+=tile*lanes){
+  size_t jobs=min<size_t>(lanes,(columns-begin+tile-1)/tile);
+  parallel_for(jobs,lanes,[&](size_t job){
+   auto&items=parts[job];items.clear();
+   auto first=begin+job*tile,last=min<size_t>(columns,first+tile);
+   if(use_stamp){
+    auto&stamp=stamps[job];auto&acc=accs[job];auto&touched=toucheds[job];auto&epoch=epochs[job];
+    for(size_t col=first;col<last;col++){
+     if((col&31)==0)check_resources();
+     if(++epoch==0){fill(stamp.begin(),stamp.end(),0);epoch=1;}
+     touched.clear();
+     generate(uint32_t(col),[&](uint32_t row,uint32_t value){
+      if(!value)return;
+      if(stamp[row]!=epoch){stamp[row]=epoch;acc[row]=value;touched.push_back(row);}
+      else acc[row]=f.add(acc[row],value);
+     });
+     for(auto row:touched)if(auto v=acc[row])items.push_back({row,{uint32_t(col),v}});
+    }
+   }else{
+    vector<pair<uint32_t,uint32_t>>col_buf;
+    for(size_t col=first;col<last;col++){
+     if((col&31)==0)check_resources();
+     col_buf.clear();
+     generate(uint32_t(col),[&](uint32_t row,uint32_t value){if(value)col_buf.push_back({row,value});});
+     if(col_buf.empty())continue;
+     if(col_buf.size()>1){
+      sort(col_buf.begin(),col_buf.end(),[](auto a,auto b){return a.first<b.first;});
+      size_t used=0;for(auto x:col_buf){if(used&&col_buf[used-1].first==x.first)col_buf[used-1].second=f.add(col_buf[used-1].second,x.second);else col_buf[used++]=x;}
+      for(size_t i=0;i<used;i++)if(col_buf[i].second)items.push_back({col_buf[i].first,{uint32_t(col),col_buf[i].second}});
+     }else{items.push_back({col_buf[0].first,{uint32_t(col),col_buf[0].second}});}
+    }
+   }
   });
-  for(auto&rows:parts)for(size_t row=0;row<rowcount;row++)if(!rows[row].empty())out[row].insert(out[row].end(),rows[row].begin(),rows[row].end());
+  size_t total_items=0;for(size_t job=0;job<jobs;job++)total_items+=parts[job].size();
+  if(lanes>1&&total_items>=65536){
+   parallel_for(lanes,lanes,[&](size_t tid){
+    for(size_t job=0;job<jobs;job++){
+     for(const auto&it:parts[job])if((it.row%lanes)==tid)out[it.row].push_back(it.entry);
+    }
+   });
+  }else{
+   for(size_t job=0;job<jobs;job++)for(const auto&it:parts[job])out[it.row].push_back(it.entry);
+  }
   progress_count(min<size_t>(columns,begin+tile*lanes));
  }
  return out;
@@ -195,7 +283,7 @@ struct Echelon {
    for(auto x:input)w.add(original?column_order[x.col]:uint32_t(x.col),x.value);
    vector<Entry>residual;bool inserted=false;uint32_t col,value;
    while(w.next(col,value)){
-    auto pi=pivot[col];if(pi<0){residual.push_back({col,value});auto tail=w.drain();residual.insert(residual.end(),tail.begin(),tail.end());
+    auto pi=pivot[col];if(pi<0){residual.push_back({col,value});w.drain_into(residual);
      if(commit){auto inv=f.inv(value);for(auto&x:residual)x.value=f.mul(x.value,inv);nnz+=residual.size();check_pivot_limit(nnz);if(nnz>=next_memory_check){check_resources();next_memory_check=nnz+(1ull<<19);}pivot[col]=rows.size();rows.push_back(move(residual));independent.push_back(rowid);lower.push_back(move(factors));lower_inverse.push_back(inv);inserted=true;}break;
     }
     if(capture_lower)factors.push_back({uint32_t(pi),value});w.subtract(rows[pi],value);
@@ -388,19 +476,30 @@ struct Echelon {
  }
 };
 #include "partial_initial.hpp"
-template<class Integer>inline void certify_initial_delayed31(Echelon&e,const vector<vector<Entry>>&matrix,const vector<uint32_t>&order,const vector<uint8_t>&selected){
+template<class Integer>inline void certify_initial_delayed31(Echelon&e,const vector<vector<Entry>>&matrix,const vector<uint32_t>&order,const vector<uint8_t>&selected,vector<unique_ptr<Delayed31Row<Integer>>>*reused_work=nullptr){
  int lanes=internal_workers();auto resident=budget_bytes(),available=resident>=memory_limit?0:memory_limit-resident;
  while(lanes>1&&uint64_t(lanes)*e.ncols*(sizeof(Integer)+1)>available/8)--lanes;
- check_resources(uint64_t(lanes)*e.ncols*(sizeof(Integer)+1));vector<unique_ptr<Delayed31Row<Integer>>>work;for(int i=0;i<lanes;i++)work.push_back(make_unique<Delayed31Row<Integer>>(e.ncols));
+ vector<unique_ptr<Delayed31Row<Integer>>>local_work;
+ auto&work=reused_work?*reused_work:local_work;
+ if(work.size()<size_t(lanes)){
+  check_resources(uint64_t(size_t(lanes)-work.size())*e.ncols*(sizeof(Integer)+1));
+  while(work.size()<size_t(lanes))work.push_back(make_unique<Delayed31Row<Integer>>(e.ncols));
+ }
  const bool triangular=getenv("HUR_STREAM_TRIANGULAR")!=nullptr;uint64_t next_memory_check=e.nnz+(1ull<<19);
  auto reduce=[&](const vector<Entry>&input,Delayed31Row<Integer>&w,bool original){
-  for(auto x:input)w.add(original?e.column_order[x.col]:uint32_t(x.col),x.value);
+  if(!original){
+   bool hit=false;for(auto x:input)if(e.pivot[x.col]>=0){hit=true;break;}
+   if(!hit)return input;
+  }
+  w.load(input,original,e.column_order);
   vector<Entry>out;uint32_t col,value;while(w.next(col,value)){
-   auto pi=e.pivot[col];if(pi<0){out.push_back({col,value});if(triangular){auto tail=w.drain();out.insert(out.end(),tail.begin(),tail.end());break;}}else w.subtract(e.rows[pi],value);
+   auto pi=e.pivot[col];if(pi<0){out.push_back({col,value});if(triangular){w.drain_into(out);break;}}else if(e.rows[pi].size()>1)w.subtract(e.rows[pi],value);
   }return out;
  };
- auto commit=[&](const vector<Entry>&input,uint32_t id){
-  auto row=reduce(input,*work[0],false);if(row.empty())return;auto inv=e.f.inv(row[0].value);for(auto&x:row)x.value=e.f.mul(x.value,inv);
+ auto commit=[&](vector<Entry>&input,uint32_t id){
+  bool hit=false;for(auto x:input)if(e.pivot[x.col]>=0){hit=true;break;}
+  vector<Entry>row=hit?reduce(input,*work[0],false):move(input);
+  if(row.empty())return;auto inv=e.f.inv(row[0].value);if(inv!=1)for(auto&x:row)x.value=e.f.mul(x.value,inv);
   e.nnz+=row.size();check_pivot_limit(e.nnz);if(e.nnz>=next_memory_check){check_resources();next_memory_check=e.nnz+(1ull<<19);}e.pivot[row[0].col]=e.rows.size();e.rows.push_back(move(row));e.independent.push_back(id);e.lower.emplace_back();e.lower_inverse.push_back(inv);
  };
  size_t resume=initial_panel_hooks?initial_panel_hooks->resume:0;if(resume>order.size())throw runtime_error("partial initial row cursor exceeds regenerated matrix");
@@ -412,12 +511,20 @@ template<class Integer>inline void certify_initial_delayed31(Echelon&e,const vec
  size_t batch=32768;if(auto v=getenv("HUR_CERT_BATCH"))batch=max<size_t>(256,strtoull(v,nullptr,10));
  for(size_t begin=resume;begin<order.size()&&e.rows.size()<e.ncols;begin+=batch){
   auto count=min(batch,order.size()-begin);vector<vector<Entry>>residuals(count);check_resources();progress_count(begin,e.rows.size(),e.nnz);
-  progress_step("frozen delayed F31 reductions");{hur_profile::Scope timing(hur_profile::initial_snapshot);parallel_for(lanes,lanes,[&](size_t tid){for(size_t j=tid;j<count;j+=lanes){if((j&1023)==tid)check_resources();auto id=order[begin+j];if(!selected[id])residuals[j]=reduce(matrix[id],*work[tid],true);}});}
-  size_t panel=128;if(auto v=getenv("HUR_INITIAL_PANEL"))panel=max<size_t>(8,min<size_t>(4096,strtoull(v,nullptr,10)));auto used=budget_bytes(),room=used>=memory_limit?0:memory_limit-used;while(panel>8&&uint64_t(panel)*e.ncols*sizeof(Entry)>room/4)panel/=2;
-  for(size_t base=0;base<count;base+=panel){
-   auto length=min(panel,count-base);vector<vector<Entry>>prefix(length);atomic<size_t>next{0};
-   progress_step("frozen delayed F31 reductions");{hur_profile::Scope timing(hur_profile::initial_panel);parallel_for(lanes,lanes,[&](size_t tid){for(;;){auto j=next.fetch_add(1);if(j>=length)break;prefix[j]=reduce(residuals[base+j],*work[tid],false);}});}
-   progress_step("ordered pivot commits");{hur_profile::Scope timing(hur_profile::initial_commit);for(size_t j=0;j<length;j++){if(!prefix[j].empty())commit(prefix[j],order[begin+base+j]);if(initial_panel_hooks)initial_panel_hooks->committed=begin+base+j+1;}}
+  size_t snapshot_rank=e.rows.size();
+  progress_step("frozen delayed F31 reductions");{hur_profile::Scope timing(hur_profile::initial_snapshot);atomic<size_t>snap_next{0};parallel_for(lanes,lanes,[&](size_t tid){for(;;){auto j0=snap_next.fetch_add(16,memory_order_relaxed);if(j0>=count)break;auto j1=min(count,j0+16);check_resources();for(size_t j=j0;j<j1;j++){auto id=order[begin+j];if(!selected[id])residuals[j]=reduce(matrix[id],*work[tid],true);}}});}
+  size_t panel=256;if(auto v=getenv("HUR_INITIAL_PANEL"))panel=max<size_t>(8,min<size_t>(4096,strtoull(v,nullptr,10)));auto used=budget_bytes(),room=used>=memory_limit?0:memory_limit-used;while(panel>8&&uint64_t(panel)*e.ncols*sizeof(Entry)>room/4)panel/=2;
+  for(size_t base=0;base<count&&e.rows.size()<e.ncols;base+=panel){
+   auto length=min(panel,count-base);
+   bool any_nonempty=false;for(size_t j=0;j<length;j++)if(!residuals[base+j].empty()){any_nonempty=true;break;}
+   if(!any_nonempty){if(initial_panel_hooks)initial_panel_hooks->committed=begin+base+length;initial_panel_progress(e,begin+base+length);continue;}
+   if(e.rows.size()==snapshot_rank){
+    progress_step("ordered pivot commits");{hur_profile::Scope timing(hur_profile::initial_commit);for(size_t j=0;j<length&&e.rows.size()<e.ncols;j++){if(!residuals[base+j].empty())commit(residuals[base+j],order[begin+base+j]);if(initial_panel_hooks)initial_panel_hooks->committed=begin+base+j+1;}}
+   }else{
+    vector<vector<Entry>>prefix(length);atomic<size_t>next{0};
+    progress_step("frozen delayed F31 reductions");{hur_profile::Scope timing(hur_profile::initial_panel);parallel_for(lanes,lanes,[&](size_t tid){for(;;){auto j=next.fetch_add(1,memory_order_relaxed);if(j>=length)break;auto&r=residuals[base+j];if(r.empty())continue;bool hit=false;for(auto x:r)if(e.pivot[x.col]>=0){hit=true;break;}prefix[j]=hit?reduce(r,*work[tid],false):move(r);}});}
+    progress_step("ordered pivot commits");{hur_profile::Scope timing(hur_profile::initial_commit);for(size_t j=0;j<length&&e.rows.size()<e.ncols;j++){if(!prefix[j].empty())commit(prefix[j],order[begin+base+j]);if(initial_panel_hooks)initial_panel_hooks->committed=begin+base+j+1;}}
+   }
    initial_panel_progress(e,begin+base+length);
    check_resources();progress_count(begin+base+length,e.rows.size(),e.nnz);
   }

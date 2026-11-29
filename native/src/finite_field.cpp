@@ -76,5 +76,5 @@ int main(int argc,char**argv){try{
   rows=collect_rows(components,options,n);write_report(rows,options,output);write_multigrade(components,options,output,n);append_report(rows.back(),options,output);auto&row=rows.back();string message="RESULT n="+to_string(n)+"/"+to_string(options.n)+" weight_elapsed="+seconds_text(elapsed(started))+" field="+coefficient_tag(options.prime);if(options.space!="full")message+=" whole="+sequence_string(row.whole);if(options.space!="whole")message+=" full="+sequence_string(row.full);logline(message);update_combined(rows,options,output,true);
   auto&v=options.space=="whole"?row.whole:row.full;if(v[options.stop_degree]){positive=true;zeros=0;}else if(positive)zeros++;
  }
- logline("SAVED "+(output/"betti.csv").string()+" and sequences.txt");logline("Positive counts are finite-field upper bounds for rational Betti numbers; zero counts certify rational vanishing.");return 0;
+ logline("SAVED "+(output/"betti.csv").string()+" and sequences.txt");logline("Positive counts are finite-field upper bounds for rational Betti numbers; zero counts certify rational vanishing.");hur_profile::print("total");return 0;
 }catch(const bad_alloc&){cerr<<"ERROR allocation failed; committed checkpoints retained\n";return 2;}catch(const exception&e){cerr<<"ERROR "<<e.what()<<'\n';return interrupted?130:1;}}

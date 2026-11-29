@@ -72,7 +72,12 @@ inline uint64_t resident_bytes(){
  mach_task_basic_info_data_t info{};mach_msg_type_number_t count=MACH_TASK_BASIC_INFO_COUNT;
  if(task_info(mach_task_self(),MACH_TASK_BASIC_INFO,reinterpret_cast<task_info_t>(&info),&count)==KERN_SUCCESS)return info.resident_size;
 #elif defined(__linux__)
- ifstream in("/proc/self/statm");uint64_t total=0,resident=0;if(in>>total>>resident)return resident*uint64_t(sysconf(_SC_PAGESIZE));
+ static const uint64_t page_size=uint64_t(sysconf(_SC_PAGESIZE));
+ int fd=open("/proc/self/statm",O_RDONLY);
+ if(fd>=0){
+  char buf[128];ssize_t n=read(fd,buf,sizeof(buf)-1);close(fd);
+  if(n>0){buf[n]='\0';char*p=buf;strtoull(p,&p,10);uint64_t resident=strtoull(p,nullptr,10);return resident*page_size;}
+ }
 #endif
  return peak_bytes();
 }
@@ -100,10 +105,18 @@ inline void open_diagnostic_log(const filesystem::path&path){
  if(path.empty())return;if(!path.parent_path().empty())filesystem::create_directories(path.parent_path());
  diagnostic_log=make_unique<ofstream>(path,ios::app);if(!*diagnostic_log)throw runtime_error("cannot open --log-file "+path.string());
 }
+inline uint64_t sampled_budget_bytes(uint64_t additional=0){
+ static atomic<int64_t>last_ns{0};static atomic<uint64_t>cached{0};
+ auto now=chrono::duration_cast<chrono::nanoseconds>(Clock::now().time_since_epoch()).count();
+ auto prev=last_ns.load(memory_order_relaxed);
+ auto cur=cached.load(memory_order_relaxed);
+ if(cur&&additional<(1ull<<20)&&now-prev<20000000&&cur<=memory_limit&&additional<=memory_limit-cur)return cur;
+ cur=budget_bytes();cached.store(cur,memory_order_relaxed);last_ns.store(now,memory_order_relaxed);return cur;
+}
 inline void check_resources(uint64_t additional=0){
  if(interrupted)throw runtime_error("interrupted; completed checkpoints and sectors are retained");
  if(cancelled.load(memory_order_relaxed))throw runtime_error("another worker stopped; resume with the same command");
- auto current=budget_bytes();if(current>memory_limit||additional>memory_limit-current)throw runtime_error("memory budget reached (max of RSS and macOS footprint when available); resume with fewer threads, a narrower strip, or a larger --memory-gb");
+ auto current=sampled_budget_bytes(additional);if(current>memory_limit||additional>memory_limit-current)throw runtime_error("memory budget reached (max of RSS and macOS footprint when available); resume with fewer threads, a narrower strip, or a larger --memory-gb");
 }
 inline void check_pivot_limit(uint64_t entries){
  if(pivot_entry_limit&&entries>pivot_entry_limit)throw runtime_error("pivot storage limit reached: entries="+to_string(entries)+" limit="+to_string(pivot_entry_limit)+"; raise --pivot-limit or use --pivot-limit auto (the --memory-gb guard remains active); resume with the same checkpoint directory");
@@ -126,19 +139,19 @@ public:
  void submit(ParallelBody job){{lock_guard<mutex>l(guard);jobs.push_front(move(job));}wake.notify_one();}
  bool help(){ParallelBody job;{lock_guard<mutex>l(guard);if(jobs.empty())return false;job=move(jobs.front());jobs.pop_front();}job();return true;}
  void wait(atomic<int>&left){while(left.load(memory_order_acquire)){if(!help()){unique_lock<mutex>l(guard);wake.wait_for(l,chrono::milliseconds(1),[&]{return !jobs.empty()||!left.load(memory_order_acquire);});}}}
- void completed(){wake.notify_all();}
+ void completed(){{lock_guard<mutex>l(guard);}wake.notify_all();}
 };
 inline SharedComputePool&compute_pool(){static SharedComputePool pool(thread_budget());return pool;}
 template<class Function>void parallel_for(size_t count,int threads,Function function){
  if(!count)return;int lanes=max(1,min<int>(min(threads,thread_budget()),count));
- if(lanes==1){for(size_t i=0;i<count;i++){check_resources();function(i);}return;}
+ if(lanes==1){for(size_t i=0;i<count;i++){if((i&1023)==0)check_resources();function(i);}return;}
  auto&pool=compute_pool();vector<ParallelContext>contexts;for(auto&hook:parallel_context_hooks)contexts.push_back(hook());
  bool internal=parallel_sector_context;atomic<size_t>next{0};atomic<int>left{lanes};exception_ptr failure;mutex failure_mutex;
- ParallelBody work=[&]{try{for(;;){auto i=next.fetch_add(1);if(i>=count||cancelled.load())break;check_resources();function(i);}}catch(...){lock_guard<mutex>l(failure_mutex);if(!failure)failure=current_exception();cancelled=true;}};
+ ParallelBody work=[&]{try{size_t iter=0;for(;;){auto i=next.fetch_add(1,memory_order_relaxed);if(i>=count||cancelled.load(memory_order_relaxed))break;if((iter++&255)==0)check_resources();function(i);}}catch(...){lock_guard<mutex>l(failure_mutex);if(!failure)failure=current_exception();cancelled=true;}};
  ParallelBody contextual=work;for(auto&context:contexts){auto body=move(contextual);contextual=[context,body]{context(body);};}
  auto runner=[&]{bool old=parallel_sector_context;parallel_sector_context=internal;bool counted=internal&&parallel_internal_depth++==0;if(counted)internal_compute_threads++;
   try{contextual();}catch(...){lock_guard<mutex>l(failure_mutex);if(!failure)failure=current_exception();cancelled=true;}
-  if(internal){--parallel_internal_depth;if(counted)internal_compute_threads--;}parallel_sector_context=old;pool.completed();left.fetch_sub(1,memory_order_release);};
+  if(internal){--parallel_internal_depth;if(counted)internal_compute_threads--;}parallel_sector_context=old;if(left.fetch_sub(1,memory_order_acq_rel)==1)pool.completed();};
  for(int i=1;i<lanes;i++)pool.submit(runner);runner();pool.wait(left);if(failure)rethrow_exception(failure);
 }
 struct WideKey{uint64_t a,b;bool operator==(const WideKey&o)const{return a==o.a&&b==o.b;}};

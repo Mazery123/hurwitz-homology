@@ -132,7 +132,14 @@ vector<vector<Entry>>strip_matrix_columns(const vector<Gen>&gs,const Basis&domai
   auto [gid,word]=domain.decode(col);auto&g=gs[gid];int r=w-g.w;auto&shuffle=sector_shuffle();
   for(const auto&t:boundary_terms(gs,gid))if(selected.targets[t.target]&&t.residue){int length=g.w-gs[t.target].w;
    if(r+length>=int(pw.size())||codomain.offset[t.target]<0)throw runtime_error("projected differential left the strip");
-   for(auto x:*shuffle.get(word,r,t.word,length)){int32_t row=keep[codomain.offset[t.target]+word_index[r+length][x.word]];if(row>=0)emit(uint32_t(row),f.mul(t.residue,f.fromint(x.value)));}
+   uint32_t base=uint32_t(codomain.offset[t.target]);
+   int wl=r+length;
+   const uint32_t*dense_idx=word_tables->dense[wl]?word_tables->dense[wl]->index.data():nullptr;
+   for(auto x:*shuffle.get(word,r,t.word,length)){
+    uint32_t idx=dense_idx?dense_idx[x.word]:word_tables->index(wl,x.word);
+    int32_t row=keep[base+idx];
+    if(row>=0)emit(uint32_t(row),f.mul(t.residue,f.fromint(x.value)));
+   }
   }
  });
  progress_count(domain.size);return mat;

@@ -15,8 +15,8 @@
   "state": "running",
   "k": 4,
   "target_n": 20,
-  "completed_n": 9,
-  "current_n": 10,
-  "updated": "2026-11-29T05:36:38Z"
+  "completed_n": 0,
+  "current_n": null,
+  "updated": "2026-11-29T05:39:36Z"
  }
 }

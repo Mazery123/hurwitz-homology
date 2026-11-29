@@ -3,12 +3,13 @@ const REPO = "Mazery123/hurwitz-homology", DATA_REF = "data", WORKFLOW = "comput
 const $ = s => document.querySelector(s);
 let racks = [], summary = {}, current = null, pollTimer = null;
 let variant = {space: "whole", field: "F31"};
-const VLABEL = (s, f) => `${s === "full" ? "CHur" : "Hur"}, ${f === "Q" ? "Q" : "F31"}`;
+const VLABEL = (s, f) => `${s === "full" ? "CHur" : s === "multi" ? "Hur by multidegree" : "Hur"}, ${f === "Q" ? "Q" : "F31"}`;
 const vkey = (id, v = variant) => {
-  const tags = [...(v.space === "full" ? ["chur"] : []), ...(v.field === "Q" ? ["q"] : [])];
+  const tags = [...(v.space === "full" ? ["chur"] : v.space === "multi" ? ["mg"] : []), ...(v.field === "Q" ? ["q"] : [])];
   return tags.length ? `${id}--${tags.join("-")}` : id;
 };
 const churOK = r => r.speed === "tuned" || !!r.instance || (r.components || 1) === 1;
+const mgOK = r => (r.components || 1) > 1 && !!r.spec;
 
 // raw.githubusercontent caches branch names for ~5 min, so read files at the branch's current commit.
 // The ref is polled with If-None-Match; GitHub does not count 304 replies against the API rate limit.
@@ -64,7 +65,31 @@ function renderList() {
     }).join("");
 }
 
+function renderMulti(table) {
+  const mg = table.multigrade || {}, ns = Object.keys(mg).map(Number).sort((a, b) => a - b), sel = $("#mgn");
+  $("#mgbar").hidden = !ns.length;
+  if (!ns.length) { $("#betti").innerHTML = "<tr><td>no data yet: press Request run</td></tr>"; $("#tupdated").textContent = ""; return; }
+  const keep = Number(sel.value);
+  sel.innerHTML = ns.map(n => `<option>${n}</option>`).join("");
+  sel.value = ns.includes(keep) ? keep : ns[ns.length - 1];
+  const n = Number(sel.value), part = mg[n], degs = Object.keys(part).sort((a, b) => {
+    const x = a.split("_").map(Number), y = b.split("_").map(Number);
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return y[i] - x[i];
+    return 0;
+  });
+  const maxJ = Math.max(...degs.map(d => part[d].length - 1)), top = Math.max(maxJ, 0);
+  let h = `<tr><th>(n<sub>1</sub>,…,n<sub>k</sub>)</th>${Array.from({length: top + 1}, (_, j) => `<th>j=${j}</th>`).join("")}</tr>`;
+  const cell = v => v === undefined ? `<td class="na">?</td>` : `<td class="${v === 0 ? "z" : ""}">${v}</td>`;
+  for (const d of degs) h += `<tr><th>(${d.split("_").join(", ")})</th>${Array.from({length: top + 1}, (_, j) => cell(part[d][j])).join("")}</tr>`;
+  const tot = (table.rows || {})[n] || [];
+  h += `<tr class="total"><th>total</th>${Array.from({length: top + 1}, (_, j) => cell(tot[j])).join("")}</tr>`;
+  $("#betti").innerHTML = h;
+  $("#tupdated").textContent = table.updated ? `updated ${new Date(table.updated).toLocaleString()}` : "";
+}
+
 function renderTable(table, status) {
+  $("#mgbar").hidden = true;
+  if (variant.space === "multi") return renderMulti(table);
   const rows = table.rows || {}, ns = Object.keys(rows).map(Number).sort((a, b) => a - b);
   if (!ns.length) { $("#betti").innerHTML = "<tr><td>no data yet: press Request run</td></tr>"; $("#tupdated").textContent = ""; return; }
   const maxN = ns[ns.length - 1], maxJ = Math.max(...ns.map(n => rows[n].length - 1));
@@ -120,11 +145,11 @@ function renderStatus(st) {
 async function refreshDetail() {
   if (!current) return;
   loadHistory(current);
-  const key = vkey(current.id), skey = vkey(current.id, {space: "whole", field: variant.field});
-  const unsupported = variant.space === "full" && !churOK(current);
+  const key = vkey(current.id), skey = vkey(current.id, {space: variant.space === "multi" ? "multi" : "whole", field: variant.field});
+  const unsupported = (variant.space === "full" && !churOK(current)) || (variant.space === "multi" && !mgOK(current));
   const [table, st] = await Promise.all([getJSON(`tables/${key}.json`, {rows: {}}), getJSON(`status/${skey}.json`, null)]);
   if (key !== vkey(current.id)) return;
-  if (unsupported) table.rows = {};
+  if (unsupported) { table.rows = {}; table.multigrade = {}; }
   if (current.pending && (!st || st.updated < current.pending)) {
     renderStatus({state: "queued", message: "waiting for the job to start (submit the issue or the Actions form)"});
   } else {
@@ -138,7 +163,9 @@ async function refreshDetail() {
   clearTimeout(pollTimer);
   if (active) pollTimer = setTimeout(refreshDetail, 20000);
   if (st) { summary[skey] = Object.assign(summary[skey] || {}, {state: st.state}); renderList(); }
-  if (unsupported) $("#betti").innerHTML = "<tr><td>CHur is only available for fast (catalogue) racks and racks with one component</td></tr>";
+  if (unsupported) $("#betti").innerHTML = variant.space === "multi"
+    ? "<tr><td>multidegrees need a rack with several components (with one component the multidegree is just n)</td></tr>"
+    : "<tr><td>CHur is only available for fast (catalogue) racks and racks with one component</td></tr>";
 }
 
 function openRack(r) {
@@ -172,9 +199,9 @@ async function loadHistory(r) {
   $("#history tbody").innerHTML = h.map(x => histRow(x, false)).join("");
 }
 
-const histRow = (x, rackCell) => `<tr${rackCell ? ` data-id="${esc(x.rack)}" data-v="whole/${esc(x.field || "F31")}"` : ""}><td>${esc(new Date(x.updated).toLocaleString())}</td>` +
+const histRow = (x, rackCell) => `<tr${rackCell ? ` data-id="${esc(x.rack)}" data-v="${(x.spaces || []).includes("multi") ? "multi" : "whole"}/${esc(x.field || "F31")}"` : ""}><td>${esc(new Date(x.updated).toLocaleString())}</td>` +
   (rackCell ? `<td><code>${esc((racks.find(r => r.id === x.rack) || {}).name || x.rack)}</code></td>` : "") + `<td>${esc(x.field || "F31")}</td>` +
-  `<td>${(x.spaces || ["whole"]).map(s => s === "full" ? "CHur" : "Hur").join("+")}</td><td>≤${x.k}</td>` +
+  `<td>${(x.spaces || ["whole"]).map(s => s === "full" ? "CHur" : s === "multi" ? "Hur by (n_1..n_k)" : "Hur").join("+")}</td><td>≤${x.k}</td>` +
   `<td>${x.completed_n != null ? `${x.completed_n}/${x.target_n}` : `≤${x.target_n}`}</td><td>${esc(x.state)}</td>` +
   `<td>${dur(x.elapsed_s)}</td><td>${x.peak_mib ? `${Math.round(x.peak_mib)} MiB` : ""}</td>` +
   `<td>${x.run_url ? `<a href="${esc(x.run_url)}" target="_blank" rel="noopener">log</a>` : "local"}${x.by ? ` · @${esc(x.by)}` : ""}</td></tr>`;
@@ -214,7 +241,7 @@ function runViaActions() {
   window.open(`https://github.com/${REPO}/actions/workflows/${WORKFLOW}`, "_blank", "noopener");
   current.pending = new Date(Date.now() - 5000).toISOString().replace(/\.\d+Z$/, "Z");
   $("#rmsg").innerHTML = `on GitHub click <b>Run workflow</b> and enter: rack <code>${esc(rack)}</code>, j <b>${esc($("#rk").value)}</b>, ` +
-    `n <b>${esc($("#rn").value)}</b>, field <b>${variant.field}</b>, budget <b>${esc($("#rb").value)}</b>, auto-resume <b>${$("#ra").checked ? "on" : "off"}</b> ` +
+    `n <b>${esc($("#rn").value)}</b>, field <b>${variant.space === "multi" ? "mg/" : ""}${variant.field}</b>, budget <b>${esc($("#rb").value)}</b>, auto-resume <b>${$("#ra").checked ? "on" : "off"}</b> ` +
     `<button type="button" id="copyrack" class="secondary">copy rack</button>`;
   $("#copyrack").onclick = () => navigator.clipboard.writeText(rack);
   refreshDetail();
@@ -225,10 +252,12 @@ function dispatch(ev) {
   if (!current) return;
   const rack = racks.find(r => r.id === current.id) ? current.id : (current.spec || current.instance);
   const k = $("#rk").value, n = $("#rn").value;
-  const body = [`rack: ${rack}`, `j: ${k}`, `n: ${n}`, `field: ${variant.field}`, `budget_minutes: ${$("#rb").value}`,
+  const mg = variant.space === "multi";
+  if (mg && !mgOK(current)) { $("#rmsg").textContent = "multidegrees need a rack with several components"; return; }
+  const body = [`rack: ${rack}`, `j: ${k}`, `n: ${n}`, `field: ${variant.field}`, ...(mg ? ["grading: multi"] : []), `budget_minutes: ${$("#rb").value}`,
                 `auto_resume: ${$("#ra").checked}`, "",
                 `<!-- Submit to start the job. Progress: https://mazery123.github.io/hurwitz-homology/#${encodeURIComponent(current.id)} -->`].join("\n");
-  const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`run ${rack} ${variant.field} j<=${k} n<=${n}`)}&body=${encodeURIComponent(body)}`;
+  const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`run ${rack} ${mg ? "mg/" : ""}${variant.field} j<=${k} n<=${n}`)}&body=${encodeURIComponent(body)}`;
   window.open(url, "_blank", "noopener");
   current.pending = new Date(Date.now() - 5000).toISOString().replace(/\.\d+Z$/, "Z");
   $("#rmsg").innerHTML = `submit the issue on GitHub to start (<a href="${url}" target="_blank">reopen it</a>)`;
@@ -267,12 +296,13 @@ async function refreshJobs() {
   }
   const now = Date.now();
   const rows = runs.reverse().map(x => {
-    const m = x.display_title.match(/^compute (\S+) (?:(?:\w+\/)?(F31|Q) )?j<=(\d+) n<=(\d+) \(attempt (\d+)\)(?: by @(\S+))?(?: issue #(\d+))?/) || [];
-    const sp = "whole", fl = m[2] || "F31";
+    const m = x.display_title.match(/^compute (\S+) (?:(?:(\w+)\/)?(F31|Q) )?j<=(\d+) n<=(\d+) \(attempt (\d+)\)(?: by @(\S+))?(?: issue #(\d+))?/) || [];
+    m.splice(2, 1, ...[]); const multi = /^compute \S+ mg\//.test(x.display_title);
+    const sp = multi ? "multi" : "whole", fl = m[2] || "F31";
     const run = x.status === "in_progress";
     const since = new Date(run ? x.run_started_at : x.created_at).getTime();
     return `<tr data-id="${esc(m[1] || "")}" data-v="${sp}/${fl}"><td>${stateBadge(run ? "running" : "queued")}</td><td><code>${esc(m[1] || x.display_title)}</code></td>` +
-      `<td>${m[1] ? fl : ""}</td><td>${m[3] || ""}</td><td>${m[4] || ""}</td><td><a href="${x.html_url}" target="_blank">#${m[5] || 1}</a></td>` +
+      `<td>${m[1] ? fl + (multi ? " (n<sub>i</sub>)" : "") : ""}</td><td>${m[3] || ""}</td><td>${m[4] || ""}</td><td><a href="${x.html_url}" target="_blank">#${m[5] || 1}</a></td>` +
       `<td>${m[6] ? esc(m[6]) : x.actor ? esc(x.actor.login) : ""}</td><td>${fmtTime((now - since) / 1000)}${run ? "" : " waiting"}</td><td>${cancelLinks(x, m[7], m[1], m[6])}</td></tr>`;
   });
   $("#livejobs tbody").innerHTML = rows.join("") || `<tr><td colspan="9" class="muted">no queued or running jobs</td></tr>`;
@@ -294,11 +324,12 @@ async function init() {
   $("#famchips").onclick = e => { const b = e.target.closest(".chip"); if (b) { famFilter = b.dataset.f; renderList(); } };
   $("#runform").onsubmit = dispatch;
   $("#ract").onclick = runViaActions;
+  $("#mgn").onchange = () => refreshDetail();
   [racks, summary] = await Promise.all([getJSON("racks.json", []), getJSON("summary.json", {})]);
   renderList();
   let h = decodeURIComponent(location.hash.slice(1));
-  const vm = h.match(/^(.*?)--(chur-q|chur|q)$/);
-  if (vm) { h = vm[1]; setVariant(`${vm[2].includes("chur") ? "full" : "whole"}/${vm[2].endsWith("q") ? "Q" : "F31"}`); }
+  const vm = h.match(/^(.*?)--(chur-q|chur|mg-q|mg|q)$/);
+  if (vm) { h = vm[1]; setVariant(`${vm[2].includes("chur") ? "full" : vm[2].startsWith("mg") ? "multi" : "whole"}/${vm[2].endsWith("q") ? "Q" : "F31"}`); }
   if (h) await openCustom(h); else if (racks.length) openRack(racks[0]);
   refreshUsage(); setInterval(refreshUsage, 120000);
   setInterval(async () => { summary = await getJSON("summary.json", summary); renderList(); }, 120000);

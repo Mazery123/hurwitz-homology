@@ -33,7 +33,8 @@ from typing import Dict, List, Tuple
 
 LIMITS_FILE = Path(__file__).resolve().parent.parent / ".github" / "compute-limits.json"
 
-DEFAULTS = {"budget_minutes": "330", "auto_resume": "false", "space": "whole", "field": "F31"}
+DEFAULTS = {"budget_minutes": "330", "auto_resume": "false", "space": "whole", "field": "F31", "grading": "total"}
+GRADINGS = {"total": "total", "n": "total", "multi": "multi", "multidegree": "multi", "multigrade": "multi", "mg": "multi"}
 SPACES = {"whole": "whole", "hur": "whole", "full": "full", "chur": "full"}
 FIELDS = {"f31": "F31", "p31": "F31", "31": "F31", "fp31": "F31", "q": "Q", "rational": "Q"}
 LIMITS = {"j": (0, 60), "n": (1, 400), "budget_minutes": (1, 340)}
@@ -64,13 +65,18 @@ def parse_request(body: str, comment: str = "") -> Dict[str, str]:
         req["field"] = FIELDS[req["field"].lower()]
     except KeyError:
         raise ValueError("`space` must be Hur or CHur and `field` must be F31 or Q")
+    if req["grading"].lower() not in GRADINGS:
+        raise ValueError("`grading` must be total or multi")
+    req["grading"] = GRADINGS[req["grading"].lower()]
     req["auto_resume"] = "true" if req["auto_resume"].lower() in ("true", "yes", "1", "on") else "false"
-    return {k: req[k] for k in ("rack", "j", "n", "budget_minutes", "auto_resume", "field")}
+    return {k: req[k] for k in ("rack", "j", "n", "budget_minutes", "auto_resume", "field", "grading")}
 
 
 def variant_key(rid: str, space: str = "whole", field: str = "F31") -> str:
-    """File stem for a rack's table: ``sym-3`` (Hur, F31), ``sym-3--chur``, ``sym-3--q``, ``sym-3--chur-q``."""
-    tags = (["chur"] if space == "full" else []) + (["q"] if field == "Q" else [])
+    """File stem for a rack's table: ``sym-3`` (Hur, F31), ``sym-3--chur``, ``sym-3--q``, ``sym-3--chur-q``.
+
+    ``space="multi"`` is Hur split by multidegree: ``sym-3--mg``, ``sym-3--mg-q``."""
+    tags = (["chur"] if space == "full" else ["mg"] if space == "multi" else []) + (["q"] if field == "Q" else [])
     return rid + "".join("--" + "-".join(tags) for _ in tags[:1])
 
 
@@ -141,8 +147,19 @@ def report(data: Path, rid: str, max_cols: int = 40) -> str:
            f"peak memory {st.get('peak_mib', 0) / 1024:.2f} GiB"]
     if st.get("message"):
         out.append(f"\n> {st['message']}")
-    base, field = (rid[:-3], "Q") if rid.endswith("--q") else (rid, "F31")
-    for sp, name in (("whole", "Hur"), ("full", "CHur")):
+    base, _, tags = rid.partition("--")
+    field = "Q" if tags.endswith("q") else "F31"
+    if "mg" in tags.split("-"):
+        f = data / "tables" / f"{variant_key(base, 'multi', field)}.json"
+        t = json.loads(f.read_text()) if f.exists() else {}
+        out.append(f"\n**Hur, {field}, total over multidegrees**")
+        out += _table(t.get("rows", {}), max_cols)
+        mg = t.get("multigrade", {})
+        if mg:
+            n = max(map(int, mg))
+            out.append(f"\n**n={n} by multidegree (n_1, ..., n_k)**\n\n| multidegree | b_0, b_1, ... |\n|---|---|")
+            out += [f"| ({d.replace('_', ', ')}) | {', '.join(map(str, r))} |" for d, r in sorted(mg[str(n)].items())]
+    for sp, name in ((("whole", "Hur"), ("full", "CHur")) if "mg" not in tags.split("-") else ()):
         f = data / "tables" / f"{variant_key(base, sp, field)}.json"
         if f.exists():
             out.append(f"\n**{name}, {field}**")

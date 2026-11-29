@@ -75,3 +75,4 @@ button.secondary{background:#fff;color:var(--acc)}
 #usagefill { display: block; height: 100%; width: 0; background: #3b8a3b; transition: width .4s; }
 #usagefill.warm { background: #d89a1e; } #usagefill.hot { background: #c43c3c; }
 a.cancel { color: #b03030; font-size: .9em; white-space: nowrap; }
+#betti tr.total th,#betti tr.total td{border-top:2px solid #d0d5dd;font-weight:600}#mgn{font:inherit}

@@ -49,8 +49,8 @@
     <h2 id="dtitle"></h2>
     <div class="variants">
       <span class="seg"><label><input type="radio" name="vfield" value="F31" checked> F<sub>31</sub></label><label><input type="radio" name="vfield" value="Q"> Q</label></span>
-      <span class="seg"><label><input type="radio" name="vspace" value="whole" checked> Hur</label><label><input type="radio" name="vspace" value="full"> CHur</label></span>
-      <span class="meta">a run computes Hur and CHur together over the chosen field</span>
+      <span class="seg"><label><input type="radio" name="vspace" value="whole" checked> Hur</label><label><input type="radio" name="vspace" value="full"> CHur</label><label title="Hur split by the number of letters from each component (racks with several components)"><input type="radio" name="vspace" value="multi"> Hur by (n<sub>1</sub>,…,n<sub>k</sub>)</label></span>
+      <span class="meta">a run computes Hur and CHur together over the chosen field; multidegree runs are separate</span>
     </div>
     <p id="dmeta" class="meta"></p>
     <details id="aliases" hidden><summary></summary><table></table></details>
@@ -70,6 +70,7 @@
       <span id="rmsg" class="meta"></span>
     </form>
     <p class="meta">By default a job saves its checkpoint and stops when the budget runs out; running again with the same j resumes it.</p>
+    <p id="mgbar" class="meta" hidden>n = <select id="mgn"></select> · rows are multidegrees (n<sub>1</sub>,…,n<sub>k</sub>) (letters from each component, in the order of the rack's components), columns are j</p>
     <div class="tablewrap"><table id="betti"></table></div>
     <p class="meta" id="tupdated"></p>
     <details id="history" open><summary>Previous jobs <span id="hcount" class="meta"></span></summary>

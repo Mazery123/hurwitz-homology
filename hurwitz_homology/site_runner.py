@@ -15,6 +15,7 @@ sectors stay in ``--checkpoint-dir`` so a later run resumes from them.
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -92,6 +93,44 @@ def resolve(data: Path, rack: str) -> Dict:
     return entry
 
 
+def multigrade_args(entry: Dict, checkpoint_dir: Path, n: int) -> List[str]:
+    """Rack file whose grading counts letters per component exactly, plus ``--multigrade``.
+
+    The counters run modulo ``m > n``; ``m`` is kept in the checkpoint directory so that a
+    later run with a larger n resumes when it still fits (else it starts over with m = n + 1)."""
+    if not entry.get("spec"):
+        raise ValueError("multidegree runs need a rack spec")
+    r = rack_from_spec(entry["spec"])
+    if r.num_colors < 2:
+        raise ValueError("the rack has one component; its multidegree is the total degree")
+    mfile = checkpoint_dir / "mg_modulus"
+    try:
+        m = int(mfile.read_text())
+    except (OSError, ValueError):
+        m = 0
+    if m <= n:
+        m = n + 1
+    if native.graded_order(r, m - 1) > native.MAX_GROUP:
+        raise ValueError(f"grading group |G|*{m}^{r.num_colors} is too large; lower n")
+    mfile.write_text(str(m))
+    path, comp = checkpoint_dir / "rack-mg.txt", checkpoint_dir / "components.txt"
+    native.write_rack_file(r, str(path), m - 1)
+    comp.write_text(" ".join(map(str, r.color)) + "\n")
+    return ["--instance", "file:" + str(path.resolve()), "--multigrade", str(comp.resolve())]
+
+
+def read_multigrade(checkpoint_dir: Path, k: int) -> Dict[str, Dict[str, List[int]]]:
+    """``{n: {"n1_n2_...": [b_0, ...]}}`` from the solver's ``multigrade.csv``."""
+    files = sorted(checkpoint_dir.glob("results_*_whole/multigrade.csv"), key=lambda f: f.stat().st_mtime)
+    out: Dict[str, Dict[str, List[int]]] = {}
+    if files:
+        with open(files[-1]) as fh:
+            for rec in csv.DictReader(fh):
+                n = int(rec["n"])
+                out.setdefault(str(n), {})[rec["multidegree"]] = [int(rec[f"whole_b{j}"]) for j in range(min(k, n - 1) + 1)]
+    return out
+
+
 def native_args(entry: Dict, checkpoint_dir: Path) -> List[str]:
     if entry.get("instance"):
         return ["--instance", entry["instance"]]
@@ -148,6 +187,10 @@ def _merge_file(path: str, ours: str, theirs: str) -> str:
     if path.startswith("tables/") and isinstance(o, dict) and isinstance(t, dict):
         for n, row in t.get("rows", {}).items():
             merge_rows(o, int(n), row) if len(row) > len(o.get("rows", {}).get(n, [])) else None
+        for n, part in t.get("multigrade", {}).items():
+            mine = o.setdefault("multigrade", {}).get(n)
+            if not mine or max(map(len, part.values())) > max(map(len, mine.values())):
+                o["multigrade"][n] = part
         return json.dumps(o, indent=1) + "\n"
     if path.startswith("history/") and isinstance(o, list) and isinstance(t, list):
         seen = {(x.get("run_url"), x.get("updated")) for x in o}
@@ -221,6 +264,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--space", choices=("both", "whole", "full"), default="both",
                    help="whole = Hur, full = CHur; both (default) computes the two together")
     p.add_argument("--field", choices=("F31", "Q"), default="F31")
+    p.add_argument("--grading", choices=("total", "multi"), default="total",
+                   help="multi: Hur split by letters per component (n_1, ..., n_k)")
     a = p.parse_args(argv)
 
     data, ckpt = a.data, a.checkpoint_dir
@@ -228,9 +273,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     (ckpt / "run.lock").unlink(missing_ok=True)
     entry = resolve(data, a.rack)
     churable = bool(entry.get("instance")) or entry.get("speed") == "tuned" or entry.get("components", 1) == 1
+    multi = a.grading == "multi"
     spaces = ["whole", "full"] if a.space == "both" else [a.space]
     if a.space == "both" and not churable:
         spaces = ["whole"]
+    if multi:
+        spaces = ["multi"]
     rid = variant_key(entry["id"], spaces[0] if len(spaces) == 1 else "whole", a.field)
     status_path = data / "status" / f"{rid}.json"
     tables = {}
@@ -270,7 +318,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             status["message"] = "rack is too large for the native solver"
             flush(True, "failed")
             return 1
-    if a.space == "full" and not churable:
+    if a.space == "full" and not churable and not multi:
         status["message"] = "CHur (full monodromy) needs a catalog rack or a rack with one component"
         flush(True, "failed")
         return 1
@@ -279,8 +327,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         status["message"] = "native solver not built"
         flush(True, "failed")
         return 1
-    cmd = [str(exe), *native_args(entry, ckpt), "--k", str(a.k), "--n", str(a.n),
-           "--space", "both" if len(spaces) == 2 else spaces[0], "--workers", str(a.workers or os.cpu_count() or 1),
+    try:
+        inst = multigrade_args(entry, ckpt, a.n) if multi else native_args(entry, ckpt)
+    except ValueError as e:
+        status["message"] = str(e)
+        flush(True, "failed")
+        return 1
+    cmd = [str(exe), *inst, "--k", str(a.k), "--n", str(a.n),
+           "--space", "both" if len(spaces) == 2 else "whole" if multi else spaces[0], "--workers", str(a.workers or os.cpu_count() or 1),
            "--memory-gb", str(a.memory_gb or native._memory_gb()),
            "--checkpoint-dir", str(ckpt), "--no-combined", "--progress", "compact"]
     print(" ".join(cmd), flush=True)
@@ -316,8 +370,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         elif kind == "RESULT":
             n = int(kv["n"].split("/")[0])
             for sp, (_, table) in tables.items():
-                row = [int(x) for x in kv[sp].strip("[]").split(",") if x != ""]
+                row = [int(x) for x in kv["whole" if multi else sp].strip("[]").split(",") if x != ""]
                 merge_rows(table, n, row[:min(a.k, n - 1) + 1])
+                if multi:
+                    mg = table.setdefault("multigrade", {})
+                    for key, part in read_multigrade(ckpt, a.k).items():
+                        old = mg.get(key)
+                        if not old or max(map(len, part.values())) >= max(map(len, old.values())):
+                            mg[key] = part
             status["completed_n"] = max(status["completed_n"], n)
             status["weights"][str(n)] = {"seconds": float(kv.get("weight_elapsed", "0s").rstrip("s")),
                                          "peak_mib": status["peak_mib"]}

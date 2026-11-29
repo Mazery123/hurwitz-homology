@@ -1773,7 +1773,7 @@
   "target_n": 35,
   "completed_n": 11,
   "current_n": 12,
-  "updated": "2026-11-29T14:53:13Z"
+  "updated": "2026-11-29T15:02:30Z"
  },
  "sym-4--chur-q": {
   "max_n": 30,
@@ -1978,5 +1978,13 @@
   "completed_n": 29,
   "current_n": 30,
   "updated": "2026-11-29T14:54:19Z"
+ },
+ "custom-c7974b2b0b": {
+  "state": "running",
+  "k": 3,
+  "target_n": 8,
+  "completed_n": 0,
+  "current_n": null,
+  "updated": "2026-11-29T15:03:17Z"
  }
 }

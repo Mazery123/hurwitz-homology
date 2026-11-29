@@ -7,7 +7,7 @@ name = "hurwitz-homology"
 version = "0.1.0"
 description = "Homology of Hurwitz spaces via minimal resolutions over quantum shuffle algebras, after Z. Y. Ma, 'Optimal homological stability'"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 dependencies = ["python-flint>=0.5"]
 

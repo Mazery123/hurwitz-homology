@@ -1729,7 +1729,7 @@
  },
  "sym-3--chur": {
   "max_n": 30,
-  "max_j": 6
+  "max_j": 7
  },
  "sym-3--q": {
   "max_n": 30,
@@ -1743,7 +1743,7 @@
  },
  "sym-3": {
   "max_n": 30,
-  "max_j": 6,
+  "max_j": 7,
   "state": "done",
   "k": 1,
   "target_n": 30,

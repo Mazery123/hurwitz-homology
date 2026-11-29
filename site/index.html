@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hurwitz space homology over F31</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=__V__">
 </head>
 <body>
 <header>
@@ -73,7 +73,11 @@
     <button type="button" id="ar-close" class="secondary">✕</button></div>
   <div class="pane" id="ar-group">
     <p class="meta">A union of conjugacy classes of a permutation group (points 0-based, generators separated by ';').</p>
-    <select id="ar-preset"></select> degree <input id="ar-deg" type="number" min="2" max="30" value="4" style="width:4em">
+    <p class="row"><b>Family</b> <select id="ar-fam"></select> <span id="ar-fparams"></span> <button type="button" id="ar-fbuild">Build</button></p>
+    <p class="row"><b>Small group</b> <input id="ar-sgq" placeholder="order or name, e.g. 24, SL(2,3), C3 : C8" style="width:20em">
+      <span class="meta">non-abelian groups of order ≤ 200 (GAP SmallGroups)</span></p>
+    <div class="scroll short"><table id="ar-sglist"></table></div>
+    <p class="row"><b>Group</b> <span id="ar-gname" class="meta"></span> degree <input id="ar-deg" type="number" min="2" max="255" value="4" style="width:4em">
     generators <input id="ar-gens" value="(0,1);(0,1,2,3)" style="width:22em"> <button type="button" id="ar-gcompute">Classes</button>
     <p id="ar-gmsg" class="meta"></p><div class="scroll"><table id="ar-classes"></table></div>
     <p><input id="ar-gspec" readonly style="width:30em"> <span id="ar-gsize" class="meta"></span> <button type="button" id="ar-gopen">Open</button></p>
@@ -93,7 +97,7 @@
   </div>
   <p class="meta">Racks isomorphic to a listed one use its tables. A run on a new rack adds it under Community.</p>
 </dialog>
-<script src="app.js"></script>
-<script src="addrack.js"></script>
+<script src="app.js?v=__V__"></script>
+<script src="addrack.js?v=__V__"></script>
 </body>
 </html>

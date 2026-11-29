@@ -25,20 +25,82 @@
   }
   const order = p => { let q = p, n = 1; const id = key([...p.keys()]); while (key(q) !== id) { q = pmul(q, p); n++; } return n; };
 
-  const PRESETS = {
-    "S4": [4, "(0,1);(0,1,2,3)"], "S5": [5, "(0,1);(0,1,2,3,4)"], "S6": [6, "(0,1);(0,1,2,3,4,5)"],
-    "A4": [4, "(0,1,2);(1,2,3)"], "A5": [5, "(0,1,2);(0,1,2,3,4)"], "A6": [6, "(0,1,2);(1,2,3,4,5)"],
-    "D5": [5, "(0,1,2,3,4);(1,4)(2,3)"], "D6": [6, "(0,1,2,3,4,5);(1,5)(2,4)"],
-    "PSL(2,7)": [7, "(0,1,2,3,4,5,6);(1,2,4)(3,6,5);(1,6)(2,3)"],
-    "C2 wr C2 (D4)": [4, "(0,1);(0,2)(1,3)"],
+  const range = n => [...Array(n).keys()];
+  const cyc = a => `(${a.join(",")})`;
+  const fromMap = (deg, f) => cycles(range(deg).map(f));
+  const isPrime = p => p > 1 && range(Math.floor(Math.sqrt(p)) - 1).every(i => p % (i + 2));
+  const primRoot = p => range(p).slice(2).find(g => { let x = 1; for (let e = 1; e < p - 1; e++) { x = x * g % p; if (x === 1) return false; } return true; }) || 1;
+  const modInv = (a, p) => range(p).find(x => a * x % p === 1);
+  function need(cond, msg) { if (!cond) throw new Error(msg); }
+  // GL/SL(n,p) acting on the p^n - 1 non-zero vectors of F_p^n.
+  function matrixGroup(n, p, special) {
+    need(isPrime(p), "p must be prime"); need(n >= 1 && Math.pow(p, n) - 1 <= 255, "need p^n - 1 <= 255");
+    need(!special || n >= 2, "SL needs n >= 2");
+    const N = Math.pow(p, n), vec = v => range(n).map(i => Math.floor(v / Math.pow(p, i)) % p);
+    const idx = w => w.reduce((s, x, i) => s + x * Math.pow(p, i), 0);
+    const act = M => fromMap(N - 1, v => idx(M.map(row => row.reduce((s, m, j) => s + m * vec(v + 1)[j], 0) % p)) - 1);
+    const I = () => range(n).map(i => range(n).map(j => +(i === j)));
+    const mats = [];
+    if (!special) { const D = I(); D[0][0] = primRoot(p); mats.push(D); }
+    if (n >= 2) for (let i = 0; i < n; i++) { const E = I(); E[i][(i + 1) % n] = 1; mats.push(E); if (n === 2) break; }
+    if (n === 2) { const E = I(); E[1][0] = 1; mats.push(E); }
+    return [N - 1, mats.map(act).filter(c => c !== "()").join(";")];
+  }
+  function projective(p, special) {
+    need(isPrime(p) && p > 2, "p must be an odd prime"); const g = primRoot(p), a = special ? g * g % p : g;
+    const inf = p;
+    return [p + 1, [fromMap(p + 1, x => x === inf ? inf : (x + 1) % p), fromMap(p + 1, x => x === inf ? inf : x * a % p),
+                    fromMap(p + 1, x => x === inf ? 0 : x === 0 ? inf : (p - modInv(x, p)) % p)].join(";")];
+  }
+  const FAMILIES = {
+    "S_n": [["n"], ([n]) => { need(n >= 2, "n >= 2"); return [n, `(0,1);${cyc(range(n))}`]; }],
+    "A_n": [["n"], ([n]) => { need(n >= 3, "n >= 3"); return [n, `(0,1,2);${cyc(n % 2 ? range(n) : range(n).slice(1))}`]; }],
+    "D_n (n-gon)": [["n"], ([n]) => { need(n >= 3, "n >= 3"); return [n, `${cyc(range(n))};${fromMap(n, i => (n - i) % n)}`]; }],
+    "C_n": [["n"], ([n]) => { need(n >= 2, "n >= 2"); return [n, cyc(range(n))]; }],
+    "AGL(1,p)": [["p"], ([p]) => { need(isPrime(p), "p must be prime"); return [p, `${fromMap(p, x => (x + 1) % p)};${fromMap(p, x => x * primRoot(p) % p)}`]; }],
+    "PGL(2,p)": [["p"], ([p]) => projective(p, false)],
+    "PSL(2,p)": [["p"], ([p]) => projective(p, true)],
+    "GL(n,p)": [["n", "p"], ([n, p]) => matrixGroup(n, p, false)],
+    "SL(n,p)": [["n", "p"], ([n, p]) => matrixGroup(n, p, true)],
+    "C_m wr S_k": [["m", "k"], ([m, k]) => { need(m >= 2 && k >= 2, "m, k >= 2"); const d = m * k;
+      return [d, [cyc(range(m)), fromMap(d, x => x < m ? x + m : x < 2 * m ? x - m : x),
+                  ...(k > 2 ? [fromMap(d, x => ((Math.floor(x / m) + 1) % k) * m + x % m)] : [])].join(";")]; }],
+    "M11 (Mathieu)": [[], () => [11, "(0,1,2,3,4,5,6,7,8,9,10);(2,6,10,7)(3,9,4,5)"]],
   };
+  const FDEFAULT = {n: 4, p: 5, m: 2, k: 3};
+  function showFamilyParams() {
+    const [params] = FAMILIES[$("#ar-fam").value];
+    $("#ar-fparams").innerHTML = params.map(q => `${q} <input data-q="${q}" type="number" min="1" value="${FDEFAULT[q]}">`).join(" ");
+  }
+  function loadGroup(name, deg, gens) {
+    $("#ar-gname").textContent = name; $("#ar-deg").value = deg; $("#ar-gens").value = gens; computeClasses();
+  }
+  function buildFamily() {
+    const fam = $("#ar-fam").value, [params, build] = FAMILIES[fam];
+    const vals = params.map(q => +document.querySelector(`#ar-fparams input[data-q="${q}"]`).value);
+    try {
+      const [deg, gens] = build(vals);
+      loadGroup(fam.replace(/(?<![A-Za-z])([nmkp])(?![A-Za-z])/g, v => vals[params.indexOf(v)] ?? v), deg, gens);
+    } catch (e) { $("#ar-gmsg").textContent = e.message; }
+  }
+  let smallGroups = null;
+  async function searchSmallGroups() {
+    if (!smallGroups) smallGroups = await fetch("smallgroups.json").then(r => r.json()).catch(() => []);
+    const q = $("#ar-sgq").value.trim(), qn = q.toLowerCase().replace(/\s/g, "");
+    const hits = !q ? [] : /^\d+$/.test(q) ? smallGroups.filter(g => g.o === +q)
+      : smallGroups.filter(g => g.d.toLowerCase().replace(/\s/g, "").includes(qn));
+    $("#ar-sglist").innerHTML = hits.slice(0, 200).map((g, j) =>
+      `<tr data-j="${smallGroups.indexOf(g)}"><td>SmallGroup(${g.o},${g.i})</td><td>${esc(g.d)}</td><td class="meta">degree ${g.n}</td></tr>`).join("") +
+      (hits.length > 200 ? `<tr><td colspan="3" class="meta">${hits.length - 200} more; refine the search</td></tr>` : "") +
+      (q && !hits.length ? `<tr><td class="meta">no match</td></tr>` : "");
+  }
 
   let classes = [];
   function computeClasses() {
     const msg = $("#ar-gmsg"); msg.textContent = ""; $("#ar-classes").innerHTML = ""; classes = [];
     try {
       const deg = +$("#ar-deg").value;
-      if (!(deg >= 2 && deg <= 30)) throw new Error("degree must be 2..30");
+      if (!(deg >= 2 && deg <= 255)) throw new Error("degree must be 2..255");
       const gens = $("#ar-gens").value.split(";").map(s => s.trim()).filter(Boolean).map(s => parsePerm(s, deg));
       if (!gens.length) throw new Error("give at least one generator");
       const id = [...Array(deg).keys()], seen = new Map([[key(id), id]]), queue = [id];
@@ -170,8 +232,12 @@
     $("#addbtn").onclick = () => { dlg.showModal(); show("group"); };
     dlg.querySelectorAll(".tab").forEach(b => b.onclick = () => show(b.dataset.tab));
     $("#ar-close").onclick = () => dlg.close();
-    $("#ar-preset").innerHTML = "<option value=''>preset…</option>" + Object.keys(PRESETS).map(k => `<option>${k}</option>`).join("");
-    $("#ar-preset").onchange = e => { const p = PRESETS[e.target.value]; if (p) { $("#ar-deg").value = p[0]; $("#ar-gens").value = p[1]; computeClasses(); } };
+    $("#ar-fam").innerHTML = Object.keys(FAMILIES).map(k => `<option>${k}</option>`).join("");
+    $("#ar-fam").onchange = showFamilyParams; showFamilyParams();
+    $("#ar-fbuild").onclick = buildFamily;
+    $("#ar-sgq").oninput = searchSmallGroups;
+    $("#ar-sglist").onclick = e => { const tr = e.target.closest("tr[data-j]"); if (!tr) return;
+      const g = smallGroups[+tr.dataset.j]; loadGroup(`SmallGroup(${g.o},${g.i}) = ${g.d}`, g.n, g.g); };
     $("#ar-gcompute").onclick = computeClasses;
     $("#ar-gopen").onclick = () => { if ($("#ar-gspec").value) open($("#ar-gspec").value); };
     $("#ar-lorder").onchange = loadLibrary;

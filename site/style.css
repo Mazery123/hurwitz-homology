@@ -52,6 +52,11 @@ button.secondary{background:#fff;color:var(--acc)}
 #addrack .tab{background:#fff;color:var(--acc)}
 #addrack .tab.on{background:var(--acc);color:#fff}
 #addrack .scroll{max-height:300px;overflow:auto;margin:6px 0}
+#addrack .scroll.short{max-height:150px}
+#addrack .row{margin:6px 0}
+#ar-sglist tr{cursor:pointer}
+#ar-sglist tr:hover{background:#f3f5fa}
+#ar-fparams input{width:4em}
 #addrack table{border-collapse:collapse;font-size:13px}
 #addrack td,#addrack th{padding:2px 8px;border-bottom:1px solid #f0f1f4;text-align:left}
 #racks tr.fam td{background:#f6f7f9;font-weight:600;cursor:pointer;font-size:13px}

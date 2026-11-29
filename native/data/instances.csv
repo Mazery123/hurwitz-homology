@@ -1,0 +1,57 @@
+name,group,order,class,class_size,notes
+S3,Symmetric group S_3,6,"Transpositions, e.g. (12)",3,All permutations of 3 letters.
+S4,Symmetric group S_4,24,"Transpositions, e.g. (12)",6,All permutations of 4 letters.
+S5,Symmetric group S_5,120,"Transpositions, e.g. (12)",10,All permutations of 5 letters.
+S6,Symmetric group S_6,720,"Transpositions, e.g. (12)",15,All permutations of 6 letters.
+S7,Symmetric group S_7,5040,"Transpositions, e.g. (12)",21,All permutations of 7 letters.
+D5,C_5 ⋊ C_2 (inversion),10,Reflections,5,D5 denotes the dihedral group of order 10.
+D7,C_7 ⋊ C_2 (inversion),14,Reflections,7,D7 denotes the dihedral group of order 14.
+D9,C_9 ⋊ C_2 (inversion),18,Reflections,9,D9 denotes the dihedral group of order 18.
+D11,C_11 ⋊ C_2 (inversion),22,Reflections,11,D11 denotes the dihedral group of order 22.
+D13,C_13 ⋊ C_2 (inversion),26,Reflections,13,D13 denotes the dihedral group of order 26.
+A4_3A,Alternating group A_4,12,Conjugates of (123),4,One of the two classes of 3-cycles; the inverse class is different.
+A5_2A,Alternating group A_5,60,Conjugates of (12)(34),15,
+A5_3A,Alternating group A_5,60,Conjugates of (123),20,
+A5_5A,Alternating group A_5,60,Conjugates of (12345),12,The two 5-cycle classes are distinguished by the displayed representatives.
+A5_5B,Alternating group A_5,60,Conjugates of (13524),12,The two 5-cycle classes are distinguished by the displayed representatives.
+Aff5_T2,C_5 ⋊ C_4,20,Affine maps x ↦ 2x+b,5,T2: x ↦ 2x modulo 5.
+Aff7_T2,C_7 ⋊ C_3,21,Affine maps x ↦ 2x+b,7,T2: x ↦ 2x modulo 7.
+Aff7_T3,C_7 ⋊ C_6,42,Affine maps x ↦ 3x+b,7,T3: x ↦ 3x modulo 7.
+D25,C_25 ⋊ C_2 (inversion),50,Reflections,25,D25 denotes the dihedral group of order 50.
+GDih3x3,(C_3 × C_3) ⋊ C_2,18,"Reflections (v,1)",9,Generalized dihedral group. The involution sends every v to −v.
+GDih3x3x3,(C_3 × C_3 × C_3) ⋊ C_2,54,"Reflections (v,1)",27,Generalized dihedral group. The involution sends every v to −v.
+GDih5x5,(C_5 × C_5) ⋊ C_2,50,"Reflections (v,1)",25,Generalized dihedral group. The involution sends every v to −v.
+GDih5x7,(C_5 × C_7) ⋊ C_2,70,"Reflections (v,1)",35,Generalized dihedral group. The involution sends every v to −v.
+GDih7x7,(C_7 × C_7) ⋊ C_2,98,"Reflections (v,1)",49,Generalized dihedral group. The involution sends every v to −v.
+GDih3x5,(C_3 × C_5) ⋊ C_2,30,"Reflections (v,1)",15,Generalized dihedral group. The involution sends every v to −v.
+GDih3x7,(C_3 × C_7) ⋊ C_2,42,"Reflections (v,1)",21,Generalized dihedral group. The involution sends every v to −v.
+SL2_3_U,SL_2(F_3),24,"Conjugates of [[1,1],[0,1]]",4,U selects this unipotent class of order 3.
+SL2_5_U,SL_2(F_5),120,"Conjugates of [[1,1],[0,1]]",12,U selects this unipotent class of order 5.
+SL2_7_U,SL_2(F_7),336,"Conjugates of [[1,1],[0,1]]",24,U selects this unipotent class of order 7.
+Aff11_T2,C_11 ⋊ C_10,110,Affine maps x ↦ 2x+b,11,T2: x ↦ 2x modulo 11.
+Aff11_T3,C_11 ⋊ C_5,55,Affine maps x ↦ 3x+b,11,T3: x ↦ 3x modulo 11.
+Aff11_T5,C_11 ⋊ C_5,55,Affine maps x ↦ 5x+b,11,T5: x ↦ 5x modulo 11.
+Aff11_T7,C_11 ⋊ C_10,110,Affine maps x ↦ 7x+b,11,T7: x ↦ 7x modulo 11.
+Aff13_T2,C_13 ⋊ C_12,156,Affine maps x ↦ 2x+b,13,T2: x ↦ 2x modulo 13.
+Aff13_T3,C_13 ⋊ C_3,39,Affine maps x ↦ 3x+b,13,T3: x ↦ 3x modulo 13.
+Aff13_T4,C_13 ⋊ C_6,78,Affine maps x ↦ 4x+b,13,T4: x ↦ 4x modulo 13.
+Aff13_T5,C_13 ⋊ C_4,52,Affine maps x ↦ 5x+b,13,T5: x ↦ 5x modulo 13.
+Aff13_T6,C_13 ⋊ C_12,156,Affine maps x ↦ 6x+b,13,T6: x ↦ 6x modulo 13.
+Aff8_Ta,(C_2)^3 ⋊ C_7,56,Affine maps x ↦ ax+b,8,F_8 = F_2[a]/(a³+a+1); Ta multiplies by a.
+Aff9_Ti,(C_3)^2 ⋊ C_4,36,Affine maps x ↦ ix+b,9,F_9 = F_3[i]/(i²+1); Ti multiplies by i.
+Aff9_T1i,(C_3)^2 ⋊ C_8,72,Affine maps x ↦ (1+i)x+b,9,F_9 = F_3[i]/(i²+1); T1i multiplies by 1+i.
+Aff17_T4,C_17 ⋊ C_4,68,Affine maps x ↦ 4x+b,17,T4: x ↦ 4x modulo 17.
+Aff19_T7,C_19 ⋊ C_3,57,Affine maps x ↦ 7x+b,19,T7: x ↦ 7x modulo 19.
+Aff19_T8,C_19 ⋊ C_6,114,Affine maps x ↦ 8x+b,19,T8: x ↦ 8x modulo 19.
+Aff29_T12,C_29 ⋊ C_4,116,Affine maps x ↦ 12x+b,29,T12: x ↦ 12x modulo 29.
+Aff31_T5,C_31 ⋊ C_3,93,Affine maps x ↦ 5x+b,31,T5: x ↦ 5x modulo 31.
+Aff37_T10,C_37 ⋊ C_3,111,Affine maps x ↦ 10x+b,37,T10: x ↦ 10x modulo 37.
+Aff37_T6,C_37 ⋊ C_4,148,Affine maps x ↦ 6x+b,37,T6: x ↦ 6x modulo 37.
+Aff43_T6,C_43 ⋊ C_3,129,Affine maps x ↦ 6x+b,43,T6: x ↦ 6x modulo 43.
+Aff17_T2,C_17 ⋊ C_8,136,Affine maps x ↦ 2x+b,17,T2: x ↦ 2x modulo 17.
+Aff17_T3,C_17 ⋊ C_16,272,Affine maps x ↦ 3x+b,17,T3: x ↦ 3x modulo 17.
+Aff19_T2,C_19 ⋊ C_18,342,Affine maps x ↦ 2x+b,19,T2: x ↦ 2x modulo 19.
+Aff19_T4,C_19 ⋊ C_9,171,Affine maps x ↦ 4x+b,19,T4: x ↦ 4x modulo 19.
+Aff29_T7,C_29 ⋊ C_7,203,Affine maps x ↦ 7x+b,29,T7: x ↦ 7x modulo 29.
+Aff31_T15,C_31 ⋊ C_10,310,Affine maps x ↦ 15x+b,31,T15: x ↦ 15x modulo 31.
+Aff31_T2,C_31 ⋊ C_5,155,Affine maps x ↦ 2x+b,31,T2: x ↦ 2x modulo 31.

@@ -5,3 +5,7 @@ dist/
 .pytest_cache/
 *.json
 *.so
+hurwitz_homology/bin/
+native/build/
+native/runs/
+native/combined-results/

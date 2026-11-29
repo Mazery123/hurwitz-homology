@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite this release and the associated research publication."
+type: software
+title: "Hurwitz homology: symmetric, dihedral, and finite-group solver"
+abstract: "C++17 minimal-resolution solvers for framed Hurwitz homology and certified field/rational computations."
+authors:
+  - name: "Hurwitz homology software contributors"
+version: 0.2.0
+license: MIT

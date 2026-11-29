@@ -1,0 +1,462 @@
+--- a/src/finite_groups.hpp
++++ b/src/finite_groups.hpp
+@@ -68,12 +68,47 @@
+  for(uint32_t i=0;i<g.order;i++)for(uint32_t j=0;j<g.order;j++){auto a=matrices[i],b=matrices[j];Matrix c{(a[0]*b[0]+a[1]*b[2])%p,(a[0]*b[1]+a[1]*b[3])%p,(a[2]*b[0]+a[3]*b[2])%p,(a[2]*b[1]+a[3]*b[3])%p};g.table[size_t(i)*g.order+j]=index.at(c);}
+  g.finish(index.at({1,1,0,1}));return g;
+ }
++inline Group generalized_dihedral(const vector<int>&moduli,const string&name){
++ if(moduli.empty())throw runtime_error("GDih requires at least one cyclic factor");
++ uint64_t q=1;
++ for(int m:moduli){
++  if(m<2)throw runtime_error("GDih cyclic factors must be integers >= 2");
++  if(q>uint64_t(numeric_limits<int>::max()/2)/unsigned(m))throw runtime_error("GDih group order exceeds supported integer range");
++  q*=unsigned(m);
++ }
++ Group g;g.name=name;g.parameter=int(q);g.order=uint32_t(2*q);
++ if(size_t(g.order)>numeric_limits<size_t>::max()/g.order/sizeof(uint32_t))throw runtime_error("GDih multiplication table exceeds addressable size");
++ size_t cells=size_t(g.order)*g.order;check_resources(uint64_t(cells)*sizeof(uint32_t));g.table.resize(cells);
++ // Mixed-radix coordinates retain the old p^rank element numbering exactly.
++ auto add=[&](uint32_t a,uint32_t b,int sign){uint64_t result=0,power=1;for(int m:moduli){
++  int64_t digit=(int64_t(a%unsigned(m))+sign*int64_t(b%unsigned(m))+m)%m;
++  result+=uint64_t(digit)*power;a/=unsigned(m);b/=unsigned(m);power*=unsigned(m);
++ }return uint32_t(result);};
++ for(uint32_t a=0;a<g.order;a++){
++  check_resources();
++  for(uint32_t b=0;b<g.order;b++)g.table[size_t(a)*g.order+b]=add(a%q,b%q,a/q?-1:1)+q*((a/q)^(b/q));
++ }
++ g.finish(uint32_t(q));
++ // For odd |A| this is one conjugacy class. For even |A| select the entire
++ // reflection coset, consistently with the ordinary even-dihedral adapter.
++ g.letters.resize(size_t(q));iota(g.letters.begin(),g.letters.end(),uint32_t(q));return g;
++}
+ inline Group generalized_dihedral(int p,int rank){
+- int q=1;for(int i=0;i<rank;i++)q*=p;
+- auto add=[&](int a,int b,int sign){int result=0,power=1;for(int i=0;i<rank;i++){result+=((a%p+sign*(b%p)+p)%p)*power;a/=p;b/=p;power*=p;}return result;};
+- Group g;g.name="GDih"+to_string(p);for(int i=1;i<rank;i++)g.name+="x"+to_string(p);g.parameter=q;g.order=2*q;g.table.resize(size_t(g.order)*g.order);
+- for(uint32_t a=0;a<g.order;a++)for(uint32_t b=0;b<g.order;b++)g.table[size_t(a)*g.order+b]=add(a%q,b%q,a/q?-1:1)+q*((a/q)^(b/q));
+- g.finish(q);return g;
++ if(rank<1)throw runtime_error("GDih requires at least one cyclic factor");
++ string name="GDih"+to_string(p);for(int i=1;i<rank;i++)name+="x"+to_string(p);
++ return generalized_dihedral(vector<int>(size_t(rank),p),name);
++}
++inline Group generalized_dihedral(const string&name){
++ if(!regex_match(name,regex("GDih[0-9]+(x[0-9]+)*")))throw runtime_error("invalid generalized-dihedral instance; use GDihN or GDihNxM... with factors >= 2");
++ vector<int>moduli;size_t begin=4;
++ while(begin<name.size()){
++  size_t end=name.find('x',begin);if(end==string::npos)end=name.size();
++  uint64_t m;
++  try{m=stoull(name.substr(begin,end-begin));}catch(const exception&){throw runtime_error("GDih cyclic factor exceeds supported integer range");}
++  if(m>uint64_t(numeric_limits<int>::max()/2))throw runtime_error("GDih cyclic factor exceeds supported integer range");
++  moduli.push_back(int(m));begin=end+1;
++ }
++ return generalized_dihedral(moduli,name);
+ }
+ inline const vector<string>&names(){static const vector<string>out={
+  "A4_3A","A5_2A","A5_3A","A5_5A","A5_5B",
+@@ -81,8 +116,9 @@
+  "Aff13_T2","Aff13_T3","Aff13_T4","Aff13_T5","Aff13_T6","Aff8_Ta","Aff9_Ti","Aff9_T1i",
+  "Aff17_T2","Aff17_T3","Aff17_T4","Aff19_T2","Aff19_T4","Aff19_T7","Aff19_T8",
+  "Aff29_T12","Aff29_T7","Aff31_T15","Aff31_T2","Aff31_T5","Aff37_T10","Aff37_T6","Aff43_T6",
+- "GDih3x3","GDih3x3x3","GDih5x5","SL2_3_U","SL2_5_U","SL2_7_U"};return out;}
++ "GDih3x3","GDih3x3x3","GDih5x5","GDih5x7","GDih7x7","GDih3x5","GDih3x7","SL2_3_U","SL2_5_U","SL2_7_U"};return out;}
+ inline Group build(const string&name){
++ if(name.rfind("GDih",0)==0)return generalized_dihedral(name);
+  if(find(names().begin(),names().end(),name)==names().end())throw runtime_error("unknown instance "+name+"; use --list-instances");
+  smatch match;
+  if(regex_match(name,match,regex("A([45])_([235][AB])")))return alternating(stoi(match[1]),match[2]);
+@@ -90,9 +126,6 @@
+  if(name=="Aff8_Ta")return affine(8,2,name);
+  if(name=="Aff9_Ti")return affine(9,3,name);
+  if(name=="Aff9_T1i")return affine(9,4,name);
+- if(name=="GDih3x3")return generalized_dihedral(3,2);
+- if(name=="GDih3x3x3")return generalized_dihedral(3,3);
+- if(name=="GDih5x5")return generalized_dihedral(5,2);
+  if(regex_match(name,match,regex("SL2_([357])_U")))return sl2(stoi(match[1]));
+  throw runtime_error("instance adapter missing");
+ }
+--- a/data/instances.csv
++++ b/data/instances.csv
+@@ -1,53 +1,57 @@
+-name,group,order,class,class_size,notes
+-S3,Symmetric group S_3,6,"Transpositions, e.g. (12)",3,All permutations of 3 letters.
+-S4,Symmetric group S_4,24,"Transpositions, e.g. (12)",6,All permutations of 4 letters.
+-S5,Symmetric group S_5,120,"Transpositions, e.g. (12)",10,All permutations of 5 letters.
+-S6,Symmetric group S_6,720,"Transpositions, e.g. (12)",15,All permutations of 6 letters.
+-S7,Symmetric group S_7,5040,"Transpositions, e.g. (12)",21,All permutations of 7 letters.
+-D5,C_5 ⋊ C_2 (inversion),10,Reflections,5,D5 denotes the dihedral group of order 10.
+-D7,C_7 ⋊ C_2 (inversion),14,Reflections,7,D7 denotes the dihedral group of order 14.
+-D9,C_9 ⋊ C_2 (inversion),18,Reflections,9,D9 denotes the dihedral group of order 18.
+-D11,C_11 ⋊ C_2 (inversion),22,Reflections,11,D11 denotes the dihedral group of order 22.
+-D13,C_13 ⋊ C_2 (inversion),26,Reflections,13,D13 denotes the dihedral group of order 26.
+-A4_3A,Alternating group A_4,12,Conjugates of (123),4,One of the two classes of 3-cycles; the inverse class is different.
+-A5_2A,Alternating group A_5,60,Conjugates of (12)(34),15,
+-A5_3A,Alternating group A_5,60,Conjugates of (123),20,
+-A5_5A,Alternating group A_5,60,Conjugates of (12345),12,The two 5-cycle classes are distinguished by the displayed representatives.
+-A5_5B,Alternating group A_5,60,Conjugates of (13524),12,The two 5-cycle classes are distinguished by the displayed representatives.
+-Aff5_T2,C_5 ⋊ C_4,20,Affine maps x ↦ 2x+b,5,T2: x ↦ 2x modulo 5.
+-Aff7_T2,C_7 ⋊ C_3,21,Affine maps x ↦ 2x+b,7,T2: x ↦ 2x modulo 7.
+-Aff7_T3,C_7 ⋊ C_6,42,Affine maps x ↦ 3x+b,7,T3: x ↦ 3x modulo 7.
+-D25,C_25 ⋊ C_2 (inversion),50,Reflections,25,D25 denotes the dihedral group of order 50.
+-GDih3x3,(C_3 × C_3) ⋊ C_2,18,"Reflections (v,1)",9,Generalized dihedral group. The involution sends every v to −v.
+-GDih3x3x3,(C_3 × C_3 × C_3) ⋊ C_2,54,"Reflections (v,1)",27,Generalized dihedral group. The involution sends every v to −v.
+-GDih5x5,(C_5 × C_5) ⋊ C_2,50,"Reflections (v,1)",25,Generalized dihedral group. The involution sends every v to −v.
+-SL2_3_U,SL_2(F_3),24,"Conjugates of [[1,1],[0,1]]",4,U selects this unipotent class of order 3.
+-SL2_5_U,SL_2(F_5),120,"Conjugates of [[1,1],[0,1]]",12,U selects this unipotent class of order 5.
+-SL2_7_U,SL_2(F_7),336,"Conjugates of [[1,1],[0,1]]",24,U selects this unipotent class of order 7.
+-Aff11_T2,C_11 ⋊ C_10,110,Affine maps x ↦ 2x+b,11,T2: x ↦ 2x modulo 11.
+-Aff11_T3,C_11 ⋊ C_5,55,Affine maps x ↦ 3x+b,11,T3: x ↦ 3x modulo 11.
+-Aff11_T5,C_11 ⋊ C_5,55,Affine maps x ↦ 5x+b,11,T5: x ↦ 5x modulo 11.
+-Aff11_T7,C_11 ⋊ C_10,110,Affine maps x ↦ 7x+b,11,T7: x ↦ 7x modulo 11.
+-Aff13_T2,C_13 ⋊ C_12,156,Affine maps x ↦ 2x+b,13,T2: x ↦ 2x modulo 13.
+-Aff13_T3,C_13 ⋊ C_3,39,Affine maps x ↦ 3x+b,13,T3: x ↦ 3x modulo 13.
+-Aff13_T4,C_13 ⋊ C_6,78,Affine maps x ↦ 4x+b,13,T4: x ↦ 4x modulo 13.
+-Aff13_T5,C_13 ⋊ C_4,52,Affine maps x ↦ 5x+b,13,T5: x ↦ 5x modulo 13.
+-Aff13_T6,C_13 ⋊ C_12,156,Affine maps x ↦ 6x+b,13,T6: x ↦ 6x modulo 13.
+-Aff8_Ta,(C_2)^3 ⋊ C_7,56,Affine maps x ↦ ax+b,8,F_8 = F_2[a]/(a³+a+1); Ta multiplies by a.
+-Aff9_Ti,(C_3)^2 ⋊ C_4,36,Affine maps x ↦ ix+b,9,F_9 = F_3[i]/(i²+1); Ti multiplies by i.
+-Aff9_T1i,(C_3)^2 ⋊ C_8,72,Affine maps x ↦ (1+i)x+b,9,F_9 = F_3[i]/(i²+1); T1i multiplies by 1+i.
+-Aff17_T4,C_17 ⋊ C_4,68,Affine maps x ↦ 4x+b,17,T4: x ↦ 4x modulo 17.
+-Aff19_T7,C_19 ⋊ C_3,57,Affine maps x ↦ 7x+b,19,T7: x ↦ 7x modulo 19.
+-Aff19_T8,C_19 ⋊ C_6,114,Affine maps x ↦ 8x+b,19,T8: x ↦ 8x modulo 19.
+-Aff29_T12,C_29 ⋊ C_4,116,Affine maps x ↦ 12x+b,29,T12: x ↦ 12x modulo 29.
+-Aff31_T5,C_31 ⋊ C_3,93,Affine maps x ↦ 5x+b,31,T5: x ↦ 5x modulo 31.
+-Aff37_T10,C_37 ⋊ C_3,111,Affine maps x ↦ 10x+b,37,T10: x ↦ 10x modulo 37.
+-Aff37_T6,C_37 ⋊ C_4,148,Affine maps x ↦ 6x+b,37,T6: x ↦ 6x modulo 37.
+-Aff43_T6,C_43 ⋊ C_3,129,Affine maps x ↦ 6x+b,43,T6: x ↦ 6x modulo 43.
+-Aff17_T2,C_17 ⋊ C_8,136,Affine maps x ↦ 2x+b,17,T2: x ↦ 2x modulo 17.
+-Aff17_T3,C_17 ⋊ C_16,272,Affine maps x ↦ 3x+b,17,T3: x ↦ 3x modulo 17.
+-Aff19_T2,C_19 ⋊ C_18,342,Affine maps x ↦ 2x+b,19,T2: x ↦ 2x modulo 19.
+-Aff19_T4,C_19 ⋊ C_9,171,Affine maps x ↦ 4x+b,19,T4: x ↦ 4x modulo 19.
+-Aff29_T7,C_29 ⋊ C_7,203,Affine maps x ↦ 7x+b,29,T7: x ↦ 7x modulo 29.
+-Aff31_T15,C_31 ⋊ C_10,310,Affine maps x ↦ 15x+b,31,T15: x ↦ 15x modulo 31.
+-Aff31_T2,C_31 ⋊ C_5,155,Affine maps x ↦ 2x+b,31,T2: x ↦ 2x modulo 31.
++name,group,order,class,class_size,notes
++S3,Symmetric group S_3,6,"Transpositions, e.g. (12)",3,All permutations of 3 letters.
++S4,Symmetric group S_4,24,"Transpositions, e.g. (12)",6,All permutations of 4 letters.
++S5,Symmetric group S_5,120,"Transpositions, e.g. (12)",10,All permutations of 5 letters.
++S6,Symmetric group S_6,720,"Transpositions, e.g. (12)",15,All permutations of 6 letters.
++S7,Symmetric group S_7,5040,"Transpositions, e.g. (12)",21,All permutations of 7 letters.
++D5,C_5 ⋊ C_2 (inversion),10,Reflections,5,D5 denotes the dihedral group of order 10.
++D7,C_7 ⋊ C_2 (inversion),14,Reflections,7,D7 denotes the dihedral group of order 14.
++D9,C_9 ⋊ C_2 (inversion),18,Reflections,9,D9 denotes the dihedral group of order 18.
++D11,C_11 ⋊ C_2 (inversion),22,Reflections,11,D11 denotes the dihedral group of order 22.
++D13,C_13 ⋊ C_2 (inversion),26,Reflections,13,D13 denotes the dihedral group of order 26.
++A4_3A,Alternating group A_4,12,Conjugates of (123),4,One of the two classes of 3-cycles; the inverse class is different.
++A5_2A,Alternating group A_5,60,Conjugates of (12)(34),15,
++A5_3A,Alternating group A_5,60,Conjugates of (123),20,
++A5_5A,Alternating group A_5,60,Conjugates of (12345),12,The two 5-cycle classes are distinguished by the displayed representatives.
++A5_5B,Alternating group A_5,60,Conjugates of (13524),12,The two 5-cycle classes are distinguished by the displayed representatives.
++Aff5_T2,C_5 ⋊ C_4,20,Affine maps x ↦ 2x+b,5,T2: x ↦ 2x modulo 5.
++Aff7_T2,C_7 ⋊ C_3,21,Affine maps x ↦ 2x+b,7,T2: x ↦ 2x modulo 7.
++Aff7_T3,C_7 ⋊ C_6,42,Affine maps x ↦ 3x+b,7,T3: x ↦ 3x modulo 7.
++D25,C_25 ⋊ C_2 (inversion),50,Reflections,25,D25 denotes the dihedral group of order 50.
++GDih3x3,(C_3 × C_3) ⋊ C_2,18,"Reflections (v,1)",9,Generalized dihedral group. The involution sends every v to −v.
++GDih3x3x3,(C_3 × C_3 × C_3) ⋊ C_2,54,"Reflections (v,1)",27,Generalized dihedral group. The involution sends every v to −v.
++GDih5x5,(C_5 × C_5) ⋊ C_2,50,"Reflections (v,1)",25,Generalized dihedral group. The involution sends every v to −v.
++GDih5x7,(C_5 × C_7) ⋊ C_2,70,"Reflections (v,1)",35,Generalized dihedral group. The involution sends every v to −v.
++GDih7x7,(C_7 × C_7) ⋊ C_2,98,"Reflections (v,1)",49,Generalized dihedral group. The involution sends every v to −v.
++GDih3x5,(C_3 × C_5) ⋊ C_2,30,"Reflections (v,1)",15,Generalized dihedral group. The involution sends every v to −v.
++GDih3x7,(C_3 × C_7) ⋊ C_2,42,"Reflections (v,1)",21,Generalized dihedral group. The involution sends every v to −v.
++SL2_3_U,SL_2(F_3),24,"Conjugates of [[1,1],[0,1]]",4,U selects this unipotent class of order 3.
++SL2_5_U,SL_2(F_5),120,"Conjugates of [[1,1],[0,1]]",12,U selects this unipotent class of order 5.
++SL2_7_U,SL_2(F_7),336,"Conjugates of [[1,1],[0,1]]",24,U selects this unipotent class of order 7.
++Aff11_T2,C_11 ⋊ C_10,110,Affine maps x ↦ 2x+b,11,T2: x ↦ 2x modulo 11.
++Aff11_T3,C_11 ⋊ C_5,55,Affine maps x ↦ 3x+b,11,T3: x ↦ 3x modulo 11.
++Aff11_T5,C_11 ⋊ C_5,55,Affine maps x ↦ 5x+b,11,T5: x ↦ 5x modulo 11.
++Aff11_T7,C_11 ⋊ C_10,110,Affine maps x ↦ 7x+b,11,T7: x ↦ 7x modulo 11.
++Aff13_T2,C_13 ⋊ C_12,156,Affine maps x ↦ 2x+b,13,T2: x ↦ 2x modulo 13.
++Aff13_T3,C_13 ⋊ C_3,39,Affine maps x ↦ 3x+b,13,T3: x ↦ 3x modulo 13.
++Aff13_T4,C_13 ⋊ C_6,78,Affine maps x ↦ 4x+b,13,T4: x ↦ 4x modulo 13.
++Aff13_T5,C_13 ⋊ C_4,52,Affine maps x ↦ 5x+b,13,T5: x ↦ 5x modulo 13.
++Aff13_T6,C_13 ⋊ C_12,156,Affine maps x ↦ 6x+b,13,T6: x ↦ 6x modulo 13.
++Aff8_Ta,(C_2)^3 ⋊ C_7,56,Affine maps x ↦ ax+b,8,F_8 = F_2[a]/(a³+a+1); Ta multiplies by a.
++Aff9_Ti,(C_3)^2 ⋊ C_4,36,Affine maps x ↦ ix+b,9,F_9 = F_3[i]/(i²+1); Ti multiplies by i.
++Aff9_T1i,(C_3)^2 ⋊ C_8,72,Affine maps x ↦ (1+i)x+b,9,F_9 = F_3[i]/(i²+1); T1i multiplies by 1+i.
++Aff17_T4,C_17 ⋊ C_4,68,Affine maps x ↦ 4x+b,17,T4: x ↦ 4x modulo 17.
++Aff19_T7,C_19 ⋊ C_3,57,Affine maps x ↦ 7x+b,19,T7: x ↦ 7x modulo 19.
++Aff19_T8,C_19 ⋊ C_6,114,Affine maps x ↦ 8x+b,19,T8: x ↦ 8x modulo 19.
++Aff29_T12,C_29 ⋊ C_4,116,Affine maps x ↦ 12x+b,29,T12: x ↦ 12x modulo 29.
++Aff31_T5,C_31 ⋊ C_3,93,Affine maps x ↦ 5x+b,31,T5: x ↦ 5x modulo 31.
++Aff37_T10,C_37 ⋊ C_3,111,Affine maps x ↦ 10x+b,37,T10: x ↦ 10x modulo 37.
++Aff37_T6,C_37 ⋊ C_4,148,Affine maps x ↦ 6x+b,37,T6: x ↦ 6x modulo 37.
++Aff43_T6,C_43 ⋊ C_3,129,Affine maps x ↦ 6x+b,43,T6: x ↦ 6x modulo 43.
++Aff17_T2,C_17 ⋊ C_8,136,Affine maps x ↦ 2x+b,17,T2: x ↦ 2x modulo 17.
++Aff17_T3,C_17 ⋊ C_16,272,Affine maps x ↦ 3x+b,17,T3: x ↦ 3x modulo 17.
++Aff19_T2,C_19 ⋊ C_18,342,Affine maps x ↦ 2x+b,19,T2: x ↦ 2x modulo 19.
++Aff19_T4,C_19 ⋊ C_9,171,Affine maps x ↦ 4x+b,19,T4: x ↦ 4x modulo 19.
++Aff29_T7,C_29 ⋊ C_7,203,Affine maps x ↦ 7x+b,29,T7: x ↦ 7x modulo 29.
++Aff31_T15,C_31 ⋊ C_10,310,Affine maps x ↦ 15x+b,31,T15: x ↦ 15x modulo 31.
++Aff31_T2,C_31 ⋊ C_5,155,Affine maps x ↦ 2x+b,31,T2: x ↦ 2x modulo 31.
+--- a/README.md
++++ b/README.md
+@@ -39,7 +39,7 @@
+ ./build/hurwitz-fp31 --list-instances
+ ```
+ 
+-All 52 names in the supplied workbook are supported. The definitions, group
++All 56 names in the supplied catalog are supported. The definitions, group
+ orders, and class sizes are listed in [data/instances.csv](data/instances.csv).
+ Examples include `S7`, `D25`, `A4_3A`, `A5_5B`, `Aff9_T1i`, `GDih3x3x3`, and
+ `SL2_7_U`. Class labels distinguish the displayed representatives, including
+@@ -48,6 +48,30 @@
+ The families `--group symmetric --d D` and `--group dihedral --m M` remain
+ available with their existing checkpoint paths. Here D_m has order 2m. For even
+ m, the dihedral adapter uses all reflections, the union of the two classes.
++
++Generalized dihedral groups also accept arbitrary cyclic factors directly:
++
++```sh
++./build/hurwitz-fp31 --instance GDih5x7 --k 2 --n 8
++./build/hurwitz-q --instance GDih7x7 --k 1 --n 5
++./build/hurwitz-fp31 --instance GDih3x5x7 --k 0 --n 3
++```
++
++`GDihNxM...` means `(C_N × C_M × ...) ⋊ C_2`, with simultaneous inversion
++on every cyclic factor. Factors may be composite and must be at least 2.
++There is no fixed list of accepted GDih names: `--list-instances` lists the
++catalog's examples. The group order is twice the product of the factors and
++the selected alphabet consists of all reflections `(v,1)`. For odd factors
++this is one conjugacy class. If any factor is even it is the union of the
++reflection classes, as for ordinary even dihedral groups. Large products
++still require an explicit multiplication table and subgroup enumeration,
++subject to the solver's memory budget.
++
++`GDihN` handles a single cyclic factor. Ordinary `D_N` instances, or
++`--group dihedral --m N`, remain available through the dedicated adapter.
++The original GDih instance element numbering and checkpoint identities are
++preserved. After replacing source files, rebuild with `make -j2` before using
++new instance names.
+ 
+ ## Compute Betti numbers
+ 
+--- a/Makefile
++++ b/Makefile
+@@ -49,6 +49,7 @@
+ 	python3 tests/test_staircase.py
+ 	python3 tests/test_explicit_cones.py
+ 	python3 tests/test_catalog.py
++	python3 tests/test_generalized_dihedral.py
+ 	python3 tests/test_solver.py
+ 	python3 tests/test_dihedral.py
+ 	python3 tests/test_matrix_update.py
+--- a/tests/test_generalized_dihedral.py
++++ b/tests/test_generalized_dihedral.py
+@@ -0,0 +1,145 @@
++"""Generalized-dihedral CLI checks against independent braid orbits and CRT."""
++import csv
++from itertools import product
++import os
++from pathlib import Path
++import subprocess
++import tempfile
++
++ROOT = Path(__file__).resolve().parents[1]
++ENV = dict(os.environ)
++for key in ('HUR_THREAD_BUDGET', 'HUR_CERT_WORKERS'):
++    ENV.pop(key, None)
++
++
++def solve(exe, name, k, n, directory):
++    command = [str(ROOT/'build'/exe), '--instance', name, '--k', str(k),
++               '--n', str(n), '--workers', '2', '--memory-gb', '3',
++               '--no-combined', '--progress', 'quiet',
++               '--checkpoint-dir', str(directory)]
++    p = subprocess.run(command, cwd=ROOT, env=ENV, text=True,
++                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
++                       timeout=180)
++    assert p.returncode == 0, (command, p.stdout[-5000:])
++    return list(csv.DictReader(next(directory.glob('results_*/betti.csv')).open()))
++
++
++def braid_orbits(moduli, n):
++    # Independent coordinates, with no C++ multiplication or subgroup tables.
++    labels = list(product(*(range(m) for m in moduli)))
++    index = {v: i for i, v in enumerate(labels)}
++    q = len(labels)
++    action = [[index[tuple((2*y-x) % m for x, y, m in zip(a, b, moduli))]
++               for a in labels] for b in labels]
++    parent = list(range(q**n))
++
++    def root(a):
++        while parent[a] != a:
++            parent[a] = parent[parent[a]]
++            a = parent[a]
++        return a
++
++    def code(word):
++        out = 0
++        for a in word:
++            out = out*q+a
++        return out
++
++    for word in product(range(q), repeat=n):
++        a = root(code(word))
++        for j in range(n-1):
++            image = word[:j]+(word[j+1], action[word[j+1]][word[j]])+word[j+2:]
++            b = root(code(image))
++            if a != b:
++                parent[b] = a
++    representatives = [i for i in range(q**n) if root(i) == i]
++    full = 0
++    for value in representatives:
++        word = []
++        for _ in range(n):
++            word.append(labels[value % q])
++            value //= q
++        differences = [tuple((a-b) % m for a, b, m in zip(v, word[0], moduli))
++                       for v in word[1:]]
++        zero = (0,)*len(moduli)
++        seen, queue = {zero}, [zero]
++        for v in queue:
++            for delta in differences:
++                w = tuple((a+b) % m for a, b, m in zip(v, delta, moduli))
++                if w not in seen:
++                    seen.add(w)
++                    queue.append(w)
++        full += len(seen) == q
++    return len(representatives), full
++
++
++def bettis(rows, k):
++    return [[int(row[f'{space}_b{h}']) for space in ('whole', 'full')
++             for h in range(k+1)] for row in rows]
++
++
++def main():
++    with tempfile.TemporaryDirectory(prefix='gdih-validation-') as tmp:
++        temporary = Path(tmp)
++        requested = {'GDih5x7': (5, 7), 'GDih7x7': (7, 7),
++                     'GDih3x5': (3, 5), 'GDih3x7': (3, 7)}
++        cases = dict(requested, GDih3x9=(3, 9), GDih2x4=(2, 4),
++                     GDih2x3=(2, 3), GDih9=(9,), GDih3x3x3=(3, 3, 3),
++                     GDih3x3x5=(3, 3, 5))
++        listed = set(subprocess.check_output(
++            [str(ROOT/'build/hurwitz-fp31'), '--list-instances'], text=True).split())
++        expected = {r['name'] for r in csv.DictReader((ROOT/'data/instances.csv').open())}
++        assert listed == expected and set(requested) <= listed
++        print('PASS catalog lists all four requested instances', flush=True)
++        for name, moduli in cases.items():
++            last = 2 if name == 'GDih3x3x5' else 3
++            expected = [braid_orbits(moduli, n) for n in range(1, last+1)]
++            rows = solve('hurwitz-fp31', name, 0, last, temporary/(name+'_H0'))
++            got = [(int(r['whole_b0']), int(r['full_b0'])) for r in rows]
++            assert got == expected, (name, got, expected)
++            p = subprocess.run([str(ROOT/'build/hurwitz-fp31'), '--instance', name,
++                                '--self-test', '--progress', 'quiet'], env=ENV,
++                               text=True, stdout=subprocess.PIPE,
++                               stderr=subprocess.STDOUT, timeout=60)
++            assert p.returncode == 0, (name, p.stdout[-5000:])
++            print('PASS', name, 'independent whole/full braid orbits and group/word self-test', flush=True)
++        for a, b in ((5, 7), (3, 5), (3, 7)):
++            name = f'GDih{a}x{b}'
++            x = solve('hurwitz-fp31', name, 2, 3, temporary/(name+'_CRT'))
++            y = solve('hurwitz-fp31', f'D{a*b}', 2, 3, temporary/(name+'_cyclic'))
++            assert bettis(x, 2) == bettis(y, 2), (name, x, y)
++            print('PASS', name, f'= D{a*b}: whole/full H0,H1,H2 through n=3', flush=True)
++        for name, moduli in requested.items():
++            rows = solve('hurwitz-q', name, 1, 2, temporary/(name+'_Q'))
++            for n, row in enumerate(rows, 1):
++                expected = braid_orbits(moduli, n)
++                assert (int(row['whole_b0']), int(row['full_b0'])) == expected
++                if n == 2:
++                    assert (int(row['whole_b1']), int(row['full_b1'])) == expected
++            command = [str(ROOT/'build/hurwitz-zero'), '--instance', name,
++                       '--k', '0', '--zero-target', '2', '--zero-no-cache',
++                       '--workers', '2', '--memory-gb', '3', '--no-combined',
++                       '--progress', 'quiet', '--checkpoint-dir', str(temporary/(name+'_zero'))]
++            p = subprocess.run(command, env=ENV, text=True,
++                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
++                               timeout=120)
++            assert p.returncode in (0, 2), (command, p.stdout[-5000:])
++            assert ('CERTIFIED_ZERO' in p.stdout) == (braid_orbits(moduli, 2)[1] == 0)
++            print('PASS', name, 'rational backend and certified-zero backend', flush=True)
++        for name in ('GDih', 'GDih1', 'GDih0x3', 'GDih3x', 'GDih3xx5',
++                     'GDih-3x5', 'GDih999999999999999999999',
++                     'GDih2147483647', 'GDih100000x100000'):
++            p = subprocess.run([str(ROOT/'build/hurwitz-fp31'), '--instance', name,
++                                '--self-test', '--progress', 'quiet'], env=ENV,
++                               text=True, stdout=subprocess.PIPE,
++                               stderr=subprocess.STDOUT, timeout=15)
++            assert p.returncode == 1 and 'ERROR ' in p.stdout, (name, p.stdout)
++        p = subprocess.run([str(ROOT/'build/hurwitz-fp31'), '--instance', 'GDih10000',
++                            '--memory-gb', '0.125', '--self-test'], env=ENV, text=True,
++                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=15)
++        assert p.returncode == 1 and 'memory budget reached' in p.stdout
++        print('PASS malformed names, integer overflow, and allocation budget checks', flush=True)
++
++
++if __name__ == '__main__':
++    main()
+--- a/GENERALIZED_DIHEDRAL.md
++++ b/GENERALIZED_DIHEDRAL.md
+@@ -0,0 +1,70 @@
++# Generalized-dihedral instance support
++
++The instance parser now constructs `GDihNxM...` directly instead of requiring
++every name in a fixed catalog. For example, `GDih5x7` selects
++`(C_5 × C_7) ⋊ C_2`, with simultaneous inversion. The four requested names
++are also included in `--list-instances` and `data/instances.csv`:
++
++| Instance | Group order | Reflection alphabet size |
++|---|---:|---:|
++| GDih5x7 | 70 | 35 |
++| GDih7x7 | 98 | 49 |
++| GDih3x5 | 30 | 15 |
++| GDih3x7 | 42 | 21 |
++
++Any nonempty list of cyclic factors >= 2 is accepted, including composite
++factors, subject to integer, memory, and subgroup-enumeration limits.
++`GDih9`, `GDih3x9`, and `GDih3x3x5` are examples outside the fixed catalog.
++For odd factors the reflections form one conjugacy class. If a factor is
++even, the selected alphabet is the entire reflection coset, a union of
++conjugacy classes. Ordinary `D_N` and `--group dihedral --m N` already support
++the dedicated cyclic-kernel adapter.
++
++## Updating an existing checkout
++
++The runtime change is entirely in `src/finite_groups.hpp`. Its previous
++contents were identical in the clean unified package and the saved S7
++iterated-quotient source package. To retain other local changes, copy only
++that header into your checkout. The updated catalog is in
++`data/instances.csv`; it documents the examples but is not the runtime
++registry. Then rebuild the executables you use:
++
++```sh
++make -j2
++./build/hurwitz-fp31 --list-instances
++./build/hurwitz-fp31 --instance GDih5x7 --k 1 --n 3
++```
++
++The same `--instance` names work in `hurwitz-q` and `hurwitz-zero`.
++Use the existing checkpoint and worker options as before. Existing
++`GDih3x3`, `GDih3x3x3`, and `GDih5x5` retain their element numbering,
++group/class tables, subgroup and symmetry data, and checkpoint digest.
++
++## Validation completed
++
++- Built `hurwitz-fp31`, `hurwitz-q`, `hurwitz-zero`, and `catalog-checks`.
++- Catalog checks passed for all 45 finite catalog entries: dimensions,
++  subgroup Mobius inversion, subgroup transporters, usable symmetry groups,
++  product-preserving braiding, reachable sectors, and dense/DP word indexing.
++- Independent coordinate-based braid-orbit counts agreed with whole/full
++  H0 through n=3 for all four requested groups and additional composite,
++  even, and cyclic kernels. A three-factor mixed case was checked through n=2.
++- Whole/full H0,H1,H2 through n=3 agreed for GDih5x7 versus D35,
++  GDih3x5 versus D15, and GDih3x7 versus D21.
++- All four requested cases passed rational H0/H1 checks through n=2 and
++  a certified-zero-backend query at n=2.
++- Invalid names, integer overflow, and multiplication-table memory limits
++  produced controlled errors.
++- Direct comparison with the preceding source confirmed unchanged group,
++  subgroup, symmetry, and digest data for the three existing GDih instances.
++
++Reproduce the new integration checks after building the required executables:
++
++```sh
++python3 tests/test_generalized_dihedral.py
++./build/catalog-checks
++```
++
++The accompanying `GDih_generic.patch` contains the focused source, catalog,
++documentation, and test changes relative to the prior clean package. No
++homology algorithm was replaced.

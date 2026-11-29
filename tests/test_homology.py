@@ -87,3 +87,27 @@ def test_cpp_matches_python(spec, n, j):
     r = rack_from_spec(spec)
     assert (hurwitz_betti_numbers(r, n, j, backend="cpp").rows
             == hurwitz_betti_numbers(r, n, j, backend="python").rows)
+
+
+@pytest.mark.skipif(not __import__("hurwitz_homology.native").native.have_native(),
+                    reason="native solver not built")
+@pytest.mark.parametrize("spec,n,j,prime", [("sym:3", 12, 3, 31), ("sym:3", 7, None, 31),
+                                            ("sym:4", 5, 2, 31), ("dihedral:5", 5, None, 31),
+                                            ("dihedral:4", 5, None, 31), ("gdih:3,3", 4, None, 31),
+                                            ("a4", 6, None, 31), ("affine:5:2", 5, None, 31),
+                                            ("affine:7:3", 4, None, 31), ("sym:3", 8, 4, 101),
+                                            ("a4", 5, None, 32003)])
+def test_native_matches_cpp(spec, n, j, prime):
+    r = rack_from_spec(spec)
+    native = hurwitz_betti_numbers(r, n, j, prime=prime, backend="native", workers=2)
+    ref = hurwitz_betti_numbers(r, n, j, prime=prime, backend="cpp" if
+                                __import__("hurwitz_homology").have_cpp() else "python")
+    assert native.rows == ref.rows
+
+
+def test_auto_backend_selection():
+    from hurwitz_homology.resolution import select_backend
+    from hurwitz_homology.native import have_native
+    assert select_backend(rack_from_spec("trivial:2")) in ("cpp", "python")
+    if have_native():
+        assert select_backend(rack_from_spec("sym:3")) == "native"

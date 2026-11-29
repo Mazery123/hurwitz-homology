@@ -1,0 +1,9 @@
+/build/
+/runs/
+/combined-results/
+/logs/
+__pycache__/
+*.pyc
+*.tmp
+*.lock
+*.bak

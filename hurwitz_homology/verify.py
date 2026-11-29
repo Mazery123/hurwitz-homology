@@ -27,7 +27,7 @@ def _compositions(n: int, parts: int):
             yield (first,) + rest
 
 
-def bar_complex_betti(rack: Rack, n: int, prime: int = 32003) -> List[int]:
+def bar_complex_betti(rack: Rack, n: int, prime: int = 31) -> List[int]:
     """``[b_0(n), ..., b_{n-1}(n)]`` via the bar complex ``B_p = (A_+)^{(x)p}``."""
     alg = QuantumShuffleAlgebra(rack, prime)
     words_all = {L: [w for ws in alg.words(L).values() for w in ws] for L in range(1, n + 1)}

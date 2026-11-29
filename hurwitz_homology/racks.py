@@ -219,7 +219,7 @@ def parse_cycles(text: str, degree: int) -> Perm:
     return perm_from_cycles(cycles, degree)
 
 
-def rack_from_spec(spec: str) -> Rack:
+def _rack_from_spec(spec: str) -> Rack:
     """Build a rack from a short specification string.
 
     * ``sym:d``                   transpositions in S_d
@@ -254,3 +254,12 @@ def rack_from_spec(spec: str) -> Rack:
         r = [parse_cycles(s, degree) for s in reps.split(";")]
         return conjugacy_class_rack(g, r, name=f"classes of {reps} in <{gens}>")
     raise ValueError(f"unknown rack specification: {spec!r}")
+
+
+def rack_from_spec(spec: str) -> Rack:
+    rack = _rack_from_spec(spec)
+    rack.spec = spec.strip()
+    return rack
+
+
+rack_from_spec.__doc__ = _rack_from_spec.__doc__

@@ -25,13 +25,15 @@ from .betti import BettiTable
 from .racks import Rack
 from .shuffle import Key, QuantumShuffleAlgebra, Word
 
+from . import native
+
 try:
     from . import _core
 except ImportError:  # extension not built
     _core = None
 
-DEFAULT_PRIME = 32003
-BACKENDS = ("auto", "cpp", "python")
+DEFAULT_PRIME = 31
+BACKENDS = ("auto", "native", "cpp", "python")
 
 
 def have_cpp() -> bool:
@@ -254,22 +256,44 @@ class CppResolution:
 
 def make_resolution(rack: Rack, max_degree: int, prime: int = DEFAULT_PRIME,
                     verbose: bool = False, backend: str = "auto"):
-    if backend not in BACKENDS:
-        raise ValueError(f"backend must be one of {BACKENDS}")
+    """In-process resolution (``cpp`` or ``python``; ``auto`` = C++ if built)."""
+    if backend not in ("auto", "cpp", "python"):
+        raise ValueError("make_resolution backend must be 'auto', 'cpp' or 'python'")
     if backend == "cpp" or (backend == "auto" and _core is not None):
         return CppResolution(rack, max_degree, prime, verbose)
     return MinimalResolution(rack, max_degree, prime, verbose)
 
 
+def select_backend(rack: Rack, prime: int = DEFAULT_PRIME, backend: str = "auto") -> str:
+    """Resolve ``auto`` to ``native`` (if it supports the rack), else ``cpp``, else ``python``."""
+    if backend not in BACKENDS:
+        raise ValueError(f"backend must be one of {BACKENDS}")
+    if backend != "auto":
+        return backend
+    if native.supports(getattr(rack, "spec", None), prime):
+        return "native"
+    return "cpp" if _core is not None else "python"
+
+
 def hurwitz_betti_numbers(rack: Rack, max_weight: int, max_degree: Optional[int] = None,
                           prime: int = DEFAULT_PRIME, verbose: bool = False,
-                          backend: str = "auto") -> BettiTable:
+                          backend: str = "auto", workers: Optional[int] = None,
+                          memory_gb: Optional[float] = None,
+                          checkpoint_dir: Optional[str] = None) -> BettiTable:
     """Betti numbers ``dim H_j(Hur^c_n; F_prime)`` for ``n <= max_weight``.
 
     If ``max_degree`` is omitted every degree ``j <= n - 1`` is computed.
-    ``backend`` is ``"cpp"``, ``"python"`` or ``"auto"`` (C++ if it was built).
+    ``backend``: ``"native"`` (optimized multithreaded solver in ``native/``;
+    racks from :func:`rack_from_spec` of kind sym, dihedral, gdih, a4, affine),
+    ``"cpp"``, ``"python"``, or ``"auto"`` (the first of these that applies).
+    ``workers``, ``memory_gb`` and ``checkpoint_dir`` only affect ``native``.
     """
     if max_degree is None:
         max_degree = max(max_weight - 1, 0)
-    res = make_resolution(rack, max_degree, prime, verbose, backend)
+    chosen = select_backend(rack, prime, backend)
+    if chosen == "native":
+        return native.native_betti_numbers(getattr(rack, "spec", None), rack.name, max_weight,
+                                           max_degree, prime, verbose, workers, memory_gb,
+                                           checkpoint_dir)
+    res = make_resolution(rack, max_degree, prime, verbose, chosen)
     return res.extend_to(max_weight)

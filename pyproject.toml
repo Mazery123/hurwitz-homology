@@ -19,3 +19,6 @@ hurwitz-homology = "hurwitz_homology.cli:main"
 
 [tool.setuptools]
 packages = ["hurwitz_homology"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,78 @@
+{
+ "id": "gdih-5-5",
+ "state": "running",
+ "k": 1,
+ "target_n": 30,
+ "completed_n": 14,
+ "current_n": 15,
+ "sectors": null,
+ "elapsed_s": 14.2,
+ "mem_mib": 78.9,
+ "peak_mib": 104.4,
+ "started": "2026-11-29T05:43:52Z",
+ "updated": "2026-11-29T05:44:06Z",
+ "run_url": "",
+ "attempt": 1,
+ "auto_resume": false,
+ "budget_minutes": 0.5,
+ "weights": {
+  "1": {
+   "seconds": 0.0,
+   "peak_mib": 7.2
+  },
+  "2": {
+   "seconds": 0.1,
+   "peak_mib": 16.8
+  },
+  "3": {
+   "seconds": 0.0,
+   "peak_mib": 16.8
+  },
+  "4": {
+   "seconds": 0.9,
+   "peak_mib": 90.0
+  },
+  "5": {
+   "seconds": 0.8,
+   "peak_mib": 90.0
+  },
+  "6": {
+   "seconds": 1.7,
+   "peak_mib": 104.4
+  },
+  "7": {
+   "seconds": 1.0,
+   "peak_mib": 104.4
+  },
+  "8": {
+   "seconds": 1.7,
+   "peak_mib": 104.4
+  },
+  "9": {
+   "seconds": 0.9,
+   "peak_mib": 104.4
+  },
+  "10": {
+   "seconds": 1.6,
+   "peak_mib": 104.4
+  },
+  "11": {
+   "seconds": 1.0,
+   "peak_mib": 104.4
+  },
+  "12": {
+   "seconds": 1.6,
+   "peak_mib": 104.4
+  },
+  "13": {
+   "seconds": 1.1,
+   "peak_mib": 104.4
+  },
+  "14": {
+   "seconds": 1.6,
+   "peak_mib": 104.4
+  }
+ },
+ "message": "",
+ "checkpoints": {}
+}

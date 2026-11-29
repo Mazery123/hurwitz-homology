@@ -6,143 +6,22 @@
   "full"
  ],
  "field": "F31",
- "state": "done",
- "k": 2,
+ "state": "running",
+ "k": 5,
  "target_n": 30,
- "completed_n": 30,
- "current_n": 30,
- "sectors": "4/4",
- "elapsed_s": 27.4,
- "mem_mib": 22.5,
- "peak_mib": 27.9,
- "started": "2026-11-29T14:15:25Z",
- "updated": "2026-11-29T14:15:52Z",
- "run_url": "",
+ "completed_n": 0,
+ "current_n": null,
+ "sectors": null,
+ "elapsed_s": 0.0,
+ "mem_mib": 0,
+ "peak_mib": 0,
+ "started": "2026-11-29T17:30:19Z",
+ "updated": "2026-11-29T17:30:19Z",
+ "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46289815497",
  "attempt": 1,
  "auto_resume": false,
- "budget_minutes": 1.0,
- "weights": {
-  "1": {
-   "seconds": 0.0,
-   "peak_mib": 7.9
-  },
-  "2": {
-   "seconds": 0.1,
-   "peak_mib": 10.3
-  },
-  "3": {
-   "seconds": 0.0,
-   "peak_mib": 12.6
-  },
-  "4": {
-   "seconds": 0.1,
-   "peak_mib": 15.2
-  },
-  "5": {
-   "seconds": 0.0,
-   "peak_mib": 16.6
-  },
-  "6": {
-   "seconds": 0.1,
-   "peak_mib": 22.3
-  },
-  "7": {
-   "seconds": 0.1,
-   "peak_mib": 23.1
-  },
-  "8": {
-   "seconds": 0.1,
-   "peak_mib": 27.5
-  },
-  "9": {
-   "seconds": 0.1,
-   "peak_mib": 27.5
-  },
-  "10": {
-   "seconds": 0.1,
-   "peak_mib": 27.5
-  },
-  "11": {
-   "seconds": 0.1,
-   "peak_mib": 27.5
-  },
-  "12": {
-   "seconds": 0.1,
-   "peak_mib": 27.5
-  },
-  "13": {
-   "seconds": 0.1,
-   "peak_mib": 27.5
-  },
-  "14": {
-   "seconds": 0.1,
-   "peak_mib": 27.5
-  },
-  "15": {
-   "seconds": 0.1,
-   "peak_mib": 27.5
-  },
-  "16": {
-   "seconds": 0.2,
-   "peak_mib": 27.5
-  },
-  "17": {
-   "seconds": 0.1,
-   "peak_mib": 27.5
-  },
-  "18": {
-   "seconds": 0.1,
-   "peak_mib": 27.5
-  },
-  "19": {
-   "seconds": 1.2,
-   "peak_mib": 27.5
-  },
-  "20": {
-   "seconds": 0.2,
-   "peak_mib": 27.5
-  },
-  "21": {
-   "seconds": 1.7,
-   "peak_mib": 27.5
-  },
-  "22": {
-   "seconds": 0.2,
-   "peak_mib": 27.5
-  },
-  "23": {
-   "seconds": 1.7,
-   "peak_mib": 27.5
-  },
-  "24": {
-   "seconds": 0.2,
-   "peak_mib": 27.5
-  },
-  "25": {
-   "seconds": 1.6,
-   "peak_mib": 27.5
-  },
-  "26": {
-   "seconds": 0.2,
-   "peak_mib": 27.5
-  },
-  "27": {
-   "seconds": 1.6,
-   "peak_mib": 27.5
-  },
-  "28": {
-   "seconds": 0.2,
-   "peak_mib": 27.6
-  },
-  "29": {
-   "seconds": 1.6,
-   "peak_mib": 27.6
-  },
-  "30": {
-   "seconds": 1.7,
-   "peak_mib": 27.9
-  }
- },
+ "budget_minutes": 330.0,
+ "weights": {},
  "message": "",
  "checkpoints": {}
 }

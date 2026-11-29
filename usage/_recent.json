@@ -1,0 +1,72 @@
+{
+ "updated": 1795936359.1244512,
+ "limits": {
+  "public_minutes_per_user_7d": 120,
+  "public_minutes_all_users_24h": 1440,
+  "public_max_job_minutes": 60,
+  "public_max_active_jobs_per_user": 1,
+  "privileged": [
+   "OWNER",
+   "MEMBER",
+   "COLLABORATOR"
+  ]
+ },
+ "runs": [
+  {
+   "user": "devin-ai-integration[bot]",
+   "start": 1795931632.9780736,
+   "minutes": 1.0,
+   "privileged": false,
+   "state": "success"
+  },
+  {
+   "user": "",
+   "start": 1795932166.3559678,
+   "minutes": 1.0,
+   "privileged": true,
+   "state": "success"
+  },
+  {
+   "user": "Mazery123",
+   "start": 1795932492.1930726,
+   "minutes": 1.0,
+   "privileged": true,
+   "state": "success"
+  },
+  {
+   "user": "Mazery123",
+   "start": 1795933319.513626,
+   "minutes": 1.0,
+   "privileged": true,
+   "state": "success"
+  },
+  {
+   "user": "Mazery123",
+   "start": 1795933925.8213043,
+   "minutes": 2.0,
+   "privileged": true,
+   "state": "success"
+  },
+  {
+   "user": "Mazery123",
+   "start": 1795934082.542278,
+   "minutes": 1.0,
+   "privileged": true,
+   "state": "success"
+  },
+  {
+   "user": "Mazery123",
+   "start": 1795934632.7981143,
+   "minutes": 7.0,
+   "privileged": true,
+   "state": "success"
+  },
+  {
+   "user": "Mazery123",
+   "start": 1795934761.3441772,
+   "minutes": 9.0,
+   "privileged": true,
+   "state": "success"
+  }
+ ]
+}

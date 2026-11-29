@@ -1,5 +1,365 @@
 [
  {
+  "rack": "gdih-5-5",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 9,
+  "state": "saved",
+  "started": "2026-11-29T07:11:19Z",
+  "updated": "2026-11-29T07:12:19Z",
+  "elapsed_s": 60.3,
+  "peak_mib": 811.7,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-3-7",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:10:27Z",
+  "updated": "2026-11-29T07:11:18Z",
+  "elapsed_s": 51.2,
+  "peak_mib": 283.9,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-3-5",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:09:57Z",
+  "updated": "2026-11-29T07:10:27Z",
+  "elapsed_s": 30.1,
+  "peak_mib": 86.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-3-3",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:09:27Z",
+  "updated": "2026-11-29T07:09:56Z",
+  "elapsed_s": 29.6,
+  "peak_mib": 44.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "a4",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:09:18Z",
+  "updated": "2026-11-29T07:09:26Z",
+  "elapsed_s": 8.8,
+  "peak_mib": 15.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-25",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 22,
+  "state": "saved",
+  "started": "2026-11-29T07:08:17Z",
+  "updated": "2026-11-29T07:09:17Z",
+  "elapsed_s": 60.2,
+  "peak_mib": 541.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-13",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:08:02Z",
+  "updated": "2026-11-29T07:08:17Z",
+  "elapsed_s": 14.9,
+  "peak_mib": 43.5,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-11",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:07:48Z",
+  "updated": "2026-11-29T07:08:02Z",
+  "elapsed_s": 13.7,
+  "peak_mib": 31.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-9",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:07:33Z",
+  "updated": "2026-11-29T07:07:48Z",
+  "elapsed_s": 14.6,
+  "peak_mib": 27.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-8",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:07:12Z",
+  "updated": "2026-11-29T07:07:33Z",
+  "elapsed_s": 21.2,
+  "peak_mib": 101.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-7",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:07:00Z",
+  "updated": "2026-11-29T07:07:11Z",
+  "elapsed_s": 10.9,
+  "peak_mib": 18.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-6",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:06:43Z",
+  "updated": "2026-11-29T07:07:00Z",
+  "elapsed_s": 17.1,
+  "peak_mib": 37.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-5",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:06:33Z",
+  "updated": "2026-11-29T07:06:43Z",
+  "elapsed_s": 9.1,
+  "peak_mib": 16.4,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-4",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:06:23Z",
+  "updated": "2026-11-29T07:06:33Z",
+  "elapsed_s": 10.5,
+  "peak_mib": 20.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-7",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 3,
+  "state": "saved",
+  "started": "2026-11-29T07:05:11Z",
+  "updated": "2026-11-29T07:06:22Z",
+  "elapsed_s": 71.2,
+  "peak_mib": 134.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-6",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 6,
+  "state": "saved",
+  "started": "2026-11-29T07:04:10Z",
+  "updated": "2026-11-29T07:05:11Z",
+  "elapsed_s": 60.5,
+  "peak_mib": 131.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-5",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 22,
+  "state": "saved",
+  "started": "2026-11-29T07:03:09Z",
+  "updated": "2026-11-29T07:04:10Z",
+  "elapsed_s": 60.2,
+  "peak_mib": 80.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-4",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:02:49Z",
+  "updated": "2026-11-29T07:03:09Z",
+  "elapsed_s": 20.5,
+  "peak_mib": 22.9,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-3",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:02:41Z",
+  "updated": "2026-11-29T07:02:48Z",
+  "elapsed_s": 7.1,
+  "peak_mib": 14.5,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "SL2-7-U",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 25,
+  "state": "saved",
+  "started": "2026-11-29T07:01:38Z",
+  "updated": "2026-11-29T07:02:41Z",
+  "elapsed_s": 62.6,
+  "peak_mib": 217.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
   "rack": "Aff9-J6",
   "field": "F31",
   "spaces": [

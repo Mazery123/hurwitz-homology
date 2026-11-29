@@ -37,6 +37,14 @@ test('custom rack tables retain size and components without inventing a group or
   assert.equal(run('opened.group_order'), undefined);
 });
 
+test('comma-separated table specs resolve catalogue isomorphisms', async () => {
+  const {run} = app();
+  run(`racks = [{id: 'trivial-2', size: 2, rack_table: '0 0;1 1'}];
+    openRack = r => { globalThis.opened = r; };`);
+  await run('openCustom("table:0,0;1,1")');
+  assert.equal(run('opened.id'), 'trivial-2');
+});
+
 test('empty rack search is recoverable and filters reset together', () => {
   const {node, run} = app();
   run(`racks = [{id: 'd3', name: 'D3', spec: 'dihedral:3', family: 'dihedral', size: 3, group_order: 6, speed: 'tuned'}]`);

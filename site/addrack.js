@@ -263,7 +263,7 @@
 
   // Rack table x^y = y^-1 x y of a perm: or table: spec (null for other specs).
   function specTable(spec) {
-    if (spec.startsWith("table:")) return spec.slice(6).split(";").map(r => r.trim().split(/\s+/).map(Number));
+    if (spec.startsWith("table:")) return spec.slice(6).split(";").map(r => r.trim().split(/[\s,]+/).map(Number));
     if (!spec.startsWith("perm:")) return null;
     const [, d, g, r] = spec.split(":"), deg = +d;
     const gens = g.split(";").filter(Boolean).map(x => parsePerm(x, deg));

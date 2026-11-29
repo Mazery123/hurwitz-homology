@@ -13,6 +13,8 @@ class BettiTable:
     prime: int
     max_degree: int
     rows: Dict[int, List[int]] = field(default_factory=dict)
+    # n -> {(n_1, ..., n_k): row}: per-component letter counts (native multigrade runs)
+    multigrade: Dict[int, Dict[tuple, List[int]]] = field(default_factory=dict)
 
     def set_row(self, n: int, row: List[int]) -> None:
         self.rows[n] = list(row)
@@ -45,6 +47,8 @@ class BettiTable:
             "prime": self.prime,
             "max_degree": self.max_degree,
             "betti": {str(n): r for n, r in sorted(self.rows.items())},
+            **({"multigrade": {str(n): {"_".join(map(str, d)): r for d, r in sorted(m.items())}
+                               for n, m in sorted(self.multigrade.items())}} if self.multigrade else {}),
         }, indent=2)
 
     @classmethod
@@ -53,7 +57,17 @@ class BettiTable:
         t = cls(d["rack"], d["prime"], d["max_degree"])
         for n, r in d["betti"].items():
             t.set_row(int(n), r)
+        for n, m in d.get("multigrade", {}).items():
+            t.multigrade[int(n)] = {tuple(int(x) for x in k.split("_")): r for k, r in m.items()}
         return t
+
+    def format_multigrade(self) -> str:
+        """One line per multidegree: ``n  (n_1, ..., n_k)  b_0 b_1 ...``."""
+        lines = []
+        for n, m in sorted(self.multigrade.items()):
+            for d, r in sorted(m.items()):
+                lines.append(f"n={n}  {d}  " + " ".join(map(str, r)))
+        return "\n".join(lines)
 
     def format(self) -> str:
         """Grid with ``n`` horizontally and ``j`` vertically (top = largest ``j``)."""

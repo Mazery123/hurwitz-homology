@@ -25,8 +25,12 @@ def cmd_betti(args) -> None:
     table = hurwitz_betti_numbers(rack, args.max_weight, args.max_degree, 0 if args.rational else args.prime,
                                   verbose=args.verbose,
                                   workers=args.workers, memory_gb=args.memory_gb,
-                                  checkpoint_dir=args.checkpoint_dir, space=args.space)
+                                  checkpoint_dir=args.checkpoint_dir, space=args.space,
+                                  multigrade=args.multigrade)
     print(table.format())
+    if args.multigrade:
+        print("by multidegree (letters per component; components as listed by the rack):")
+        print(table.format_multigrade())
     if args.json:
         with open(args.json, "w") as fh:
             fh.write(table.to_json())
@@ -96,6 +100,8 @@ def main(argv: Optional[List[str]] = None) -> None:
 
     p = sub.add_parser("betti", help="Betti numbers dim H_j(Hur^c_n; F_p)")
     common(p, True)
+    p.add_argument("--multigrade", action="store_true",
+                   help="also split each n by letters per component (n_1, ..., n_k); Hur only")
     p.add_argument("--json", help="write the table to this file")
     p.set_defaults(func=cmd_betti)
 

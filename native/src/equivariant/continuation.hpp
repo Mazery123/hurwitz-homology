@@ -60,6 +60,8 @@ vector<vector<uint32_t>>averaging_chain(const Automorphisms&a,const vector<uint3
 struct TraceScope {vector<SymStage>stages;bool old;vector<SymStage>*previous;TraceScope(bool needed=true):old(symmetry_quotient_needed),previous(symmetry_trace){symmetry_trace=&stages;symmetry_quotient_needed=needed;}~TraceScope(){symmetry_trace=previous;symmetry_quotient_needed=old;}};
 
 struct Engine {
+ // (sector, homological degree, dimension) of the modules found at the last weight.
+ vector<array<uint32_t,3>>contributions;
  const Options&options;Field field;Automorphisms automorphisms;EquivariantState state;Metrics last;
  filesystem::path work_directory;uint64_t work_config=0;
  Engine(const Options&o):options(o),field{o.prime},automorphisms(internal_symmetry,cyclic_symmetry,affine_symmetry,o.prime){
@@ -225,11 +227,11 @@ struct Engine {
   workers=max(1,workers);
   ProgressHub hub("equivariant",n,options.n,workers,Clock::now());hub.set_total(orbits.size());
   parallel_for(orbits.size(),workers,[&](size_t i){auto s=orbits[i].representative;SectorActivity activity(hub,s);if(!work_directory.empty()){auto path=work_path(s);if(filesystem::exists(path)){hub.sector_saved(s,true);return;}auto modules=representative(orbits[i],n,metrics[i]);progress_phase("saving orbit checkpoint",modules.size());save_orbit_work(path,modules,work_config,work_source,n,s,field.p);}else results[i]=representative(orbits[i],n,metrics[i]);hub.sector_saved(s);});
-  last={};last.solved_sectors=orbits.size();last.all_sectors=weight_sectors(n).size();vector<uint64_t>beta(options.k+1);
+  contributions.clear();last={};last.solved_sectors=orbits.size();last.all_sectors=weight_sectors(n).size();vector<uint64_t>beta(options.k+1);
   hub.set_stage("transporting differentials");SectorActivity assembly(hub,-1);progress_phase("transported orbit modules",results.size());
   auto t=Clock::now();size_t first_new=state.modules.size();
   for(size_t oi=0;oi<results.size();oi++){auto&per_orbit=results[oi];if(!work_directory.empty())per_orbit=load_orbit_work(work_path(orbits[oi].representative),work_config,work_source,n,orbits[oi].representative,field.p,automorphisms,source_count);for(auto&module:per_orbit){
-   beta[n-module.p]+=uint64_t(module.dimension)*module.sectors.size();size_t module_id=state.modules.size();
+   beta[n-module.p]+=uint64_t(module.dimension)*module.sectors.size();size_t module_id=state.modules.size();for(auto sector:module.sectors)contributions.push_back({uint32_t(sector),uint32_t(n-module.p),uint32_t(module.dimension)});
    for(auto sector:module.sectors){auto&ids=module.ids_for(sector);ids.reserve(module.dimension);for(uint32_t i=0;i<module.dimension;i++){
     #if defined(HUR_S7_RUN) || defined(HUR_VIRTUAL_SYMMETRY)
     Gen cycle=sector==module.representative?move(module.lifts[i]):Gen{module.p,n,sector,{}};

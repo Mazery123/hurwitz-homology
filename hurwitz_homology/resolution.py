@@ -25,7 +25,8 @@ DEFAULT_PRIME = 31
 def hurwitz_betti_numbers(rack: Rack, max_weight: int, max_degree: Optional[int] = None,
                           prime: int = DEFAULT_PRIME, verbose: bool = False,
                           workers: Optional[int] = None, memory_gb: Optional[float] = None,
-                          checkpoint_dir: Optional[str] = None, space: str = "whole") -> BettiTable:
+                          checkpoint_dir: Optional[str] = None, space: str = "whole",
+                          multigrade: bool = False) -> BettiTable:
     """Betti numbers ``dim H_j(Hur^c_n; F_prime)`` for ``n <= max_weight``.
 
     If ``max_degree`` is omitted every degree ``j <= n - 1`` is computed.  Racks with a
@@ -34,8 +35,11 @@ def hurwitz_betti_numbers(rack: Rack, max_weight: int, max_degree: Optional[int]
     ``native.MAX_GROUP``).  ``checkpoint_dir`` keeps the solver state so that a rerun
     with a larger ``max_weight`` resumes.  ``space="full"`` gives CHur^c_n (full monodromy)
     instead of Hur^c_n, and ``prime=0`` certified rational Betti numbers.
+    ``multigrade=True`` also splits each row by the number of letters from each
+    rack component, in ``table.multigrade[n][(n_1, ..., n_k)]``.
     """
     if max_degree is None:
         max_degree = max(max_weight - 1, 0)
     return native.native_betti_numbers(rack, max_weight, max_degree, prime, verbose,
-                                       workers, memory_gb, checkpoint_dir, space)
+                                       workers, memory_gb, checkpoint_dir, space,
+                                       multigrade)

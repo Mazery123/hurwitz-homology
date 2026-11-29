@@ -48,7 +48,9 @@ struct Automorphisms {
    vector<int>permutation(d);iota(permutation.begin(),permutation.end(),0);
    do{vector<uint32_t>action;bool closed=true;for(auto [a,b]:pairs){int image=which[permutation[a]*d+permutation[b]];if(image<0){closed=false;break;}action.push_back(image);}if(closed)insert(move(action));}while(next_permutation(permutation.begin(),permutation.end()));
   }
-  size=letter.size();products=group->order;if(!size||size>2048)throw runtime_error("symmetry group exceeds prototype size guard");
+  // Too many symmetries for the dense tables below: fall back to no symmetry reduction.
+  if(letter.size()>2048){vector<uint32_t>identity(alphabet);iota(identity.begin(),identity.end(),0);letter.assign(1,identity);index.clear();index[identity]=0;logline("SYMMETRY group too large; running without symmetry reduction");}
+  size=letter.size();products=group->order;if(!size)throw runtime_error("empty symmetry group");
   vector<uint32_t>identity(alphabet);iota(identity.begin(),identity.end(),0);if(letter[0]!=identity)throw runtime_error("symmetry identity must have index zero");
   multiply.resize(uint64_t(size)*size);inverse.resize(size);
   for(uint32_t a=0;a<size;a++)for(uint32_t b=0;b<size;b++){

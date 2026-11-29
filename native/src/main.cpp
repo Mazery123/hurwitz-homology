@@ -6,6 +6,7 @@ struct Options {
  int d=3,k=4,n=30,zero_tail=0,stop_degree=-1;
  uint32_t prime=2147483647;
  string space="both";
+ string multigrade;
  filesystem::path directory,log_file,workbook_path,combined_directory="combined-results";
  bool keep_sectors=false,self_test=false,final_counts=false,sector_symmetry=true,combined_output=true,workbook_output=true;
  int sector_worker_limit=0;
@@ -105,6 +106,39 @@ void save_qprogress(const filesystem::path&path,const RationalProgress&p,uint64_
 RationalProgress load_qprogress(const filesystem::path&path,uint64_t config,uint64_t source,int n,int s){RationalProgress p;BinaryReader r(path);read_header(r,"Qprogress",config,source,n,s,0);p.last_attempt=int(r.var())-1;p.modulus=r.big();auto columns=r.var();p.beta.resize(columns);for(auto&x:p.beta)x=r.var();auto count=r.var();check_resources(count*(sizeof(CrtCycle)+sizeof(Gen)));p.crt.resize(count);p.done.resize(count);p.gens.resize(count);for(size_t i=0;i<count;i++){auto&c=p.crt[i];c.p=r.var();c.w=r.var();c.s=r.var();c.free=r.var();auto entries=r.var();check_resources(entries*sizeof(pair<uint32_t,cpp_int>));c.v.reserve(entries);for(size_t j=0;j<entries;j++){auto col=r.var();auto value=r.big();c.v.emplace_back(col,move(value));}p.done[i]=r.var();if(p.done[i])p.gens[i]=read_gen(r,false);}r.finish();return p;}
 #endif
 
+// Multigrading: the grading group must record exact per-component letter counts
+// (rack files written with modulus > n). A sector's multidegree is then the letter
+// count of any word reaching it; braiding and inner symmetries preserve it.
+vector<int>multigrade_letter_color;int multigrade_colors=0;
+void load_multigrade(const Options&o){
+ if(o.multigrade.empty())return;
+ if(group_family!=GroupFamily::catalog||finite_instance->ambient.file_letters.empty())throw runtime_error("--multigrade needs a rack file instance");
+ if(o.final_counts)throw runtime_error("--multigrade cannot be combined with final counts");if(o.space!="whole")throw runtime_error("--multigrade needs --space whole");
+ ifstream in(o.multigrade);if(!in)throw runtime_error("cannot open multigrade file "+o.multigrade);
+ auto&fl=finite_instance->ambient.file_letters;vector<int>color(fl.size());
+ for(auto&x:color){if(!(in>>x)||x<0||x>=64)throw runtime_error("multigrade file: one component index (0..63) per rack-file letter");multigrade_colors=max(multigrade_colors,x+1);}
+ map<uint32_t,int>by_element;for(size_t i=0;i<fl.size();i++)by_element[fl[i]]=color[i];
+ multigrade_letter_color.clear();for(auto a:finite_instance->ambient.letters)multigrade_letter_color.push_back(by_element.at(a));
+}
+map<uint32_t,vector<int>>sector_multidegrees(const vector<int>&blocks,int n){
+ auto&comp=finite_instance->components.at(blocks.at(0));auto&amb=finite_instance->ambient.letters;
+ vector<int>color(alphabet);
+ for(int a=0;a<alphabet;a++){auto g=comp.members[letters[a]];auto at=lower_bound(amb.begin(),amb.end(),g);if(at==amb.end()||*at!=g)throw runtime_error("multigrade: letter outside the ambient class");color[a]=multigrade_letter_color[at-amb.begin()];}
+ map<uint32_t,vector<int>>layer{{0u,vector<int>(multigrade_colors,0)}};
+ for(int w=1;w<=n;w++){map<uint32_t,vector<int>>next;for(auto&[g,d]:layer)for(int a=0;a<alphabet;a++){auto h=group->right_letter[size_t(g)*alphabet+a];auto e=d;e[color[a]]++;auto at=next.find(h);if(at==next.end())next.emplace(h,move(e));else if(at->second!=e)throw runtime_error("multigrade: grading group does not separate multidegrees");}layer=move(next);}
+ return layer;
+}
+filesystem::path multigrade_path(const Component&c,int n){return filesystem::path(c.path.string()+".mg"+to_string(n));}
+void save_multigrade(const Component&c,int n,const map<vector<int>,vector<uint64_t>>&graded){
+ ofstream mg(multigrade_path(c,n));for(auto&[d,row]:graded){string key;for(size_t i=0;i<d.size();i++)key+=(i?"_":"")+to_string(d[i]);mg<<key;for(auto x:row)mg<<","<<x;mg<<"\n";}if(!mg)throw runtime_error("multigrade write failed");
+}
+void write_multigrade(const vector<Component>&components,const Options&o,const filesystem::path&output,int maximum){
+ if(o.multigrade.empty())return;
+ ofstream csv(output/"multigrade.csv.tmp");csv<<"n,multidegree";for(int k=0;k<=o.k;k++)csv<<",whole_b"<<k;csv<<"\n";
+ for(auto&c:components){if(!main_blocks(c.blocks,o.d))continue;for(int n=1;n<=maximum;n++){ifstream in(multigrade_path(c,n));string line;while(getline(in,line))if(!line.empty())csv<<n<<","<<line<<"\n";}}
+ csv.close();if(!csv)throw runtime_error("multigrade CSV write failed");filesystem::rename(output/"multigrade.csv.tmp",output/"multigrade.csv");
+}
+
 void solve_weight(Component&c,const Options&o,int n,const string&label,Clock::time_point weight_started){
  if(c.state.completed>=n)return;
  ProgressHub hub(label,n,o.n,o.sector_worker_budget(),weight_started);
@@ -162,13 +196,15 @@ void solve_weight(Component&c,const Options&o,int n,const string&label,Clock::ti
  hub.set_stage("assembling component checkpoint");SectorActivity assembly(hub,-1);progress_phase("assembly sectors",sectors.size());
  vector<uint64_t>beta(o.k+1);uint64_t added=0,terms=0,next_fingerprint=hash_number(c.state.fingerprint,n);auto old_source=c.state.fingerprint;
  auto assembling=Clock::now();size_t assembled=0;
- for(auto s:sectors){auto result=load_completed(completed_path(c,n,s),c.config,old_source,n,s,o.prime,o.k);for(int k=0;k<=o.k;k++)beta[k]+=uint64_t(multiplicity[s])*result.beta[k];if(!c.counts_only)for(auto&g:result.gens){added++;terms+=g.d.size();next_fingerprint=hash_number(next_fingerprint,g.p);next_fingerprint=hash_number(next_fingerprint,g.s);for(auto&t:g.d){next_fingerprint=hash_number(next_fingerprint,t.target);next_fingerprint=hash_number(next_fingerprint,t.word);
+ map<uint32_t,vector<int>>degrees;map<vector<int>,vector<uint64_t>>graded;const bool multigraded=!o.multigrade.empty()&&main_blocks(c.blocks,o.d);if(multigraded)degrees=sector_multidegrees(c.blocks,n);
+ for(auto s:sectors){auto result=load_completed(completed_path(c,n,s),c.config,old_source,n,s,o.prime,o.k);for(int k=0;k<=o.k;k++)beta[k]+=uint64_t(multiplicity[s])*result.beta[k];if(multigraded){auto&row=graded[degrees.at(s)];row.resize(o.k+1);for(int k=0;k<=o.k;k++)row[k]+=uint64_t(multiplicity[s])*result.beta[k];}if(!c.counts_only)for(auto&g:result.gens){added++;terms+=g.d.size();next_fingerprint=hash_number(next_fingerprint,g.p);next_fingerprint=hash_number(next_fingerprint,g.s);for(auto&t:g.d){next_fingerprint=hash_number(next_fingerprint,t.target);next_fingerprint=hash_number(next_fingerprint,t.word);
 #ifdef HUR_FP
  next_fingerprint=hash_number(next_fingerprint,t.residue);
 #else
  next_fingerprint=hash_string(next_fingerprint,t.value.str());
 #endif
  }if(c.state.gs.size()>=UINT32_MAX)throw runtime_error("generator index exceeds 32 bits");c.state.gs.push_back(move(g));}assembled++;progress_count(assembled);if(elapsed(assembling)>progress_interval){check_resources();logline("ASSEMBLE component="+c.tag+" n="+to_string(n)+" sectors="+to_string(assembled)+"/"+to_string(sectors.size())+" terms="+to_string(terms));assembling=Clock::now();}}
+ if(multigraded)save_multigrade(c,n,graded);
  if(c.counts_only){save_final_scalar(c,o,n,beta);c.state.history.push_back(beta);c.state.completed=n;logline("FINAL COUNTS saved; continuation maps remain checkpointed through n="+to_string(n-1));}
  else{c.state.history.push_back(beta);c.state.completed=n;c.state.fingerprint=next_fingerprint;record_primary_maps(c,o,n);trim_strip_window(c.state.gs,n,o.k);c.state.window=strip_window_state;progress_phase("state checkpoint generators",c.state.gs.size());save_state(c.path,c.state,c.config,o.k,o.prime);}
  if(!o.keep_sectors){
@@ -240,10 +276,11 @@ Options parse_options(int argc,char**argv){Options o;string family,instance;bool
   if(key=="--q-check-workers"){rational_check_workers=stoi(value());if(rational_check_workers<0)throw runtime_error("--q-check-workers must be nonnegative (0 is automatic)");continue;}
   if(key=="--q-cache-mb"){double m=stod(value());if(!isfinite(m)||m<0||m>1e6)throw runtime_error("invalid rational verifier cache budget");rational_verifier_cache=uint64_t(m*1048576.);continue;}
 #endif
-  if(key=="--group")family=value();else if(key=="--d"){o.d=stoi(value());d_seen=true;}else if(key=="--m"){o.d=stoi(value());m_seen=true;}else if(key=="--progress")progress_mode=value();else if(key=="--log-file")o.log_file=value();else if(key=="--combined-dir")o.combined_directory=value();else if(key=="--no-combined")o.combined_output=false;else if(key=="--xlsx"||key=="--workbook"){o.workbook_path=value();o.workbook_output=true;}else if(key=="--no-xlsx")o.workbook_output=false;else if(key=="--no-sector-symmetry")o.sector_symmetry=false;else if(key=="--k"||key=="--kmax")o.k=stoi(value());else if(key=="--n"||key=="--nmax")o.n=stoi(value());else if(key=="--prime"){auto p=stoull(value());if(p>2147483647)throw runtime_error("prime exceeds supported 31-bit field range");o.prime=p;}else if(key=="--max-primes")reconstruction_primes=stoi(value());else if(key=="--space")o.space=value();else if(key=="--threads"||key=="--workers")worker_threads=stoi(value());else if(key=="--memory-gb"){double g=stod(value());if(!isfinite(g)||g<=0||g>1e6)throw runtime_error("invalid memory budget");memory_limit=uint64_t(g*1073741824.);}else if(key=="--word-cache-mb"){double m=stod(value());if(!isfinite(m)||m<0||m>1e9)throw runtime_error("invalid word-cache budget");word_cache_limit=uint64_t(m*1048576.);}else if(key=="--sector-checkpoint-seconds"){sector_checkpoint_seconds=stod(value());if(!isfinite(sector_checkpoint_seconds)||sector_checkpoint_seconds<0)throw runtime_error("--sector-checkpoint-seconds requires a nonnegative interval");}else if(key=="--pivot-limit"){auto cap=value();if(cap=="auto"||cap=="0")pivot_entry_limit=0;else{if(cap.empty()||cap.find_first_not_of("0123456789")!=string::npos)throw runtime_error("--pivot-limit requires auto or a nonnegative integer");pivot_entry_limit=stoull(cap);}}else if(key=="--progress-seconds")progress_interval=stod(value());else if(key=="--checkpoint-dir"){o.directory=value();if(o.directory.empty())throw runtime_error("--checkpoint-dir must not be empty");}else if(key=="--keep-sectors")o.keep_sectors=true;else if(key=="--final-counts-only")o.final_counts=true;else if(key=="--zero-tail")o.zero_tail=stoi(value());else if(key=="--stop-degree")o.stop_degree=stoi(value());else if(key=="--self-test")o.self_test=true;else if(key=="--help"||key=="-h"){
+  if(key=="--multigrade")o.multigrade=value();else if(key=="--group")family=value();else if(key=="--d"){o.d=stoi(value());d_seen=true;}else if(key=="--m"){o.d=stoi(value());m_seen=true;}else if(key=="--progress")progress_mode=value();else if(key=="--log-file")o.log_file=value();else if(key=="--combined-dir")o.combined_directory=value();else if(key=="--no-combined")o.combined_output=false;else if(key=="--xlsx"||key=="--workbook"){o.workbook_path=value();o.workbook_output=true;}else if(key=="--no-xlsx")o.workbook_output=false;else if(key=="--no-sector-symmetry")o.sector_symmetry=false;else if(key=="--k"||key=="--kmax")o.k=stoi(value());else if(key=="--n"||key=="--nmax")o.n=stoi(value());else if(key=="--prime"){auto p=stoull(value());if(p>2147483647)throw runtime_error("prime exceeds supported 31-bit field range");o.prime=p;}else if(key=="--max-primes")reconstruction_primes=stoi(value());else if(key=="--space")o.space=value();else if(key=="--threads"||key=="--workers")worker_threads=stoi(value());else if(key=="--memory-gb"){double g=stod(value());if(!isfinite(g)||g<=0||g>1e6)throw runtime_error("invalid memory budget");memory_limit=uint64_t(g*1073741824.);}else if(key=="--word-cache-mb"){double m=stod(value());if(!isfinite(m)||m<0||m>1e9)throw runtime_error("invalid word-cache budget");word_cache_limit=uint64_t(m*1048576.);}else if(key=="--sector-checkpoint-seconds"){sector_checkpoint_seconds=stod(value());if(!isfinite(sector_checkpoint_seconds)||sector_checkpoint_seconds<0)throw runtime_error("--sector-checkpoint-seconds requires a nonnegative interval");}else if(key=="--pivot-limit"){auto cap=value();if(cap=="auto"||cap=="0")pivot_entry_limit=0;else{if(cap.empty()||cap.find_first_not_of("0123456789")!=string::npos)throw runtime_error("--pivot-limit requires auto or a nonnegative integer");pivot_entry_limit=stoull(cap);}}else if(key=="--progress-seconds")progress_interval=stod(value());else if(key=="--checkpoint-dir"){o.directory=value();if(o.directory.empty())throw runtime_error("--checkpoint-dir must not be empty");}else if(key=="--keep-sectors")o.keep_sectors=true;else if(key=="--final-counts-only")o.final_counts=true;else if(key=="--zero-tail")o.zero_tail=stoi(value());else if(key=="--stop-degree")o.stop_degree=stoi(value());else if(key=="--self-test")o.self_test=true;else if(key=="--help"||key=="-h"){
    cout<<"Hurwitz Betti numbers for named finite-group conjugacy classes.\n"
        <<"  --instance NAME           workbook group/class name; --list-instances\n  --group symmetric --d D  or --group dihedral --m M\n  --k K --n N               maximum homology degree and weight\n"
        <<"  --space whole|full|both    default both; framed, no fixed product\n"
+       <<"  --multigrade FILE         rack-file letters' components (one per letter, file order); writes multigrade.csv\n"
        <<"  --threads T / --workers T  shared sector/internal compute budget (default 6)\n"
        <<"  --sector-workers S        maximum concurrent sectors (default shared budget)\n"
        <<"  --memory-gb G             memory budget in GiB (default 12; max RSS/footprint on Mac)\n"
@@ -297,7 +334,9 @@ Options parse_options(int argc,char**argv){Options o;string family,instance;bool
 #else
  o.prime=0;
 #endif
+ finite_groups::finite_main_only=o.space=="whole";
  if(group_family==GroupFamily::catalog){finite_instance=make_shared<finite_groups::Instance>(instance);o.d=finite_instance->ambient.parameter;logline("INSTANCE "+instance+" order="+to_string(finite_instance->ambient.order)+" class_size="+to_string(finite_instance->ambient.letters.size())+" subgroup_components="+to_string(finite_instance->components.size()),true);}
+ load_multigrade(o);
  if(o.stop_degree<0)o.stop_degree=o.k;if(o.stop_degree>o.k||o.zero_tail<0)throw runtime_error("invalid zero-tail settings");
  if(o.directory.empty()){
   string name=instance_name(o.d)+"_"+(o.prime?"F"+to_string(o.prime):string("Q"))+"_k"+to_string(o.k);
@@ -321,14 +360,14 @@ int main(int argc,char**argv){try{auto options=parse_options(argc,argv);open_dia
  // Legacy experimental environment settings are excluded from this CLI.
  unsetenv("HUR_COLUMN_ORDER");unsetenv("HUR_HENSEL");unsetenv("HUR_REORDER");
  RunLock lock(options.directory/"run.lock");auto components=components_for(options);int common=options.n;for(auto&c:components)common=min(common,c.state.completed);auto output=options.directory/(string("results_")+instance_name(options.d)+"_k"+to_string(options.k)+"_"+coefficient_tag(options.prime)+"_"+options.space);filesystem::create_directories(output);
- auto rows=collect_rows(components,options,common);write_report(rows,options,output);update_combined(rows,options,output);int zeros=0;bool positive=false;for(auto&row:rows){auto&v=options.space=="whole"?row.whole:row.full;if(v[options.stop_degree]){positive=true;zeros=0;}else if(positive)zeros++;}
+ auto rows=collect_rows(components,options,common);write_report(rows,options,output);write_multigrade(components,options,output,common);update_combined(rows,options,output);int zeros=0;bool positive=false;for(auto&row:rows){auto&v=options.space=="whole"?row.whole:row.full;if(v[options.stop_degree]){positive=true;zeros=0;}else if(positive)zeros++;}
  ostringstream memory_setting;memory_setting<<fixed<<setprecision(1)<<memory_limit/1073741824.;
  logline(string("RUN group=")+instance_name(options.d)+" k="+to_string(options.k)+" target_n="+to_string(options.n)+" mode="+coefficient_tag(options.prime)+" components="+to_string(components.size())+" completed_through="+to_string(common)+" max_threads="+to_string(worker_threads)+" compute_budget="+to_string(thread_budget())+" sector_limit="+to_string(options.sector_worker_budget())+" internal_limit="+to_string(internal_workers())+" hardware_logical="+to_string(thread::hardware_concurrency())+" memory_budget_GiB="+memory_setting.str()+" checkpoint_dir="+options.directory.string());
  for(int n=common+1;n<=options.n;n++){
   if(options.zero_tail&&zeros>=options.zero_tail){logline("STOP verified zero stretch; this is not an all-n stability certificate");break;}
   auto weight_started=Clock::now();logline("N_BEGIN n="+to_string(n)+"/"+to_string(options.n)+" completed_weights="+to_string(n-1)+"/"+to_string(options.n));
   for(size_t ci=0;ci<components.size();ci++){auto&component=components[ci];if(component.state.completed>=n)continue;solve_weight(component,options,n,component.tag+" ["+to_string(ci+1)+"/"+to_string(components.size())+"]",weight_started);if(components.size()>1){vector<Gen>().swap(component.state.gs);component.state.resident=false;}}
-  rows=collect_rows(components,options,n);write_report(rows,options,output);append_report(rows.back(),options,output);auto&last=rows.back();string message="RESULT n="+to_string(n)+"/"+to_string(options.n)+" weight_elapsed="+seconds_text(elapsed(weight_started))+" field="+coefficient_tag(options.prime);if(options.space!="full")message+=" whole="+sequence_string(last.whole);if(options.space!="whole")message+=" full="+sequence_string(last.full);logline(message);update_combined(rows,options,output,true);
+  rows=collect_rows(components,options,n);write_report(rows,options,output);write_multigrade(components,options,output,n);append_report(rows.back(),options,output);auto&last=rows.back();string message="RESULT n="+to_string(n)+"/"+to_string(options.n)+" weight_elapsed="+seconds_text(elapsed(weight_started))+" field="+coefficient_tag(options.prime);if(options.space!="full")message+=" whole="+sequence_string(last.whole);if(options.space!="whole")message+=" full="+sequence_string(last.full);logline(message);update_combined(rows,options,output,true);
   auto&v=options.space=="whole"?last.whole:last.full;if(v[options.stop_degree]){positive=true;zeros=0;}else if(positive)zeros++;
  }
  logline("SAVED "+(output/"betti.csv").string()+" and sequences.txt");

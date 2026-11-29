@@ -8,9 +8,11 @@
 namespace finite_groups {
 using Elements=vector<uint32_t>;
 inline constexpr uint64_t max_permutation_group=10000000;
+// Hur-only runs need just the whole group: skip the class-generated subgroup lattice.
+inline bool finite_main_only=false;
 struct Group {
  string name;uint32_t order=0;int parameter=0;
- Elements table,inverse,letters;
+ Elements table,inverse,letters,file_letters;
  // Large groups have no table: elements are permutations of 0..degree-1 (rack
  // convention "apply a, then b"), indexed by an open-addressing hash.
  int degree=0;vector<uint8_t>perms;vector<uint32_t>slots;
@@ -197,7 +199,7 @@ inline Group from_perm_file(istream&in,Group g){
   for(auto&y:generators){for(size_t j=0;j<degree;j++)p[j]=y[x[j]];g.add_perm(p.data());}
  }
  for(auto&x:generators)g.letters.push_back(g.find_perm(x.data()));
- sort(g.letters.begin(),g.letters.end());if(adjacent_find(g.letters.begin(),g.letters.end())!=g.letters.end())throw runtime_error("rack file: repeated letter");
+ g.file_letters=g.letters;sort(g.letters.begin(),g.letters.end());if(adjacent_find(g.letters.begin(),g.letters.end())!=g.letters.end())throw runtime_error("rack file: repeated letter");
  g.inverse.resize(g.order);
  for(uint32_t i=0;i<g.order;i++){for(size_t j=0;j<degree;j++)p[g.perms[size_t(i)*degree+j]]=uint8_t(j);g.inverse[i]=g.find_perm(p.data());}
  for(auto a:g.letters)for(auto b:g.letters)if(!binary_search(g.letters.begin(),g.letters.end(),g.conjugate(b,a)))throw runtime_error("rack file: letters are not closed under conjugation");
@@ -214,7 +216,7 @@ inline Group from_file(const string&path){
  for(auto&x:g.table){uint64_t v;if(!(in>>v)||v>=order)throw runtime_error("rack file: bad multiplication table");x=uint32_t(v);}
  uint64_t size=0;if(!(in>>size)||size<1||size>order)throw runtime_error("rack file: bad alphabet size");
  g.letters.resize(size);for(auto&x:g.letters){uint64_t v;if(!(in>>v)||v>=order)throw runtime_error("rack file: bad letter");x=uint32_t(v);}
- sort(g.letters.begin(),g.letters.end());if(adjacent_find(g.letters.begin(),g.letters.end())!=g.letters.end())throw runtime_error("rack file: repeated letter");
+ g.file_letters=g.letters;sort(g.letters.begin(),g.letters.end());if(adjacent_find(g.letters.begin(),g.letters.end())!=g.letters.end())throw runtime_error("rack file: repeated letter");
  g.parameter=int(size);auto chosen=g.letters;g.finish(chosen[0]);g.letters=chosen;
  if(order<=256)for(uint32_t a=0;a<order;a++)for(uint32_t b=0;b<order;b++)for(uint32_t c=0;c<order;c++)if(g.mul(g.mul(a,b),c)!=g.mul(a,g.mul(b,c)))throw runtime_error("rack file: table is not associative");
  for(auto a:g.letters)for(uint32_t h=0;h<order;h++)if(!binary_search(g.letters.begin(),g.letters.end(),g.conjugate(h,a)))throw runtime_error("rack file: letters are not closed under conjugation");
@@ -263,7 +265,8 @@ struct Instance {
   for(auto value:ambient.table){digest^=value;digest*=1099511628211ull;}for(auto value:ambient.letters){digest^=value;digest*=1099511628211ull;}
   if(generated(ambient,ambient.letters).size()!=ambient.order)throw runtime_error("selected class does not generate the stated group");
   map<Elements,uint32_t>index;subgroups.push_back({{0},{}});index[{0}]=0;
-  for(size_t i=0;i<subgroups.size();i++){
+  if(finite_main_only){Elements all(ambient.order);iota(all.begin(),all.end(),0);if(ambient.order>1)subgroups.push_back({move(all),ambient.letters});}
+  else for(size_t i=0;i<subgroups.size();i++){
    auto members=subgroups[i].members,generators=subgroups[i].generators;
    for(auto a:ambient.letters)if(!binary_search(members.begin(),members.end(),a)){
     check_resources();auto next=generators;next.push_back(a);auto closure=generated(ambient,next);
@@ -317,7 +320,8 @@ inline void Instance::build_large(){
  Elements all(ambient.order);iota(all.begin(),all.end(),0);
  vector<vector<uint32_t>>lsets{{}};map<vector<uint32_t>,uint32_t>by_letters{{{},0}};set<vector<uint32_t>>tried;
  subgroups.push_back({{0},{}});
- for(size_t i=0;i<subgroups.size();i++){
+ if(finite_main_only&&ambient.order>1){vector<uint32_t>every(A);iota(every.begin(),every.end(),0);by_letters[every]=1;lsets.push_back(every);subgroups.push_back({all,ambient.letters});}
+ else for(size_t i=0;i<subgroups.size();i++){
   auto lset=lsets[i];auto generators=subgroups[i].generators;
   for(uint32_t a=0;a<A;a++)if(!binary_search(lset.begin(),lset.end(),a)){
    check_resources();auto key=close(lset,a);

@@ -39,3 +39,4 @@ h2{margin:0 0 4px;font-size:18px}
 #jobs th,#jobs td{text-align:left;padding:3px 8px;border-bottom:1px solid #f0f1f4}
 #jobs tbody tr[data-id]:not([data-id=""]){cursor:pointer}
 .muted{color:#7a8190;font-size:12px}
+button.secondary{background:#fff;color:var(--acc)}

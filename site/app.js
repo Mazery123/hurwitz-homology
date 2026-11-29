@@ -93,7 +93,7 @@ async function refreshDetail() {
   if (!current) return;
   const [table, st] = await Promise.all([getJSON(`tables/${current.id}.json`, {rows: {}}), getJSON(`status/${current.id}.json`, null)]);
   if (current.pending && (!st || st.updated < current.pending)) {
-    renderStatus({state: "queued", message: "waiting for the issue to be submitted and the job to start"});
+    renderStatus({state: "queued", message: "waiting for the job to start (submit the issue or the Actions form)"});
   } else {
     if (current.pending) current.pending = null;
     renderStatus(st);
@@ -121,6 +121,18 @@ async function openCustom(spec) {
   if (known) return openRack(known);
   const id = "custom-" + (await sha1hex(spec)).slice(0, 10);
   openRack({id, spec, name: spec, speed: "native", family: "custom"});
+}
+
+function runViaActions() {
+  if (!current) return;
+  const rack = racks.find(r => r.id === current.id) ? current.id : (current.spec || current.instance);
+  window.open(`https://github.com/${REPO}/actions/workflows/${WORKFLOW}`, "_blank", "noopener");
+  current.pending = new Date(Date.now() - 5000).toISOString().replace(/\.\d+Z$/, "Z");
+  $("#rmsg").innerHTML = `on GitHub click <b>Run workflow</b> and enter: rack <code>${esc(rack)}</code>, j <b>${esc($("#rk").value)}</b>, ` +
+    `n <b>${esc($("#rn").value)}</b>, budget <b>${esc($("#rb").value)}</b>, auto-resume <b>${$("#ra").checked ? "on" : "off"}</b> ` +
+    `<button type="button" id="copyrack" class="secondary">copy rack</button>`;
+  $("#copyrack").onclick = () => navigator.clipboard.writeText(rack);
+  refreshDetail();
 }
 
 function dispatch(ev) {
@@ -167,6 +179,7 @@ async function init() {
   $("#racks tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr) openRack(racks.find(r => r.id === tr.dataset.id)); };
   $("#customgo").onclick = () => openCustom($("#customspec").value);
   $("#runform").onsubmit = dispatch;
+  $("#ract").onclick = runViaActions;
   [racks, summary] = await Promise.all([getJSON("racks.json", []), getJSON("summary.json", {})]);
   renderList();
   const h = decodeURIComponent(location.hash.slice(1));

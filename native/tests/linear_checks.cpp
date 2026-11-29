@@ -34,6 +34,8 @@ int main(){try{
   if(copied.independent!=selected.independent||copied.freecols()!=selected.freecols())throw runtime_error("selected-row elimination changed the pivot profile");
   if(selected.freecols().size()!=24)throw runtime_error("wrong rank for the known 24-dimensional kernel");
   copied.dependencies();selected.dependencies();
+  selected.prepare_kernel_lifts();
+  if(!selected.rows.empty()||!selected.lower.empty()||!selected.lower_inverse.empty())throw runtime_error("kernel lift retained elimination rows");
   for(int repeat=0;repeat<3;repeat++)for(auto j:selected.freecols()){
    auto a=copied.lift(j),b=selected.lift(j);if(a.size()!=b.size())throw runtime_error("cycle workspace changed the kernel");
    vector<uint32_t>v(columns);for(size_t i=0;i<a.size();i++){if(a[i].col!=b[i].col||a[i].value!=b[i].value)throw runtime_error("selected-row lift differs");v[b[i].col]=b[i].value;}

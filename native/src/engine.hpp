@@ -418,16 +418,25 @@ struct Echelon {
   progress_count(dependent_rows.size());return out;
  }
  vector<uint32_t> freecols()const{vector<uint32_t> v;for(uint32_t j=0;j<ncols;j++)if(pivot[j]<0)v.push_back(inverse_column_order[j]);sort(v.begin(),v.end());return v;}
- void dependencies(){
+ void dependencies(bool keep_elimination=true){
   hur_profile::Scope profile(hur_profile::dependencies);
   progress_phase("kernel dependency rows",rows.size());progress_step("serial dependency index");
+  if(!keep_elimination){
+   vector<vector<Entry>>().swap(lower);vector<uint32_t>().swap(lower_inverse);
+   vector<pair<uint32_t,vector<Entry>>>().swap(dependent_rows);
+  }
   depoffset.assign(ncols+1,0);
   for(auto &r:rows)for(size_t i=1;i<r.size();i++)depoffset[r[i].col+1]++;
   for(size_t i=1;i<depoffset.size();i++)depoffset[i]+=depoffset[i-1];
   {lock_guard<mutex>lock(allocation_mutex);check_resources(uint64_t(depoffset.back())*sizeof(Entry));dep.resize(depoffset.back());}auto at=depoffset;
-  for(auto&r:rows)for(size_t i=1;i<r.size();i++)dep[at[r[i].col]++]={r[0].col,r[i].value};
+  for(auto&r:rows){
+   for(size_t i=1;i<r.size();i++)dep[at[r[i].col]++]={r[0].col,r[i].value};
+   if(!keep_elimination)vector<Entry>().swap(r);
+  }
   progress_count(rows.size());
+  if(!keep_elimination)vector<vector<Entry>>().swap(rows);
  }
+ void prepare_kernel_lifts(){dependencies(false);}
  template<class Integer>vector<Entry>lift_delayed31(uint32_t j)const{
   static thread_local unique_ptr<Delayed31Row<Integer>>work;if(!work||work->size()!=ncols){check_resources(uint64_t(ncols)*(sizeof(Integer)+1));work=make_unique<Delayed31Row<Integer>>(ncols);}auto&w=*work;j=column_order[j];
   vector<Entry>out{{j,1}};w.subtract_entries(dep,depoffset[j],depoffset[j+1],1);uint32_t col,value;
@@ -476,7 +485,7 @@ struct Echelon {
  }
 };
 #include "partial_initial.hpp"
-template<class Integer>inline void certify_initial_delayed31(Echelon&e,const vector<vector<Entry>>&matrix,const vector<uint32_t>&order,const vector<uint8_t>&selected,vector<unique_ptr<Delayed31Row<Integer>>>*reused_work=nullptr){
+template<class Integer>inline void certify_initial_delayed31(Echelon&e,vector<vector<Entry>>&matrix,const vector<uint32_t>&order,const vector<uint8_t>&selected,vector<unique_ptr<Delayed31Row<Integer>>>*reused_work=nullptr){
  int lanes=internal_workers();auto resident=budget_bytes(),available=resident>=memory_limit?0:memory_limit-resident;
  while(lanes>1&&uint64_t(lanes)*e.ncols*(sizeof(Integer)+1)>available/8)--lanes;
  vector<unique_ptr<Delayed31Row<Integer>>>local_work;
@@ -486,33 +495,33 @@ template<class Integer>inline void certify_initial_delayed31(Echelon&e,const vec
   while(work.size()<size_t(lanes))work.push_back(make_unique<Delayed31Row<Integer>>(e.ncols));
  }
  const bool triangular=getenv("HUR_STREAM_TRIANGULAR")!=nullptr;uint64_t next_memory_check=e.nnz+(1ull<<19);
- auto reduce=[&](const vector<Entry>&input,Delayed31Row<Integer>&w,bool original){
+ auto reduce=[&](vector<Entry>input,Delayed31Row<Integer>&w,bool original){
   if(!original){
    bool hit=false;for(auto x:input)if(e.pivot[x.col]>=0){hit=true;break;}
    if(!hit)return input;
   }
-  w.load(input,original,e.column_order);
+  w.load(input,original,e.column_order);vector<Entry>().swap(input);
   vector<Entry>out;uint32_t col,value;while(w.next(col,value)){
    auto pi=e.pivot[col];if(pi<0){out.push_back({col,value});if(triangular){w.drain_into(out);break;}}else if(e.rows[pi].size()>1)w.subtract(e.rows[pi],value);
   }return out;
  };
  auto commit=[&](vector<Entry>&input,uint32_t id){
   bool hit=false;for(auto x:input)if(e.pivot[x.col]>=0){hit=true;break;}
-  vector<Entry>row=hit?reduce(input,*work[0],false):move(input);
+  vector<Entry>row=hit?reduce(move(input),*work[0],false):move(input);
   if(row.empty())return;auto inv=e.f.inv(row[0].value);if(inv!=1)for(auto&x:row)x.value=e.f.mul(x.value,inv);
   e.nnz+=row.size();check_pivot_limit(e.nnz);if(e.nnz>=next_memory_check){check_resources();next_memory_check=e.nnz+(1ull<<19);}e.pivot[row[0].col]=e.rows.size();e.rows.push_back(move(row));e.independent.push_back(id);e.lower.emplace_back();e.lower_inverse.push_back(inv);
  };
  size_t resume=initial_panel_hooks?initial_panel_hooks->resume:0;if(resume>order.size())throw runtime_error("partial initial row cursor exceeds regenerated matrix");
  progress_phase("exact delayed F31 sparse certificate",order.size());
  if(lanes==1){progress_step("serial delayed F31 elimination");for(size_t j=resume;j<order.size()&&e.rows.size()<e.ncols;j++){
-   if((j&127)==0){check_resources();progress_count(j,e.rows.size(),e.nnz);}auto id=order[j];if(!selected[id]){auto row=reduce(matrix[id],*work[0],true);if(!row.empty())commit(row,id);}if(initial_panel_hooks)initial_panel_hooks->committed=j+1;if((j&127)==127)initial_panel_progress(e,j+1);
+   if((j&127)==0){check_resources();progress_count(j,e.rows.size(),e.nnz);}auto id=order[j];if(!selected[id]){auto row=reduce(move(matrix[id]),*work[0],true);if(!row.empty())commit(row,id);}if(initial_panel_hooks)initial_panel_hooks->committed=j+1;if((j&127)==127)initial_panel_progress(e,j+1);
   }return;
  }
  size_t batch=32768;if(auto v=getenv("HUR_CERT_BATCH"))batch=max<size_t>(256,strtoull(v,nullptr,10));
  for(size_t begin=resume;begin<order.size()&&e.rows.size()<e.ncols;begin+=batch){
   auto count=min(batch,order.size()-begin);vector<vector<Entry>>residuals(count);check_resources();progress_count(begin,e.rows.size(),e.nnz);
   size_t snapshot_rank=e.rows.size();
-  progress_step("frozen delayed F31 reductions");{hur_profile::Scope timing(hur_profile::initial_snapshot);atomic<size_t>snap_next{0};parallel_for(lanes,lanes,[&](size_t tid){for(;;){auto j0=snap_next.fetch_add(16,memory_order_relaxed);if(j0>=count)break;auto j1=min(count,j0+16);check_resources();for(size_t j=j0;j<j1;j++){auto id=order[begin+j];if(!selected[id])residuals[j]=reduce(matrix[id],*work[tid],true);}}});}
+  progress_step("frozen delayed F31 reductions");{hur_profile::Scope timing(hur_profile::initial_snapshot);atomic<size_t>snap_next{0};parallel_for(lanes,lanes,[&](size_t tid){for(;;){auto j0=snap_next.fetch_add(16,memory_order_relaxed);if(j0>=count)break;auto j1=min(count,j0+16);check_resources();for(size_t j=j0;j<j1;j++){auto id=order[begin+j];if(!selected[id])residuals[j]=reduce(move(matrix[id]),*work[tid],true);}}});}
   size_t panel=256;if(auto v=getenv("HUR_INITIAL_PANEL"))panel=max<size_t>(8,min<size_t>(4096,strtoull(v,nullptr,10)));auto used=budget_bytes(),room=used>=memory_limit?0:memory_limit-used;while(panel>8&&uint64_t(panel)*e.ncols*sizeof(Entry)>room/4)panel/=2;
   for(size_t base=0;base<count&&e.rows.size()<e.ncols;base+=panel){
    auto length=min(panel,count-base);
@@ -522,7 +531,7 @@ template<class Integer>inline void certify_initial_delayed31(Echelon&e,const vec
     progress_step("ordered pivot commits");{hur_profile::Scope timing(hur_profile::initial_commit);for(size_t j=0;j<length&&e.rows.size()<e.ncols;j++){if(!residuals[base+j].empty())commit(residuals[base+j],order[begin+base+j]);if(initial_panel_hooks)initial_panel_hooks->committed=begin+base+j+1;}}
    }else{
     vector<vector<Entry>>prefix(length);atomic<size_t>next{0};
-    progress_step("frozen delayed F31 reductions");{hur_profile::Scope timing(hur_profile::initial_panel);parallel_for(lanes,lanes,[&](size_t tid){for(;;){auto j=next.fetch_add(1,memory_order_relaxed);if(j>=length)break;auto&r=residuals[base+j];if(r.empty())continue;bool hit=false;for(auto x:r)if(e.pivot[x.col]>=0){hit=true;break;}prefix[j]=hit?reduce(r,*work[tid],false):move(r);}});}
+    progress_step("frozen delayed F31 reductions");{hur_profile::Scope timing(hur_profile::initial_panel);parallel_for(lanes,lanes,[&](size_t tid){for(;;){auto j=next.fetch_add(1,memory_order_relaxed);if(j>=length)break;if(!residuals[base+j].empty())prefix[j]=reduce(move(residuals[base+j]),*work[tid],false);}});}
     progress_step("ordered pivot commits");{hur_profile::Scope timing(hur_profile::initial_commit);for(size_t j=0;j<length&&e.rows.size()<e.ncols;j++){if(!prefix[j].empty())commit(prefix[j],order[begin+base+j]);if(initial_panel_hooks)initial_panel_hooks->committed=begin+base+j+1;}}
    }
    initial_panel_progress(e,begin+base+length);
@@ -530,7 +539,7 @@ template<class Integer>inline void certify_initial_delayed31(Echelon&e,const vec
   }
  }
 }
-inline void certify_initial_space(Echelon&e,const vector<vector<Entry>>&matrix,const vector<uint32_t>&order,const vector<uint8_t>&selected){
+inline void certify_initial_space(Echelon&e,vector<vector<Entry>>&matrix,const vector<uint32_t>&order,const vector<uint8_t>&selected){
  if(getenv("HUR_SPARSE_BITMAP")&&e.f.p==31&&(delayed31_enabled()||(initial_panel_hooks&&initial_panel_hooks->resume))){
   try{if(delayed31_fits32(e.ncols))certify_initial_delayed31<int32_t>(e,matrix,order,selected);else certify_initial_delayed31<int64_t>(e,matrix,order,selected);}
   catch(...){auto failure=current_exception();if(initial_panel_hooks)try{initial_panel_progress(e,initial_panel_hooks->committed,true);}catch(const exception&error){logline("PARTIAL_SAVE_FAILED "+string(error.what())+"; previous atomic snapshot retained",true);}rethrow_exception(failure);}return;
@@ -540,26 +549,26 @@ inline void certify_initial_space(Echelon&e,const vector<vector<Entry>>&matrix,c
   if(certificate_workers>1){
    struct Workspace{vector<uint32_t>sum;SparseFrontier frontier;Workspace(uint32_t n):sum(n),frontier(n){}};
    vector<unique_ptr<Workspace>>workspaces;check_resources(uint64_t(certificate_workers)*e.ncols*5);for(int i=0;i<certificate_workers;i++)workspaces.push_back(make_unique<Workspace>(e.ncols));
-   auto reduce=[&](const vector<Entry>&input,Workspace&w,bool original){
+   auto reduce=[&](vector<Entry>input,Workspace&w,bool original){
     auto add=[&](uint32_t j,uint32_t value){auto v=e.f.add(w.sum[j],value);w.sum[j]=v;if(v)w.frontier.insert(j);else w.frontier.erase(j);};
-    for(auto x:input)add(original?e.column_order[x.col]:x.col,x.value);vector<Entry>row;
+    for(auto x:input)add(original?e.column_order[x.col]:x.col,x.value);vector<Entry>().swap(input);vector<Entry>row;
     while(!w.frontier.empty()){auto j=w.frontier.pop_first();auto value=w.sum[j];w.sum[j]=0;auto pi=e.pivot[j];if(pi<0){row.push_back({j,value});if(getenv("HUR_STREAM_TRIANGULAR")){while(!w.frontier.empty()){auto k=w.frontier.pop_first();row.push_back({k,w.sum[k]});w.sum[k]=0;}break;}continue;}auto&r=e.rows[pi];for(size_t k=1;k<r.size();k++)add(r[k].col,e.f.sub(0,e.f.mul(value,r[k].value)));}return row;
    };
    size_t batch=32768;if(auto setting=getenv("HUR_CERT_BATCH"))batch=max<size_t>(256,strtoull(setting,nullptr,10));progress_phase("exact parallel sparse bitmap certificate",order.size());
    for(size_t begin=0;begin<order.size()&&e.rows.size()<e.ncols;begin+=batch){
     auto count=min(batch,order.size()-begin);vector<vector<Entry>>residuals(count);check_resources();progress_count(begin,e.rows.size(),e.nnz);
-    progress_step("frozen reductions");{hur_profile::Scope timing(hur_profile::initial_snapshot);parallel_for(certificate_workers,certificate_workers,[&](size_t tid){auto&w=*workspaces[tid];for(size_t j=tid;j<count;j+=certificate_workers){if((j&1023)==tid)check_resources();auto id=order[begin+j];if(!selected[id])residuals[j]=reduce(matrix[id],w,true);}});}
+    progress_step("frozen reductions");{hur_profile::Scope timing(hur_profile::initial_snapshot);parallel_for(certificate_workers,certificate_workers,[&](size_t tid){auto&w=*workspaces[tid];for(size_t j=tid;j<count;j+=certificate_workers){if((j&1023)==tid)check_resources();auto id=order[begin+j];if(!selected[id])residuals[j]=reduce(move(matrix[id]),w,true);}});}
     // Initial rows are FULL normal forms (no cancellation factors). New
     // pivots have zero coordinates in every frozen pivot column, so full
     // frozen reductions commute with subsequent ordered pivot commits.
     // The triangular opt-in still stops at its first missing pivot.
     size_t panel=128;if(auto v=getenv("HUR_INITIAL_PANEL"))panel=max<size_t>(8,min<size_t>(4096,strtoull(v,nullptr,10)));auto room=memory_limit>budget_bytes()?memory_limit-budget_bytes():0;while(panel>8&&uint64_t(panel)*e.ncols*sizeof(Entry)>room/4)panel/=2;
     for(size_t base=0;base<count;base+=panel){auto length=min(panel,count-base);vector<vector<Entry>>prefix(length);atomic<size_t>next{0};
-     progress_step("frozen reductions");{hur_profile::Scope timing(hur_profile::initial_panel);parallel_for(certificate_workers,certificate_workers,[&](size_t tid){auto&w=*workspaces[tid];for(;;){auto j=next.fetch_add(1);if(j>=length)break;for(auto x:residuals[base+j]){w.sum[x.col]=x.value;w.frontier.insert(x.col);}auto&out=prefix[j];uint64_t ops=0;
+     progress_step("frozen reductions");{hur_profile::Scope timing(hur_profile::initial_panel);parallel_for(certificate_workers,certificate_workers,[&](size_t tid){auto&w=*workspaces[tid];for(;;){auto j=next.fetch_add(1);if(j>=length)break;{auto row=move(residuals[base+j]);for(auto x:row){w.sum[x.col]=x.value;w.frontier.insert(x.col);}}auto&out=prefix[j];uint64_t ops=0;
       while(!w.frontier.empty()){auto col=w.frontier.pop_first();auto value=w.sum[col];w.sum[col]=0;auto pi=e.pivot[col];if(pi<0){out.push_back({col,value});if(getenv("HUR_STREAM_TRIANGULAR")){while(!w.frontier.empty()){auto k=w.frontier.pop_first();out.push_back({k,w.sum[k]});w.sum[k]=0;}break;}continue;}auto&r=e.rows[pi];for(size_t k=1;k<r.size();k++){auto x=r[k];auto v=e.f.sub(w.sum[x.col],e.f.mul(value,x.value));w.sum[x.col]=v;if(v)w.frontier.insert(x.col);else w.frontier.erase(x.col);}if((ops+=r.size())>1048576){check_resources();ops=0;}}
      }});}
      progress_step("ordered pivot commits");{hur_profile::Scope timing(hur_profile::initial_commit);for(size_t j=0;j<length;j++)if(!prefix[j].empty()){
-      auto row=reduce(prefix[j],*workspaces[0],false);if(row.empty())continue;auto inv=e.f.inv(row[0].value);for(auto&x:row)x.value=e.f.mul(x.value,inv);e.pivot[row[0].col]=e.rows.size();e.nnz+=row.size();e.rows.push_back(move(row));e.independent.push_back(order[begin+base+j]);e.lower.emplace_back();e.lower_inverse.push_back(inv);check_pivot_limit(e.nnz);
+      auto row=reduce(move(prefix[j]),*workspaces[0],false);if(row.empty())continue;auto inv=e.f.inv(row[0].value);for(auto&x:row)x.value=e.f.mul(x.value,inv);e.pivot[row[0].col]=e.rows.size();e.nnz+=row.size();e.rows.push_back(move(row));e.independent.push_back(order[begin+base+j]);e.lower.emplace_back();e.lower_inverse.push_back(inv);check_pivot_limit(e.nnz);
      }}
      check_resources();progress_count(begin+base+length,e.rows.size(),e.nnz);
     }
@@ -569,7 +578,7 @@ inline void certify_initial_space(Echelon&e,const vector<vector<Entry>>&matrix,c
   auto add=[&](uint32_t j,uint32_t value){auto v=e.f.add(sum[j],value);sum[j]=v;if(v)frontier.insert(j);else frontier.erase(j);};
   for(auto id:order){
    if((visited++&1023)==0){check_resources();progress_count(visited,e.rows.size(),e.nnz);}if(selected[id])continue;if(e.rows.size()==e.ncols)break;
-   for(auto x:matrix[id])add(e.column_order[x.col],x.value);vector<Entry>row;
+   for(auto x:matrix[id])add(e.column_order[x.col],x.value);vector<Entry>().swap(matrix[id]);vector<Entry>row;
    while(!frontier.empty()){auto j=frontier.pop_first();auto value=sum[j];sum[j]=0;auto pi=e.pivot[j];if(pi<0){row.push_back({j,value});if(getenv("HUR_STREAM_TRIANGULAR")){while(!frontier.empty()){auto k=frontier.pop_first();row.push_back({k,sum[k]});sum[k]=0;}break;}continue;}auto&r=e.rows[pi];for(size_t k=1;k<r.size();k++)add(r[k].col,e.f.sub(0,e.f.mul(value,r[k].value)));}
    if(row.empty())continue;auto inv=e.f.inv(row[0].value);for(auto&x:row)x.value=e.f.mul(x.value,inv);e.pivot[row[0].col]=e.rows.size();e.nnz+=row.size();e.rows.push_back(move(row));e.independent.push_back(id);e.lower.emplace_back();e.lower_inverse.push_back(inv);check_pivot_limit(e.nnz);
   }return;
@@ -579,7 +588,7 @@ inline void certify_initial_space(Echelon&e,const vector<vector<Entry>>&matrix,c
  vector<uint32_t>sum(e.ncols),stamp(e.ncols),heap;uint32_t epoch=0;size_t visited=0;progress_phase("exact initial sparse row-space certificate",order.size());
  for(auto id:order){if((visited++&1023)==0){check_resources();progress_count(visited,e.rows.size(),e.nnz);}if(selected[id])continue;if(e.rows.size()==e.ncols)break;if(++epoch==0){fill(stamp.begin(),stamp.end(),0);epoch=1;}heap.clear();
   auto add=[&](uint32_t j,uint32_t v){if(!v)return;if(stamp[j]!=epoch){stamp[j]=epoch;sum[j]=0;heap.push_back(j);push_heap(heap.begin(),heap.end(),greater<uint32_t>());}sum[j]=e.f.add(sum[j],v);};
-  for(auto x:matrix[id])add(e.column_order[x.col],x.value);vector<Entry>row;
+  for(auto x:matrix[id])add(e.column_order[x.col],x.value);vector<Entry>().swap(matrix[id]);vector<Entry>row;
   while(!heap.empty()){pop_heap(heap.begin(),heap.end(),greater<uint32_t>());auto j=heap.back();heap.pop_back();auto v=sum[j];if(!v)continue;auto pivot=e.pivot[j];if(pivot<0){row.push_back({j,v});continue;}auto&r=e.rows[pivot];for(size_t k=1;k<r.size();k++)add(r[k].col,e.f.sub(0,e.f.mul(v,r[k].value)));}
   if(row.empty())continue;auto inv=e.f.inv(row[0].value);for(auto&x:row)x.value=e.f.mul(x.value,inv);e.pivot[row[0].col]=e.rows.size();e.nnz+=row.size();e.rows.push_back(move(row));e.independent.push_back(id);e.lower.emplace_back();e.lower_inverse.push_back(inv);check_pivot_limit(e.nnz);
  }

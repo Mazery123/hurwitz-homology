@@ -11,7 +11,12 @@ public:
  BoundaryRowIndex(const vector<Gen>&generators,const Basis&a,const Basis&b,Field field):gs(generators),domain(a),f(field),offset(gs.size()+1),lengths(gs.size()){
   progress_phase("streaming boundary reverse index",domain.blocks.size());
   int workers=domain.blocks.size()>=16?internal_workers():1;
-  struct RawItem{uint32_t target;uint8_t length;uint64_t key;Entry coefficient;};
+#ifdef HUR_PACKED31
+  using StagedWord=uint32_t;
+#else
+  using StagedWord=uint64_t;
+#endif
+  struct RawItem{StagedWord word;Entry target_length,coefficient;};
   auto used=budget_bytes(),available=used>=memory_limit?0:memory_limit-used;
   uint64_t max_staged=available/(4*sizeof(RawItem));
   vector<vector<RawItem>>parts(workers);
@@ -33,7 +38,7 @@ public:
        if(staged_count.fetch_add(local_added,memory_order_relaxed)+local_added>max_staged){overflowed.store(true,memory_order_relaxed);vector<RawItem>().swap(local);}
        local_added=0;
       }
-      if(!overflowed.load(memory_order_relaxed))local.push_back({uint32_t(t.target),uint8_t(length),key,{block.gid,uint32_t(t.residue)}});
+      if(!overflowed.load(memory_order_relaxed))local.push_back({StagedWord(t.word),{uint32_t(t.target),uint32_t(length)},{block.gid,uint32_t(t.residue)}});
      }
     }
    }
@@ -45,7 +50,7 @@ public:
   bool wide=false;for(auto wf:wide_flags)wide|=wf!=0;
   bool use_staged=!overflowed.load(memory_order_relaxed);
   if(use_staged){
-   for(const auto&local:parts)for(const auto&it:local){offset[it.target+1]++;lengths[it.target]|=uint32_t(1)<<it.length;}
+   for(const auto&local:parts)for(const auto&it:local){auto target=it.target_length.col;offset[target+1]++;lengths[target]|=uint32_t(1)<<it.target_length.value;}
   }else{
    for(auto&local:parts)vector<RawItem>().swap(local);
    size_t done=0;
@@ -56,7 +61,7 @@ public:
   visit([&](auto&sources){using Item=typename decay_t<decltype(sources)>::value_type;check_resources(offset.back()*sizeof(Item));sources.resize(offset.back());auto at=offset;
    if(use_staged){
     for(auto&local:parts){
-     for(const auto&it:local){Item item;item.key=it.key;item.coefficient=it.coefficient;sources[at[it.target]++]=item;}
+     for(const auto&it:local){Item item;item.key=word_offsets[it.target_length.value]+it.word;item.coefficient=it.coefficient;sources[at[it.target_length.col]++]=item;}
      vector<RawItem>().swap(local);
     }
    }else{

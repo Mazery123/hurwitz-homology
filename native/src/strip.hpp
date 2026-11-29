@@ -241,7 +241,7 @@ SectorResult strip_sector_plain(const vector<Gen>&gs,int w,int s,int cutoff,Fiel
   auto stage=Clock::now();previous->eliminate(mat,rows,"strip initial w="+to_string(w)+" s="+to_string(s)+" p="+to_string(first_q));strip_stats.max_pivots=max(strip_stats.max_pivots,previous->nnz);
   if(elapsed(stage)>1)logline("strip_stage w="+to_string(w)+" s="+to_string(s)+" p="+to_string(first_q)+" shape="+to_string(mat.size())+"x"+to_string(basis(first_q).size)+" rank="+to_string(previous->rows.size())+" seconds="+to_string(elapsed(stage)));
   }
-  free=previous->freecols();if(!counts_only&&!zero_rank_only)previous->dependencies();
+  free=previous->freecols();if(!counts_only&&!zero_rank_only)previous->prepare_kernel_lifts();
  }
  SectorResult result;result.beta.assign(cutoff+1,0);
  for(int p=first_p;p<=w&&p<=resolution_degree_cap;p++){
@@ -276,7 +276,7 @@ SectorResult strip_sector_plain(const vector<Gen>&gs,int w,int s,int cutoff,Fiel
    parallel_for(surviving.size(),lift_workers,[&](size_t i){auto j=surviving[i];result.cycles[offset+i]={p,w,s,j,previous->lift(j)};auto count=done.fetch_add(1)+1;if(slot&&(count&127)==0){lock_guard<mutex>lock(slot->guard);slot->done=count;}});
   }else for(auto j:surviving){if((lifted++&127)==0)progress_count(lifted);auto v=previous?previous->lift(j):vector<Entry>{{j,1}};result.cycles.push_back({p,w,s,j,move(v)});}
   }
-  previous.reset();if(current){free=current->freecols();if(!counts_only){current->dependencies();previous=move(current);}}
+  previous.reset();if(current){free=current->freecols();if(!counts_only){current->prepare_kernel_lifts();previous=move(current);}}
  }
  return result;
 }
@@ -350,7 +350,7 @@ SectorResult strip_sector_adaptive(const vector<Gen>&gs,int w,int s,int cutoff,F
    if(result.beta[w-p])capture_symmetry_stage(p,w,s,free,move(captured_matrix),current.get());
 #endif
    if(counts_only&&!missing.empty())break;
-   previous.reset();if(current){free=current->freecols();if(!counts_only){current->dependencies();previous=move(current);}}
+   previous.reset();if(current){free=current->freecols();if(!counts_only){current->prepare_kernel_lifts();previous=move(current);}}
   }
   if(!counts_only)for(auto&c:result.cycles)if(c.p==first_p){
    auto more=residual.sparse(c.v);missing.insert(missing.end(),more.begin(),more.end());if(missing.size()>=4096)break;}

@@ -122,7 +122,7 @@ inline vector<TranslationStage>translation_character(shared_ptr<ReducedChainCont
  if(q0>0){vector<uint32_t>rows(at(q0-1).ids.size());iota(rows.begin(),rows.end(),0);auto matrix=context->matrix(at(q0),at(q0-1),character,rows);
   if(getenv("HUR_TRANSLATION_MINFILL")||getenv("HUR_REDUCED_MINFILL"))previous=minfill_initial_space(move(matrix),rows,at(q0).ids.size(),f);
   else{previous=make_shared<Echelon>(f,at(q0).ids.size());vector<uint32_t>order;for(uint32_t i=0;i<matrix.size();i++)if(!matrix[i].empty())order.push_back(i);stable_sort(order.begin(),order.end(),[&](auto a,auto b){return matrix[a].size()<matrix[b].size();});vector<uint8_t>selected(matrix.size());certify_initial_space(*previous,matrix,order,selected);}
-  free=previous->freecols();previous->dependencies();
+  vector<vector<Entry>>().swap(matrix);free=previous->freecols();previous->prepare_kernel_lifts();
  }
  vector<TranslationStage>result;
  for(int p=first;p<=n&&p<=resolution_degree_cap;p++){
@@ -140,7 +140,7 @@ inline vector<TranslationStage>translation_character(shared_ptr<ReducedChainCont
    parallel_for(surviving.size(),getenv("HUR_SPARSE_BITMAP")?internal_workers():1,[&](size_t i){auto v=previous?previous->lift(surviving[i]):vector<Entry>{{surviving[i],1}};if(defer)stage.reduced_lifts[i]=move(v);else stage.lifts[i]=context->lift(v,at(p-1),character,p,s);auto count=++done;if(slot&&(count&31)==0){lock_guard<mutex>l(slot->guard);slot->done=count;}});
    result.push_back(move(stage));
   }
-  previous.reset();if(current){vector<vector<Entry>>().swap(current->lower);vector<pair<uint32_t,vector<Entry>>>().swap(current->dependent_rows);vector<uint32_t>().swap(current->lower_inverse);free=current->freecols();current->dependencies();previous=move(current);}
+  previous.reset();if(current){free=current->freecols();current->prepare_kernel_lifts();previous=move(current);}
  }
  uint64_t count=0;for(auto&stage:result)count+=stage.projection->dimension;logline("CHARACTER_END n="+to_string(n)+" sector="+to_string(s)+" character="+to_string(character)+" cycles="+to_string(count)+" seconds="+to_string(elapsed(started)),true);return result;
 }

@@ -258,9 +258,6 @@
     for (let y = 0; y < m; y++) if (new Set(rows.map(r => r[y])).size !== m) throw new Error(`x -> x^${y} is not a bijection`);
     for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) for (let c = 0; c < m; c++)
       if (rows[rows[a][b]][c] !== rows[rows[a][c]][rows[b][c]]) throw new Error(`not self-distributive at (${a},${b},${c})`);
-    if (rows.some((r, x) => r[x] !== x)) throw new Error("not a quandle (x^x != x): only faithful quandles are supported");
-    const acts = new Set([...Array(m).keys()].map(x => rows.map(r => r[x]).join(",")));
-    if (acts.size < m) throw new Error("not faithful (two elements act the same way): not supported");
     return "table:" + rows.map(r => r.join(" ")).join(";");
   }
 
@@ -340,8 +337,7 @@
       (!q || [`smallquandle(${x.o},${x.i})`, ...qnames(x)].some(n => n.toLowerCase().replace(/\s/g, "").includes(q))));
     $("#ar-lib").innerHTML = "<tr><th>quandle</th><th>|X|</th><th>names</th><th>|Inn|</th><th></th></tr>" + hits.slice(0, 300).map(x =>
       `<tr><td>SmallQuandle(${x.o}, ${x.i})</td><td>${x.o}</td><td>${qnames(x).map(esc).join("<br>")}</td><td>${x.g || ""}</td>` +
-      `<td>${x.c ? `<button type="button" disabled title="not faithful (x -> right translation by x is not injective), so it is not a conjugation rack and the solver cannot run it">open</button>`
-                 : `<button type="button" data-t="${x.t}">open</button>`}</td></tr>`).join("") +
+      `<td><button type="button" data-t="${x.t}"${x.c ? ` title="not faithful: Hur only (no CHur)"` : ""}>open</button></td></tr>`).join("") +
       (hits.length > 300 ? `<tr><td colspan="5" class="meta">${hits.length - 300} more; refine the search</td></tr>` : "") +
       (!hits.length ? `<tr><td colspan="5" class="meta">no match</td></tr>` : "");
   }

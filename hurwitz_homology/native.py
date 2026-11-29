@@ -106,8 +106,8 @@ def _exe_name(prime: int) -> str:
 
 
 def supports_space(rack: Rack, space: str) -> bool:
-    """``whole`` (Hur) and ``full`` (CHur: tuples generating the group) for every rack."""
-    return space in ("whole", "full")
+    """``whole`` (Hur) always; ``full`` (CHur: tuples generating the group) for faithful racks."""
+    return space == "whole" or (space == "full" and rack.faithful)
 
 
 def supports(rack: Rack, prime: int, space: str = "whole") -> bool:
@@ -192,7 +192,10 @@ def write_rack_file(rack: Rack, path: str, exact_weight: Optional[int] = None) -
     Letters appear in rack order.  ``exact_weight`` makes the grading record exact
     per-component counts up to that weight (for ``--multigrade``).
     """
-    if graded_order(rack, exact_weight) > TABLE_GROUP:
+    explicit = not rack.faithful
+    if explicit and graded_order(rack, exact_weight) > 65536:
+        raise ValueError("non-faithful rack: grading group exceeds 65536 elements")
+    if not explicit and graded_order(rack, exact_weight) > TABLE_GROUP:
         m = _color_modulus(rack, exact_weight) if exact_weight is not None else 1
         perms = _counted_perms(rack, m) if m > 1 else rack.elements
         if len(perms[0]) > 256:
@@ -205,6 +208,9 @@ def write_rack_file(rack: Rack, path: str, exact_weight: Optional[int] = None) -
     table, letters = grading_group(rack, exact_weight)
     table = np.asarray(table)
     tail = f"\n{len(letters)} " + " ".join(map(str, letters)) + "\n"
+    if explicit:  # row b lists a^b for each letter a
+        tail += "RACK\n" + "".join(" ".join(str(rack.conj[a][b]) for a in range(len(rack))) + "\n"
+                                   for b in range(len(rack)))
     digest = hashlib.sha1(table.astype(np.uint32).tobytes() + tail.encode())
     name = "R" + digest.hexdigest()[:12]
     with open(path, "w") as fh:

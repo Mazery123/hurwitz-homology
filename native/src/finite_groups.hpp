@@ -13,6 +13,9 @@ inline bool finite_main_only=false;
 struct Group {
  string name;uint32_t order=0;int parameter=0;
  Elements table,inverse,letters,file_letters;
+ // Optional explicit rack (non-faithful racks): rack_table[b*size+a] is a^b in file order. Letters then
+ // keep file order and may repeat a group element; the group only grades words by their product.
+ Elements rack_table;
  // Large groups have no table: elements are permutations of 0..degree-1 (rack
  // convention "apply a, then b"), indexed by an open-addressing hash.
  int degree=0;vector<uint8_t>perms;vector<uint32_t>slots;
@@ -216,9 +219,15 @@ inline Group from_file(const string&path){
  for(auto&x:g.table){uint64_t v;if(!(in>>v)||v>=order)throw runtime_error("rack file: bad multiplication table");x=uint32_t(v);}
  uint64_t size=0;if(!(in>>size)||size<1||size>order)throw runtime_error("rack file: bad alphabet size");
  g.letters.resize(size);for(auto&x:g.letters){uint64_t v;if(!(in>>v)||v>=order)throw runtime_error("rack file: bad letter");x=uint32_t(v);}
- g.file_letters=g.letters;sort(g.letters.begin(),g.letters.end());if(adjacent_find(g.letters.begin(),g.letters.end())!=g.letters.end())throw runtime_error("rack file: repeated letter");
+ Elements rack;string tag;
+ if(in>>tag){if(tag!="RACK")throw runtime_error("rack file: unexpected token "+tag);rack.resize(size*size);for(auto&x:rack){uint64_t v;if(!(in>>v)||v>=size)throw runtime_error("rack file: bad RACK table");x=uint32_t(v);}}
+ g.file_letters=g.letters;if(rack.empty()){sort(g.letters.begin(),g.letters.end());if(adjacent_find(g.letters.begin(),g.letters.end())!=g.letters.end())throw runtime_error("rack file: repeated letter");}
  g.parameter=int(size);auto chosen=g.letters;g.finish(chosen[0]);g.letters=chosen;
  if(order<=256)for(uint32_t a=0;a<order;a++)for(uint32_t b=0;b<order;b++)for(uint32_t c=0;c<order;c++)if(g.mul(g.mul(a,b),c)!=g.mul(a,g.mul(b,c)))throw runtime_error("rack file: table is not associative");
+ if(!rack.empty()){
+  for(size_t b=0;b<size;b++)for(size_t a=0;a<size;a++)if(g.letters[rack[b*size+a]]!=g.mul(g.mul(g.inverse[g.letters[b]],g.letters[a]),g.letters[b]))throw runtime_error("rack file: RACK table does not match conjugation of the letters");
+  g.rack_table=move(rack);return g;
+ }
  for(auto a:g.letters)for(uint32_t h=0;h<order;h++)if(!binary_search(g.letters.begin(),g.letters.end(),g.conjugate(h,a)))throw runtime_error("rack file: letters are not closed under conjugation");
  return g;
 }
@@ -263,6 +272,8 @@ struct Instance {
  explicit Instance(const string&name):ambient(build(name)){
   if(ambient.table.empty()){build_large();return;}
   for(auto value:ambient.table){digest^=value;digest*=1099511628211ull;}for(auto value:ambient.letters){digest^=value;digest*=1099511628211ull;}
+  for(auto value:ambient.rack_table){digest^=value+1;digest*=1099511628211ull;}
+  if(!ambient.rack_table.empty()&&!finite_main_only)throw runtime_error("explicit (non-faithful) racks support Hur only (--space whole)");
   if(generated(ambient,ambient.letters).size()!=ambient.order)throw runtime_error("selected class does not generate the stated group");
   map<Elements,uint32_t>index;subgroups.push_back({{0},{}});index[{0}]=0;
   if(finite_main_only){Elements all(ambient.order);iota(all.begin(),all.end(),0);if(ambient.order>1)subgroups.push_back({move(all),ambient.letters});}
@@ -288,7 +299,9 @@ struct Instance {
     for(uint32_t i=0;i<size;i++){c.inverse[i]=c.parent_to_local[ambient.inverse[c.members[i]]];for(uint32_t j=0;j<size;j++)c.table[size_t(i)*size+j]=c.parent_to_local[ambient.mul(c.members[i],c.members[j])];}
     for(auto a:ambient.letters)if(c.parent_to_local[a]!=UINT32_MAX)c.letters.push_back(c.parent_to_local[a]);
     map<Elements,uint32_t>actions;
-    for(uint32_t t=0;t<ambient.order;t++){
+    // Explicit racks: conjugation need not act on the letters, so use no symmetry.
+    if(!ambient.rack_table.empty()){Elements id(c.letters.size()),sectors(c.members.size());iota(id.begin(),id.end(),0);iota(sectors.begin(),sectors.end(),0);c.automorphisms.push_back(move(id));c.sector_automorphisms.push_back(move(sectors));}
+    else for(uint32_t t=0;t<ambient.order;t++){
      Elements sectors;bool closed=true;for(auto a:c.members){auto b=c.parent_to_local[ambient.conjugate(t,a)];if(b==UINT32_MAX){closed=false;break;}sectors.push_back(b);}if(!closed)continue;
      Elements action;for(auto a:c.letters){auto b=lower_bound(c.letters.begin(),c.letters.end(),sectors[a]);if(b==c.letters.end()||*b!=sectors[a])throw runtime_error("normalizer left selected class intersection");action.push_back(b-c.letters.begin());}
      if(!actions.count(action)){actions[action]=c.automorphisms.size();c.automorphisms.push_back(move(action));c.sector_automorphisms.push_back(move(sectors));}

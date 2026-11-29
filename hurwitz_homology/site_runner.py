@@ -88,6 +88,8 @@ def resolve(data: Path, rack: str) -> Dict:
              "group_order": r.group_order, "components": r.num_colors,
              "speed": native.speed_class(r) if native.have_native() else "none",
              "family": "custom"}
+    if not r.faithful:
+        entry["faithful"] = False
     racks.append(entry)
     save_json(data / "racks.json", racks)
     return entry
@@ -276,6 +278,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     churable = bool(entry.get("instance")) or entry.get("speed") == "tuned" or entry.get("components", 1) == 1
     multi = a.grading == "multi"
     spaces = ["whole", "full"] if a.space == "both" else [a.space]
+    if entry.get("faithful") is False:
+        spaces = [sp for sp in spaces if sp != "full"]
+        if not spaces:
+            print("CHur is not defined for non-faithful racks (Hur only)", file=sys.stderr)
+            return 1
     if multi:
         spaces = ["multi"]
     rid = variant_key(entry["id"], spaces[0] if len(spaces) == 1 else "whole", a.field)

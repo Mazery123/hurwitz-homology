@@ -117,13 +117,15 @@ void load_multigrade(const Options&o){
  ifstream in(o.multigrade);if(!in)throw runtime_error("cannot open multigrade file "+o.multigrade);
  auto&fl=finite_instance->ambient.file_letters;vector<int>color(fl.size());
  for(auto&x:color){if(!(in>>x)||x<0||x>=64)throw runtime_error("multigrade file: one component index (0..63) per rack-file letter");multigrade_colors=max(multigrade_colors,x+1);}
+ if(!finite_instance->ambient.rack_table.empty()){multigrade_letter_color=color;return;}
  map<uint32_t,int>by_element;for(size_t i=0;i<fl.size();i++)by_element[fl[i]]=color[i];
  multigrade_letter_color.clear();for(auto a:finite_instance->ambient.letters)multigrade_letter_color.push_back(by_element.at(a));
 }
 map<uint32_t,vector<int>>sector_multidegrees(const vector<int>&blocks,int n){
  auto&comp=finite_instance->components.at(blocks.at(0));auto&amb=finite_instance->ambient.letters;
  vector<int>color(alphabet);
- for(int a=0;a<alphabet;a++){auto g=comp.members[letters[a]];auto at=lower_bound(amb.begin(),amb.end(),g);if(at==amb.end()||*at!=g)throw runtime_error("multigrade: letter outside the ambient class");color[a]=multigrade_letter_color[at-amb.begin()];}
+ if(!finite_instance->ambient.rack_table.empty())for(int a=0;a<alphabet;a++)color[a]=multigrade_letter_color[a];
+ else for(int a=0;a<alphabet;a++){auto g=comp.members[letters[a]];auto at=lower_bound(amb.begin(),amb.end(),g);if(at==amb.end()||*at!=g)throw runtime_error("multigrade: letter outside the ambient class");color[a]=multigrade_letter_color[at-amb.begin()];}
  map<uint32_t,vector<int>>layer{{0u,vector<int>(multigrade_colors,0)}};
  for(int w=1;w<=n;w++){map<uint32_t,vector<int>>next;for(auto&[g,d]:layer)for(int a=0;a<alphabet;a++){auto h=group->right_letter[size_t(g)*alphabet+a];auto e=d;e[color[a]]++;auto at=next.find(h);if(at==next.end())next.emplace(h,move(e));else if(at->second!=e)throw runtime_error("multigrade: grading group does not separate multidegrees");}layer=move(next);}
  return layer;

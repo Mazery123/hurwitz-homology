@@ -104,10 +104,9 @@ def test_table_rack():
     from hurwitz_homology.racks import rack_from_table
     assert (hurwitz_betti_numbers(rack_from_spec("table:0 2 1;2 1 0;1 0 2"), 5).rows
             == hurwitz_betti_numbers(rack_from_spec("dihedral:3"), 5).rows)
-    with pytest.raises(ValueError):
-        rack_from_table([[0, 0], [1, 1]])          # trivial rack: not faithful
-    with pytest.raises(ValueError):
-        rack_from_table([[1, 1], [0, 0]])          # x^x != x: not a quandle
+    assert not rack_from_table([[0, 0], [1, 1]]).faithful    # trivial rack: explicit table
+    assert not rack_from_table([[1, 1], [0, 0]]).faithful    # x^x != x: explicit table
+    assert rack_from_table([[0, 2, 1], [2, 1, 0], [1, 0, 2]]).faithful
     with pytest.raises(ValueError):
         rack_from_table([[0, 1], [0, 1]])          # columns not bijections
 

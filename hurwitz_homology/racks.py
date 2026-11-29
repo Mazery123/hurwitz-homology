@@ -129,6 +129,9 @@ class Rack:
     color: List[int] = field(init=False)
     num_colors: int = field(init=False)
     spec: Optional[str] = field(default=None, compare=False)
+    # Explicit rack (``table[x][y] = x^y``) for non-faithful racks: ``elements`` is then any
+    # rack map to permutations (e.g. the inner action), which may repeat permutations.
+    table: Optional[List[List[int]]] = field(default=None, compare=False, repr=False)
     _group: Optional[List[Perm]] = field(default=None, init=False, repr=False, compare=False)
     _elem_to_group: Optional[List[int]] = field(default=None, init=False, repr=False, compare=False)
     _order: Optional[int] = field(default=None, init=False, repr=False, compare=False)
@@ -136,6 +139,22 @@ class Rack:
     _ginv: Optional[List[int]] = field(default=None, init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
+        if self.table is not None:
+            self.conj = [list(row) for row in self.table]
+            for x, px in enumerate(self.elements):
+                for y, py in enumerate(self.elements):
+                    if self.elements[self.conj[x][y]] != perm_mul(perm_mul(perm_inv(py), px), py):
+                        raise ValueError("rack table does not match conjugation of the elements")
+        else:
+            self._conjugation_table()
+        self._components()
+
+    @property
+    def faithful(self) -> bool:
+        """False for explicit racks (repeated actions or x^x != x); these support Hur only."""
+        return self.table is None
+
+    def _conjugation_table(self) -> None:
         if len(set(self.elements)) != len(self.elements):
             raise ValueError("rack elements must be distinct")
         index = {x: i for i, x in enumerate(self.elements)}
@@ -148,6 +167,8 @@ class Rack:
                     raise ValueError("subset is not closed under conjugation")
                 row.append(index[z])
             self.conj.append(row)
+
+    def _components(self) -> None:
         # Components: orbits of c under conjugation by c (equivalently by G).
         color = [-1] * len(self.elements)
         ncol = 0
@@ -245,8 +266,8 @@ def rack_from_table(table: Sequence[Sequence[int]], name: str = "table rack") ->
 
     The rack is realised through its inner action ``x -> (z -> z^x)`` in Sym(m), which
     satisfies ``phi(x^y) = phi(y)^-1 phi(x) phi(y)``.  This is a faithful conjugation
-    model when ``phi`` is injective and the rack is a quandle (``x^x = x``); other
-    racks are rejected.
+    model when ``phi`` is injective and the rack is a quandle (``x^x = x``).  Otherwise
+    the rack keeps ``table`` explicitly (non-faithful: Hur only, words graded by ``phi``).
     """
     m = len(table)
     t = [list(map(int, row)) for row in table]
@@ -261,13 +282,9 @@ def rack_from_table(table: Sequence[Sequence[int]], name: str = "table rack") ->
                 if t[t[a][b]][c] != t[t[a][c]][t[b][c]]:
                     raise ValueError("table is not self-distributive: (a^b)^c != (a^c)^(b^c)")
     phi = [tuple(t[z][x] for z in range(m)) for x in range(m)]
-    if len(set(phi)) < m:
-        raise ValueError("rack is not faithful (two elements act identically); "
-                         "not representable as a conjugation rack")
-    rack = Rack(name, phi)
-    if rack.conj != t:
-        raise ValueError("rack is not a quandle (x^x != x); not representable by conjugation")
-    return rack
+    if len(set(phi)) == m and all(t[x][x] == x for x in range(m)):
+        return Rack(name, phi)
+    return Rack(name, phi, table=t)
 
 
 def symmetric_transpositions(d: int) -> Rack:

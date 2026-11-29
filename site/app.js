@@ -8,7 +8,7 @@ const vkey = (id, v = variant) => {
   const tags = [...(v.space === "full" ? ["chur"] : v.space === "multi" ? ["mg"] : []), ...(v.field === "Q" ? ["q"] : [])];
   return tags.length ? `${id}--${tags.join("-")}` : id;
 };
-const churOK = r => r.speed === "tuned" || !!r.instance || !!r.spec;
+const churOK = r => r.faithful !== false && (r.speed === "tuned" || !!r.instance || !!r.spec);
 const mgOK = r => (r.components || 1) > 1 && !!r.spec;
 
 // raw.githubusercontent caches branch names for ~5 min, so read files at the branch's current commit.
@@ -165,7 +165,7 @@ async function refreshDetail() {
   if (st) { summary[skey] = Object.assign(summary[skey] || {}, {state: st.state}); renderList(); }
   if (unsupported) $("#betti").innerHTML = variant.space === "multi"
     ? "<tr><td>multidegrees need a rack with several components (with one component the multidegree is just n)</td></tr>"
-    : "<tr><td>CHur needs a rack the runner can rebuild (catalogue or spec)</td></tr>";
+    : (current.faithful === false ? "<tr><td>CHur is not defined here: the rack is not faithful (Hur only)</td></tr>" : "<tr><td>CHur needs a rack the runner can rebuild (catalogue or spec)</td></tr>");
 }
 
 function openRack(r) {
@@ -231,8 +231,20 @@ async function openCustom(spec) {
       RackTools.findIso(t, r.rack_table.split(";").map(row => row.split(" ").map(Number))));
     if (twin) { await openRack(twin); $("#rmsg").textContent = `${spec} is isomorphic to this rack, so it uses these tables.`; return; }
   }
-  const id = "custom-" + (await sha1hex(spec)).slice(0, 10);
-  openRack({id, spec, name: spec, speed: "native", family: "custom"});
+  const id = "custom-" + (await sha1hex(spec)).slice(0, 10), extra = {};
+  if (t) {
+    const m = t.length, comp = Array(m).fill(-1);
+    let nc = 0;
+    for (let s0 = 0; s0 < m; s0++) if (comp[s0] < 0) {
+      const st = [s0]; comp[s0] = nc;
+      while (st.length) { const x = st.pop(); for (let y = 0; y < m; y++) { const z = t[x][y]; if (comp[z] < 0) { comp[z] = nc; st.push(z); } } }
+      nc++;
+    }
+    extra.components = nc;
+    const acts = new Set(t[0].map((_, x) => t.map(r => r[x]).join(",")));
+    if (acts.size < m || t.some((r, x) => r[x] !== x)) extra.faithful = false;
+  }
+  openRack({id, spec, name: spec, speed: "native", family: "custom", ...extra});
 }
 
 function runViaActions() {

@@ -32,7 +32,8 @@ struct PermutationGroup{
    if(blocks.size()!=1||blocks[0]<0||unsigned(blocks[0])>=finite_instance->components.size())throw runtime_error("invalid finite subgroup component");
    const auto&c=finite_instance->components[blocks[0]];order=c.members.size();degree=finite_instance->ambient.parameter;table=c.table;
    if(table.empty()){auto*ambient=&finite_instance->ambient;auto*component=&c;component_mul=[ambient,component](uint32_t g,uint32_t h){return component->parent_to_local.get(ambient->mul(component->members[g],component->members[h]));};}letters=c.letters;group_inv=c.inverse;alphabet=letters.size();group_parity.assign(order,0);length.assign(order,0);rack.assign(alphabet,vector<uint32_t>(alphabet));
-   for(int b=0;b<alphabet;b++)for(int a=0;a<alphabet;a++){auto image=mul(mul(group_inv[letters[b]],letters[a]),letters[b]);auto at=lower_bound(letters.begin(),letters.end(),image);if(at==letters.end()||*at!=image)throw runtime_error("selected class intersection is not a rack");rack[b][a]=at-letters.begin();}
+   if(auto&rt=finite_instance->ambient.rack_table;!rt.empty()){for(int b=0;b<alphabet;b++)for(int a=0;a<alphabet;a++)rack[b][a]=rt[size_t(b)*alphabet+a];}
+   else for(int b=0;b<alphabet;b++)for(int a=0;a<alphabet;a++){auto image=mul(mul(group_inv[letters[b]],letters[a]),letters[b]);auto at=lower_bound(letters.begin(),letters.end(),image);if(at==letters.end()||*at!=image)throw runtime_error("selected class intersection is not a rack");rack[b][a]=at-letters.begin();}
    left_letter.resize(uint64_t(order)*alphabet);right_letter.resize(uint64_t(order)*alphabet);inverse_left_letter.resize(uint64_t(order)*alphabet);
    for(uint32_t g=0;g<order;g++)for(int a=0;a<alphabet;a++){left_letter[size_t(g)*alphabet+a]=mul(letters[a],g);right_letter[size_t(g)*alphabet+a]=mul(g,letters[a]);inverse_left_letter[size_t(g)*alphabet+a]=mul(group_inv[letters[a]],g);}
    reachable.assign(1,vector<uint8_t>(order));reachable[0][0]=1;return;

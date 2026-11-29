@@ -62,3 +62,23 @@ def test_chur_multicomponent_generic():
         three = mg.multigrade[n][tuple(n if c == cycles else 0 for c in range(rack.num_colors))]
         pt = point[n] + [0] * len(three)
         assert full[n] == [mg.rows[n][j] - 3 * pt[j] - three[j] for j in range(len(three))]
+
+
+def test_nonfaithful_racks_match_bar_complex():
+    """Explicit (non-faithful or non-quandle) racks: native Hur equals the bar complex."""
+    from hurwitz_homology import native
+    from hurwitz_homology.racks import rack_from_spec
+    from hurwitz_homology.verify import bar_complex_betti
+
+    if not native.have_native():
+        pytest.skip("native solver not built")
+    for spec in ("table:0 0;1 1",                     # trivial rack on 2 points
+                 "table:1 1 1;2 2 2;0 0 0",           # x^y = x+1 (not a quandle)
+                 "table:0 0 5 5 6 6 2 2;1 1 4 4 7 7 3 3;6 6 2 2 1 1 4 4;7 7 3 3 0 0 5 5;"
+                 "3 3 6 6 4 4 0 0;2 2 7 7 5 5 1 1;5 5 1 1 3 3 6 6;4 4 0 0 2 2 7 7"):
+        rack = rack_from_spec(spec)
+        assert not rack.faithful and not native.supports_space(rack, "full")
+        for prime in (31, 0):
+            rows = native.native_betti_numbers(rack, 3, 2, prime=prime).rows
+            for n in range(1, 4):
+                assert rows[n] == bar_complex_betti(rack, n, 31)[:len(rows[n])]

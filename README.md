@@ -135,6 +135,9 @@ instances, **generic** for rack-file runs) and any custom rack spec.
   `<id>--chur-q.json`.  CHur counts tuples generating the group; for generic racks with several
   components it runs as a second pass graded by the group alone (Hur keeps the faster
   component-counter grading).
+* **Non-faithful racks:** `table:` racks that are not faithful (two elements act alike) or not
+  quandles keep their rack table explicitly; words are graded by their product in Inn(X). Hur only
+  (CHur needs a group containing the rack), no symmetry reduction.
 * **Multidegrees:** for racks with several components, "Hur by (n_1,…,n_k)" splits Hur by the number
   of letters from each component (`--multigrade` on the CLI; issue `grading: multi`; Actions field
   `mg/F31` or `mg/Q`; data files `<id>--mg.json`, `<id>--mg-q.json`).

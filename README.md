@@ -26,7 +26,26 @@ Compared with the bar/cobar (Fox–Neuwirth) complex, this avoids the exponentia
 
 * To get $`H_j`$ for $`j\le J`$, only generators of defect $`w-p\le J+1`$ are needed (`--max-degree`). The cost grows exponentially in $`J`$ but only polynomially in $`n`$.
 * All linear algebra splits into sectors graded by the product in $`G`$ of the word and the color count in each rack component.
-* Each new generator stores a sparse differential. Matrices are reduced modulo a prime with [python-flint](https://github.com/flintlib/python-flint).
+* Each new generator stores a sparse differential.
+
+Two interchangeable backends implement this:
+
+| Backend | Where | Notes |
+|---|---|---|
+| `cpp` (default when built) | `src/core.cpp` (pybind11) | words packed into integers, memoized shuffle product, sparse echelon elimination mod $`p`$ |
+| `python` | `hurwitz_homology/resolution.py` | reference implementation using [python-flint](https://github.com/flintlib/python-flint) |
+
+Select one with `--backend` / `backend=`. The test suite checks that both backends give identical tables. Timings on one core, compared on the same tables:
+
+| Computation | python | cpp | Speedup |
+|---|---|---|---|
+| `sym:3`, $`n\le 12`$, $`j\le 3`$ | 2.1 s | 0.07 s | 31x |
+| `sym:3`, full table, $`n\le 6`$ | 1.5 s | 0.02 s | 71x |
+| `dihedral:5`, full table, $`n\le 5`$ | 10.4 s | 0.19 s | 56x |
+| `gdih:3,3`, full table, $`n\le 4`$ | 25.6 s | 0.08 s | 311x |
+| `sym:4`, $`n\le 6`$, $`j\le 2`$ | 22.2 s | 0.40 s | 56x |
+
+With the C++ backend, `sym:3` with $`n\le 22`$, $`j\le 5`$ takes about 34 s.
 
 `verify.py` contains an independent bar-complex computation and a braid-orbit count. The test suite checks the solver against both.
 
@@ -37,9 +56,11 @@ Results are dimensions over $`\mathbb F_p`$ (default $`p = 32003`$). By universa
 ## Install
 
 ```bash
-pip install -e .            # needs python-flint
+pip install -e .            # builds the C++ extension (needs a C++17 compiler and Python headers)
 pip install -e .[test] && pytest
 ```
+
+If the extension fails to compile, installation still succeeds and the Python backend is used. Check with `python -c "import hurwitz_homology.resolution as r; print(r.have_cpp())"`.
 
 ## Usage
 

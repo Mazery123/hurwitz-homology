@@ -76,3 +76,14 @@ def test_prime_independence_small():
     r = rack_from_spec("sym:3")
     assert (hurwitz_betti_numbers(r, 5, prime=101).rows
             == hurwitz_betti_numbers(r, 5, prime=32003).rows)
+
+
+@pytest.mark.skipif(not __import__("hurwitz_homology.resolution").resolution.have_cpp(),
+                    reason="C++ backend not built")
+@pytest.mark.parametrize("spec,n,j", [("sym:3", 10, 3), ("sym:3", 6, None), ("a4", 5, None),
+                                      ("dihedral:5", 4, None), ("gdih:3,3", 3, None),
+                                      ("sym:4", 4, 2), ("trivial:2", 5, None)])
+def test_cpp_matches_python(spec, n, j):
+    r = rack_from_spec(spec)
+    assert (hurwitz_betti_numbers(r, n, j, backend="cpp").rows
+            == hurwitz_betti_numbers(r, n, j, backend="python").rows)

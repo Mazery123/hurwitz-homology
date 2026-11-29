@@ -25,7 +25,17 @@ from .betti import BettiTable
 from .racks import Rack
 from .shuffle import Key, QuantumShuffleAlgebra, Word
 
+try:
+    from . import _core
+except ImportError:  # extension not built
+    _core = None
+
 DEFAULT_PRIME = 32003
+BACKENDS = ("auto", "cpp", "python")
+
+
+def have_cpp() -> bool:
+    return _core is not None
 
 
 @dataclass
@@ -213,13 +223,53 @@ class MinimalResolution:
         return self.table
 
 
+class CppResolution:
+    """Same interface as :class:`MinimalResolution`, backed by the C++ extension."""
+
+    def __init__(self, rack: Rack, max_degree: int, prime: int = DEFAULT_PRIME, verbose: bool = False):
+        if _core is None:
+            raise RuntimeError("C++ backend not available (hurwitz_homology._core not built)")
+        if max_degree < 0:
+            raise ValueError("max_degree must be >= 0")
+        self.rack = rack
+        self.max_degree = max_degree
+        self.prime = prime
+        self.verbose = verbose
+        self.engine = _core.Engine(len(rack), rack.conj, rack.elem_to_group, rack.gmul, rack.ginv,
+                                   rack.color, rack.num_colors, prime, max_degree)
+        self.weight_done = 0
+        self.table = BettiTable(rack.name, prime, max_degree)
+
+    def extend_to(self, max_weight: int) -> BettiTable:
+        for n in range(self.weight_done + 1, max_weight + 1):
+            t0 = time.time()
+            row = list(self.engine.extend(n))
+            self.table.set_row(n, row)
+            self.weight_done = n
+            if self.verbose:
+                print(f"n={n:3d}  b={row}  ({time.time() - t0:.1f}s, "
+                      f"{self.engine.num_generators()} generators)", flush=True)
+        return self.table
+
+
+def make_resolution(rack: Rack, max_degree: int, prime: int = DEFAULT_PRIME,
+                    verbose: bool = False, backend: str = "auto"):
+    if backend not in BACKENDS:
+        raise ValueError(f"backend must be one of {BACKENDS}")
+    if backend == "cpp" or (backend == "auto" and _core is not None):
+        return CppResolution(rack, max_degree, prime, verbose)
+    return MinimalResolution(rack, max_degree, prime, verbose)
+
+
 def hurwitz_betti_numbers(rack: Rack, max_weight: int, max_degree: Optional[int] = None,
-                          prime: int = DEFAULT_PRIME, verbose: bool = False) -> BettiTable:
+                          prime: int = DEFAULT_PRIME, verbose: bool = False,
+                          backend: str = "auto") -> BettiTable:
     """Betti numbers ``dim H_j(Hur^c_n; F_prime)`` for ``n <= max_weight``.
 
     If ``max_degree`` is omitted every degree ``j <= n - 1`` is computed.
+    ``backend`` is ``"cpp"``, ``"python"`` or ``"auto"`` (C++ if it was built).
     """
     if max_degree is None:
         max_degree = max(max_weight - 1, 0)
-    res = MinimalResolution(rack, max_degree, prime, verbose=verbose)
+    res = make_resolution(rack, max_degree, prime, verbose, backend)
     return res.extend_to(max_weight)

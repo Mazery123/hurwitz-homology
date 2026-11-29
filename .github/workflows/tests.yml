@@ -13,4 +13,5 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e .[test]
+      - run: python -c "import hurwitz_homology.resolution as r; assert r.have_cpp()"
       - run: pytest -q

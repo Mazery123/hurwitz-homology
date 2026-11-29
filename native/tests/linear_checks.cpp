@@ -41,5 +41,30 @@ int main(){try{
    for(auto&row:matrix){uint32_t sum=0;for(auto e:row)sum=f.add(sum,f.mul(e.value,v[e.col]));if(sum)throw runtime_error("kernel lift has nonzero residual");}
   }
  }
- logline("PASS sparse/dense residuals, incremental selected rows, and repeated kernel lifts over three primes");
+ // Verify Delayed31Row sparse-to-dense transition and dense load match exact F31 arithmetic.
+ {
+  constexpr uint32_t cols=2048;
+  Field f{31};
+  Delayed31Row<int32_t>w(cols);
+  vector<uint32_t>ref(cols,0),id_order(cols);iota(id_order.begin(),id_order.end(),0);
+  vector<Entry>init;
+  for(uint32_t c=0;c<cols;c++)if(random()%5==0){uint32_t v=1+random()%30;init.push_back({c,v});ref[c]=v;}
+  w.load(init,false,id_order);
+  vector<vector<Entry>>pivots(cols);
+  for(uint32_t c=0;c<cols/2;c++){
+   pivots[c].push_back({c,1});
+   for(uint32_t j=c+1;j<cols;j+=13)pivots[c].push_back({j,uint32_t(1+(c+j)%30)});
+  }
+  uint32_t col,val;
+  while(w.next(col,val)){
+   if(val!=ref[col])throw runtime_error("Delayed31Row mismatch on column "+to_string(col));
+   ref[col]=0;
+   if(!pivots[col].empty()){
+    w.subtract(pivots[col],val);
+    for(size_t k=1;k<pivots[col].size();k++)ref[pivots[col][k].col]=f.sub(ref[pivots[col][k].col],f.mul(val,pivots[col][k].value));
+   }
+  }
+  for(uint32_t c=0;c<cols;c++)if(ref[c])throw runtime_error("Delayed31Row missed nonzero column "+to_string(c));
+ }
+ logline("PASS sparse/dense residuals, incremental selected rows, repeated kernel lifts, and delayed F31 sparse/dense transitions");
  }catch(const exception&e){cerr<<e.what()<<"\n";return 1;}}

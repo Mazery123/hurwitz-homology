@@ -75,7 +75,17 @@ struct Automorphisms {
   orbit_position.resize(products);vector<uint8_t>visited(products);for(uint32_t s=0;s<products;s++)if(!visited[s]){vector<uint32_t>v;for(uint32_t k=0;k<size;k++)v.push_back(sector[k][s]);sort(v.begin(),v.end());v.erase(unique(v.begin(),v.end()),v.end());for(uint32_t j=0;j<v.size();j++){visited[v[j]]=1;orbit_position[v[j]]=j;}}
  }
  uint64_t word(uint32_t k,uint64_t value,int length)const{
-  if(!k)return value;uint64_t out=0;for(int j=length-1;j>=0;j--){auto a=value/pw[j];value%=pw[j];out+=uint64_t(letter[k][a])*pw[j];}return out;
+  if(!k)return value;
+  const uint32_t*lk=letter[k].data();
+  const uint32_t alpha=uint32_t(alphabet);
+  uint64_t out=0,mult=1;
+  if(value<=UINT32_MAX){
+   uint32_t v=uint32_t(value);
+   for(int j=0;j<length;j++){uint32_t q=v/alpha;uint32_t r=v-q*alpha;v=q;out+=uint64_t(lk[r])*mult;mult*=alpha;}
+  }else{
+   for(int j=0;j<length;j++){uint64_t q=value/alpha;uint32_t r=uint32_t(value-q*alpha);value=q;out+=uint64_t(lk[r])*mult;mult*=alpha;}
+  }
+  return out;
  }
  struct ProductOrbit {int representative;vector<int>sectors;vector<uint32_t>section;  // section[i] maps the representative to sectors[i]
 vector<uint32_t>stabilizer;};
@@ -91,7 +101,17 @@ vector<uint32_t>stabilizer;};
 
 inline void normalize(Gen&g,Field f){
  hur_profile::Scope profile(hur_profile::normalize);
- sort(g.d.begin(),g.d.end(),[](auto&a,auto&b){return a.target!=b.target?a.target<b.target:a.word<b.word;});size_t used=0;
+ if(g.d.size()<=1){if(g.d.size()==1&&!g.d[0].residue)g.d.clear();return;}
+#if defined(HUR_PACKED31) && !defined(HUR_S7_RUN)
+ sort(g.d.begin(),g.d.end(),[](const Term&a,const Term&b){
+  uint64_t ka=(uint64_t(a.target)<<32)|uint64_t(a.word);
+  uint64_t kb=(uint64_t(b.target)<<32)|uint64_t(b.word);
+  return ka<kb;
+ });
+#else
+ sort(g.d.begin(),g.d.end(),[](const Term&a,const Term&b){return a.target!=b.target?a.target<b.target:a.word<b.word;});
+#endif
+ size_t used=0;
  for(auto t:g.d){if(used&&g.d[used-1].target==t.target&&g.d[used-1].word==t.word)g.d[used-1].residue=f.add(g.d[used-1].residue,t.residue);else g.d[used++]=t;}
  size_t nz=0;for(size_t i=0;i<used;i++)if(g.d[i].residue)g.d[nz++]=g.d[i];g.d.resize(nz);
 }
@@ -123,25 +143,58 @@ struct EquivariantState {
 inline Gen transform(const Gen&input,uint32_t k,const EquivariantState&state,const Automorphisms&automorphisms,Field f){
  hur_profile::Scope profile(hur_profile::transform);
  if(!k)return input;Gen out{input.p,input.w,int(automorphisms.sector[k][input.s]),{}};
+ out.d.reserve(input.d.size());
+ uint32_t last_target=UINT32_MAX;
+ int cached_length=0;
+ bool cached_trivial=false;
+ const vector<uint32_t>*cached_ids=nullptr;
+ const vector<Entry>*cached_col=nullptr;
  for(auto t:input.d){
-  int length=input.w-state.chain.gs[t.target].w;auto word=automorphisms.word(k,t.word,length);
-  auto owner=state.owners.at(t.target);
-  if(owner.orbit<0){if(state.chain.gs[t.target].w||state.chain.gs[t.target].p)throw runtime_error("missing generator action");out.d.push_back({t.target,word,t.residue});continue;}
-  auto&module=state.modules[owner.orbit];
-  auto destination=automorphisms.sector[k][module.sectors[owner.position]];auto position=automorphisms.orbit_position[destination];
-  auto h=automorphisms.mul(automorphisms.inverse[module.section[position]],automorphisms.mul(k,module.section[owner.position]));
-  auto hi=module.stabilizer_index[h];if(hi<0)throw runtime_error("transport did not land in stabilizer");
-  for(auto c:module.matrices[hi][owner.index])out.d.push_back({module.ids[position][c.col],word,f.mul(t.residue,c.value)});
+  uint32_t target=uint32_t(t.target);
+  if(target!=last_target){
+   last_target=target;
+   cached_length=input.w-state.chain.gs[target].w;
+   auto owner=state.owners[target];
+   if(owner.orbit<0){
+    if(state.chain.gs[target].w||state.chain.gs[target].p)throw runtime_error("missing generator action");
+    cached_trivial=true;
+   }else{
+    cached_trivial=false;
+    auto&module=state.modules[owner.orbit];
+    auto destination=automorphisms.sector[k][module.sectors[owner.position]];
+    auto position=automorphisms.orbit_position[destination];
+    auto h=automorphisms.mul(automorphisms.inverse[module.section[position]],automorphisms.mul(k,module.section[owner.position]));
+    auto hi=module.stabilizer_index[h];if(hi<0)throw runtime_error("transport did not land in stabilizer");
+    cached_ids=&module.ids[position];
+    cached_col=&module.matrices[hi][owner.index];
+   }
+  }
+  auto word=automorphisms.word(k,t.word,cached_length);
+  if(cached_trivial){out.d.push_back({target,word,t.residue});}
+  else{
+   for(auto c:*cached_col)out.d.push_back({(*cached_ids)[c.col],word,f.mul(t.residue,c.value)});
+  }
  }
  normalize(out,f);return out;
 }
 
 struct VirtualBoundaryScope{
 #if defined(HUR_S7_RUN) || defined(HUR_VIRTUAL_SYMMETRY)
- const EquivariantState&state;const Automorphisms&automorphisms;Field f;uint32_t cached_id=UINT32_MAX;Gen cached;VirtualBoundaryScope*previous;const vector<Term>&(*old_provider)(const vector<Gen>&,uint32_t);inline static thread_local VirtualBoundaryScope*active=nullptr;
- VirtualBoundaryScope(const EquivariantState&s,const Automorphisms&a,Field field):state(s),automorphisms(a),f(field),previous(active),old_provider(boundary_provider){active=this;boundary_provider=read;}
+ static constexpr size_t CACHE_SIZE=32;
+ const EquivariantState&state;const Automorphisms&automorphisms;Field f;
+ array<uint32_t,CACHE_SIZE>cached_ids;array<Gen,CACHE_SIZE>cached_gens;
+ VirtualBoundaryScope*previous;const vector<Term>&(*old_provider)(const vector<Gen>&,uint32_t);inline static thread_local VirtualBoundaryScope*active=nullptr;
+ VirtualBoundaryScope(const EquivariantState&s,const Automorphisms&a,Field field):state(s),automorphisms(a),f(field),previous(active),old_provider(boundary_provider){cached_ids.fill(UINT32_MAX);active=this;boundary_provider=read;}
  ~VirtualBoundaryScope(){active=previous;boundary_provider=old_provider;}
- static const vector<Term>&read(const vector<Gen>&gs,uint32_t id){auto&self=*active;if(&gs!=&self.state.chain.gs)return gs[id].d;auto owner=self.state.owners.at(id);if(owner.orbit<0)return gs[id].d;auto&m=self.state.modules[owner.orbit];if(owner.position==0)return gs[id].d;auto&base=gs[m.ids[0][owner.index]];if(base.d.empty())return base.d;if(self.cached_id!=id){self.cached=transform(base,m.section[owner.position],self.state,self.automorphisms,self.f);self.cached_id=id;}return self.cached.d;}
+ static const vector<Term>&read(const vector<Gen>&gs,uint32_t id){
+  auto&self=*active;if(&gs!=&self.state.chain.gs)return gs[id].d;
+  auto owner=self.state.owners[id];if(owner.orbit<0)return gs[id].d;
+  auto&m=self.state.modules[owner.orbit];if(owner.position==0)return gs[id].d;
+  auto&base=gs[m.ids[0][owner.index]];if(base.d.empty())return base.d;
+  size_t slot=id&(CACHE_SIZE-1);
+  if(self.cached_ids[slot]!=id){self.cached_gens[slot]=transform(base,m.section[owner.position],self.state,self.automorphisms,self.f);self.cached_ids[slot]=id;}
+  return self.cached_gens[slot].d;
+ }
 #else
  VirtualBoundaryScope(const EquivariantState&,const Automorphisms&,Field){}
 #endif

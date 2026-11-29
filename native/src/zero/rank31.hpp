@@ -25,7 +25,19 @@ struct Blas {
   // Called only at primes <=31; coefficients are <=30, depth <=256. Every product and partial
   // sum is exactly representable in IEEE binary64 (far below 2^53).
   if(gemm)gemm(101,111,111,rows,cols,depth,-1.,l,lstride,u,ustride,1.,a,stride);
-  else for(int i=0;i<rows;i++)for(int j=0;j<cols;j++){int64_t v=int64_t(a[size_t(i)*stride+j]);for(int k=0;k<depth;k++)v-=int64_t(l[size_t(i)*lstride+k])*int64_t(u[size_t(k)*ustride+j]);a[size_t(i)*stride+j]=double(v);}
+  else{
+   int workers=rows>=32?internal_workers():1;
+   parallel_for(rows,workers,[&](size_t i){
+    double*ai=a+i*stride;
+    const double*li=l+i*lstride;
+    for(int k=0;k<depth;k++){
+     double lik=li[k];
+     if(lik==0.)continue;
+     const double*uk=u+size_t(k)*ustride;
+     for(int j=0;j<cols;j++)ai[j]-=lik*uk[j];
+    }
+   });
+  }
  }
 };
 enum class Sketch { none, rows, columns };

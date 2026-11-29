@@ -3,6 +3,6 @@
  "user": "",
  "start": 1795932166.3559678,
  "privileged": true,
- "minutes": 10.0,
- "state": "running"
+ "minutes": 1.0,
+ "state": "success"
 }

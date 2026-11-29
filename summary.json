@@ -1820,12 +1820,12 @@
  "sym-4": {
   "max_n": 30,
   "max_j": 5,
-  "state": "running",
+  "state": "failed",
   "k": 5,
   "target_n": 30,
   "completed_n": 8,
   "current_n": 9,
-  "updated": "2026-11-29T17:59:35Z"
+  "updated": "2026-11-29T18:00:12Z"
  },
  "sym-5--chur-q": {
   "max_n": 30,

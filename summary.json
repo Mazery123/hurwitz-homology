@@ -1744,12 +1744,12 @@
  "sym-3": {
   "max_n": 30,
   "max_j": 7,
-  "state": "done",
-  "k": 1,
+  "state": "running",
+  "k": 8,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T06:41:47Z"
+  "completed_n": 0,
+  "current_n": null,
+  "updated": "2026-11-29T06:43:54Z"
  },
  "sym-4--chur-q": {
   "max_n": 30,

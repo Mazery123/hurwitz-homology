@@ -1,20 +1,20 @@
 name: issue-run
 # An issue titled "run ..." (opened from the site's Run button) starts compute.yml.
 # Comment "/run" or "/resume" (optionally "/run n=30 j=4") to start it again.
-# Only the repo owner, members and collaborators can start runs.
+# Anyone can request runs; people other than the owner and collaborators are capped by
+# .github/compute-limits.json (minutes recorded in usage/ on the data branch).
 on:
-  issues: {types: [opened, reopened]}
+  issues: {types: [opened]}
   issue_comment: {types: [created]}
 permissions:
   actions: write
   issues: write
   contents: read
+concurrency: {group: issue-run, cancel-in-progress: false}
 jobs:
   dispatch:
     if: >-
       startsWith(github.event.issue.title, 'run ') && !github.event.issue.pull_request &&
-      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'),
-               github.event_name == 'issue_comment' && github.event.comment.author_association || github.event.issue.author_association) &&
       (github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/run') || startsWith(github.event.comment.body, '/resume'))
     runs-on: ubuntu-latest
     env:
@@ -23,27 +23,38 @@ jobs:
       NUM: ${{ github.event.issue.number }}
       BODY: ${{ github.event.issue.body }}
       COMMENT: ${{ github.event.comment.body }}
+      REQ_USER: ${{ github.event_name == 'issue_comment' && github.event.comment.user.login || github.event.issue.user.login }}
+      ASSOC: ${{ github.event_name == 'issue_comment' && github.event.comment.author_association || github.event.issue.author_association }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: data, path: data}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - id: req
         run: PYTHONPATH=. python -m hurwitz_homology.site_request parse >> "$GITHUB_OUTPUT"
+      - id: quota
+        if: ${{ !steps.req.outputs.error }}
+        env: {B: "${{ steps.req.outputs.budget_minutes }}"}
+        run: |
+          active=$(gh run list -w compute.yml -L 100 --json displayTitle,status \
+            --jq "[.[] | select(.status != \"completed\" and (.displayTitle | endswith(\" by @$REQ_USER\")))] | length")
+          PYTHONPATH=. python -m hurwitz_homology.site_request quota data "$REQ_USER" "$ASSOC" "$B" "$active" >> "$GITHUB_OUTPUT"
       - name: Reject
-        if: steps.req.outputs.error
-        env: {ERR: "${{ steps.req.outputs.error }}"}
+        if: steps.req.outputs.error || steps.quota.outputs.error
+        env: {ERR: "${{ steps.req.outputs.error }}${{ steps.quota.outputs.error }}"}
         run: |
           gh issue comment "$NUM" --body "Could not start: $ERR"
       - name: Dispatch
-        if: ${{ !steps.req.outputs.error }}
+        if: ${{ !steps.req.outputs.error && steps.quota.outputs.budget_minutes }}
         env:
           RACK: ${{ steps.req.outputs.rack }}
           K: ${{ steps.req.outputs.j }}
           N: ${{ steps.req.outputs.n }}
-          B: ${{ steps.req.outputs.budget_minutes }}
+          B: ${{ steps.quota.outputs.budget_minutes }}
           A: ${{ steps.req.outputs.auto_resume }}
         run: |
           gh issue reopen "$NUM" 2>/dev/null || true
           gh workflow run compute.yml -f rack="$RACK" -f k="$K" -f n="$N" -f budget_minutes="$B" \
-            -f auto_resume="$A" -f issue="$NUM"
-          gh issue comment "$NUM" --body "Queued \`$RACK\`, j≤$K, n≤$N (budget $B min, auto-resume $A). Progress: [workflow runs](https://github.com/$GH_REPO/actions/workflows/compute.yml)."
+            -f auto_resume="$A" -f issue="$NUM" -f requester="$REQ_USER" -f assoc="$ASSOC"
+          gh issue comment "$NUM" --body "Queued \`$RACK\`, j≤$K, n≤$N for @$REQ_USER (budget $B min, auto-resume $A). Progress: [workflow runs](https://github.com/$GH_REPO/actions/workflows/compute.yml)."

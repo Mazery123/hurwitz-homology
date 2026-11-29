@@ -126,9 +126,12 @@ instances, **generic** for rack-file runs) and any custom rack spec.
 * **Data:** tables, run status and the rack list live on the `data` branch
   (`tables/<id>.json`, `status/<id>.json`, `summary.json`, `racks.json`).
 * **Runs:** the Run button opens a pre-filled issue titled `run ...` with `rack:`, `j:`, `n:`,
-  `budget_minutes:` and `auto_resume:` lines.  Submitting it (repo owner, members and collaborators
-  only) makes `.github/workflows/issue-run.yml` start `.github/workflows/compute.yml`, which pushes
+  `budget_minutes:` and `auto_resume:` lines.  Submitting it (any GitHub account) makes `.github/workflows/issue-run.yml` start `.github/workflows/compute.yml`, which pushes
   progress to the `data` branch as each weight and sector finishes and posts the table on the issue.
+* **Limits:** runs requested by anyone other than the owner, members and collaborators are capped
+  by `.github/compute-limits.json`: at most 60 min per job, 120 min per person per 7 days, 1440 min
+  per day for all such users together, and one active job per person.  Every job records its
+  minutes in `usage/<run id>.json` on the `data` branch.
 * **Checkpoints:** when the budget (default 330 min, under the 6 h job limit) runs out the solver
   stops and the checkpoint is uploaded as the artifact `ckpt-<id>-k<k>` (kept 90 days).  Comment
   `/resume` on the issue to continue from it (`/run n=30` also overrides keys); with

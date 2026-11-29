@@ -13,6 +13,12 @@ overriding keys, e.g. ``/run n=30 j=4``.
 
     python -m hurwitz_homology.site_request parse      # env BODY, COMMENT -> GITHUB_OUTPUT lines
     python -m hurwitz_homology.site_request report DATA_DIR RACK_ID
+    python -m hurwitz_homology.site_request quota DATA_DIR USER ASSOC BUDGET ACTIVE  # -> budget_minutes= or error=
+    python -m hurwitz_homology.site_request usage DATA_DIR RUN_ID USER ASSOC MINUTES STATE
+
+Compute used by people other than the owner and collaborators is capped by
+``.github/compute-limits.json``; every job records its minutes in ``usage/<run id>.json``
+on the ``data`` branch.
 """
 
 from __future__ import annotations
@@ -21,8 +27,11 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
-from typing import Dict
+from typing import Dict, Tuple
+
+LIMITS_FILE = Path(__file__).resolve().parent.parent / ".github" / "compute-limits.json"
 
 DEFAULTS = {"budget_minutes": "330", "auto_resume": "false"}
 LIMITS = {"j": (0, 60), "n": (1, 400), "budget_minutes": (1, 340)}
@@ -50,6 +59,53 @@ def parse_request(body: str, comment: str = "") -> Dict[str, str]:
             raise ValueError(f"`{key}` must be between {lo} and {hi}")
     req["auto_resume"] = "true" if req["auto_resume"].lower() in ("true", "yes", "1", "on") else "false"
     return {k: req[k] for k in ("rack", "j", "n", "budget_minutes", "auto_resume")}
+
+
+def load_limits() -> Dict:
+    return json.loads(LIMITS_FILE.read_text())
+
+
+def used_minutes(data: Path, user: str = "", window_s: float = 7 * 86400) -> float:
+    """Public (non-privileged) job minutes started within ``window_s``, for ``user`` or everyone."""
+    now, total = time.time(), 0.0
+    for f in (data / "usage").glob("*.json"):
+        try:
+            u = json.loads(f.read_text())
+        except ValueError:
+            continue
+        if u.get("privileged") or now - u.get("start", 0) > window_s:
+            continue
+        if not user or u.get("user", "").lower() == user.lower():
+            total += float(u.get("minutes", 0))
+    return total
+
+
+def quota(data: Path, user: str, assoc: str, budget: float, active: int) -> Tuple[float, str]:
+    """Budget the job may use (possibly reduced), or an error explaining why it can't start."""
+    lim = load_limits()
+    if assoc.upper() in lim["privileged"]:
+        return budget, ""
+    if active >= lim["public_max_active_jobs_per_user"]:
+        return 0, f"@{user} already has a job queued or running; wait for it to finish"
+    left_user = lim["public_minutes_per_user_7d"] - used_minutes(data, user, 7 * 86400)
+    left_all = lim["public_minutes_all_users_24h"] - used_minutes(data, "", 86400)
+    allowed = min(budget, lim["public_max_job_minutes"], left_user, left_all)
+    if allowed < 5:
+        which = (f"your {lim['public_minutes_per_user_7d']} min per 7 days" if left_user <= left_all
+                 else f"the {lim['public_minutes_all_users_24h']} min per day shared by all public users")
+        return 0, f"compute quota reached ({which}); try again later"
+    return float(int(allowed)), ""
+
+
+def record_usage(data: Path, run_id: str, user: str, assoc: str, minutes: float, state: str) -> None:
+    """Create or update ``usage/<run_id>.json``; ``minutes`` is the budget reserved while running."""
+    f = data / "usage" / f"{run_id}.json"
+    old = json.loads(f.read_text()) if f.exists() else {}
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps({
+        "run": run_id, "user": user, "start": old.get("start", time.time()),
+        "privileged": assoc.upper() in load_limits()["privileged"],
+        "minutes": round(float(minutes), 1), "state": state}, indent=1) + "\n")
 
 
 def report(data: Path, rid: str, max_cols: int = 40) -> str:
@@ -83,6 +139,13 @@ def main(argv=None) -> int:
             return 0
         for k, v in req.items():
             print(f"{k}={v}")
+        return 0
+    if argv[:1] == ["quota"]:
+        budget, err = quota(Path(argv[1]), argv[2], argv[3], float(argv[4]), int(argv[5]))
+        print(f"error={err}" if err else f"budget_minutes={budget:g}")
+        return 0
+    if argv[:1] == ["usage"]:
+        record_usage(Path(argv[1]), argv[2], argv[3], argv[4], float(argv[5]), argv[6])
         return 0
     if argv[:1] == ["report"]:
         print(report(Path(argv[1]), argv[2]))

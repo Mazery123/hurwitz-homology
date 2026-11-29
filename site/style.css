@@ -6,9 +6,9 @@ h1{margin:0;font-size:22px}.sub{font-weight:400;color:var(--mut);font-size:15px;
 .lede{margin:6px 0;color:var(--mut);max-width:900px}
 a{color:var(--acc)}
 #tokenbox{margin-top:6px}#tokenbox p{max-width:760px;color:var(--mut)}#token{width:340px}
-main{display:grid;grid-template-columns:minmax(420px,520px) 1fr;gap:20px;padding:20px 24px}
+main{display:grid;grid-template-columns:minmax(420px,520px) minmax(0,1fr);gap:20px;padding:20px 24px}
 @media(max-width:1000px){main{grid-template-columns:1fr}}
-section{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:14px}
+section{min-width:0;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:14px}
 .tools{display:flex;gap:10px;align-items:center;margin-bottom:8px}#filter{flex:1}
 input{font:inherit;padding:4px 6px;border:1px solid var(--bd);border-radius:4px}
 button{font:inherit;padding:4px 12px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:4px;cursor:pointer}

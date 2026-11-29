@@ -1549,7 +1549,7 @@
  },
  "gdih-3-5--chur-q": {
   "max_n": 30,
-  "max_j": 1
+  "max_j": 2
  },
  "gdih-3-5--chur": {
   "max_n": 30,
@@ -1557,13 +1557,13 @@
  },
  "gdih-3-5--q": {
   "max_n": 30,
-  "max_j": 1,
-  "state": "done",
-  "k": 1,
+  "max_j": 2,
+  "state": "saved",
+  "k": 2,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T07:10:27Z"
+  "completed_n": 4,
+  "current_n": 5,
+  "updated": "2026-11-29T16:15:10Z"
  },
  "gdih-3-5": {
   "max_n": 30,
@@ -1577,7 +1577,7 @@
  },
  "gdih-3-7--chur-q": {
   "max_n": 30,
-  "max_j": 1
+  "max_j": 2
  },
  "gdih-3-7--chur": {
   "max_n": 30,
@@ -1585,13 +1585,13 @@
  },
  "gdih-3-7--q": {
   "max_n": 30,
-  "max_j": 1,
-  "state": "done",
-  "k": 1,
+  "max_j": 2,
+  "state": "saved",
+  "k": 2,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T07:11:18Z"
+  "completed_n": 3,
+  "current_n": 4,
+  "updated": "2026-11-29T16:16:11Z"
  },
  "gdih-3-7": {
   "max_n": 30,
@@ -1605,7 +1605,7 @@
  },
  "gdih-5-5--chur-q": {
   "max_n": 30,
-  "max_j": 1
+  "max_j": 2
  },
  "gdih-5-5--chur": {
   "max_n": 30,
@@ -1613,13 +1613,13 @@
  },
  "gdih-5-5--q": {
   "max_n": 30,
-  "max_j": 1,
+  "max_j": 2,
   "state": "saved",
-  "k": 1,
+  "k": 2,
   "target_n": 30,
-  "completed_n": 9,
-  "current_n": 10,
-  "updated": "2026-11-29T07:12:19Z"
+  "completed_n": 4,
+  "current_n": 5,
+  "updated": "2026-11-29T16:17:14Z"
  },
  "gdih-5-5": {
   "max_n": 30,
@@ -1633,7 +1633,7 @@
  },
  "gdih-5-7--chur-q": {
   "max_n": 30,
-  "max_j": 1
+  "max_j": 2
  },
  "gdih-5-7--chur": {
   "max_n": 30,
@@ -1641,13 +1641,13 @@
  },
  "gdih-5-7--q": {
   "max_n": 30,
-  "max_j": 1,
+  "max_j": 2,
   "state": "saved",
-  "k": 1,
+  "k": 2,
   "target_n": 30,
   "completed_n": 3,
   "current_n": 4,
-  "updated": "2026-11-29T07:13:24Z"
+  "updated": "2026-11-29T16:18:17Z"
  },
  "gdih-5-7": {
   "max_n": 30,
@@ -1661,7 +1661,7 @@
  },
  "gdih-7-7--chur-q": {
   "max_n": 28,
-  "max_j": 1
+  "max_j": 2
  },
  "gdih-7-7--chur": {
   "max_n": 30,
@@ -1669,13 +1669,13 @@
  },
  "gdih-7-7--q": {
   "max_n": 28,
-  "max_j": 1,
-  "state": "saved",
-  "k": 1,
+  "max_j": 2,
+  "state": "running",
+  "k": 2,
   "target_n": 30,
   "completed_n": 3,
   "current_n": 4,
-  "updated": "2026-11-29T07:14:25Z"
+  "updated": "2026-11-29T16:18:53Z"
  },
  "gdih-7-7": {
   "max_n": 30,

@@ -60,7 +60,7 @@
       <label>budget (min) <input id="rb" type="number" min="5" max="340" value="330"></label>
       <label title="when the budget runs out, start another job that resumes from the checkpoint"><input id="ra" type="checkbox"> auto-resume</label>
       <button id="rgo" type="submit">Run</button>
-      <button id="ract" type="button" class="secondary" title="for the owner and collaborators: start the run from the Actions tab (no issue, no emails)">via Actions</button>
+      <button id="ract" type="button" class="secondary" title="collaborators only: start the run from the Actions tab (no issue, no emails, no quota)">Private run</button>
       <span id="rmsg" class="meta"></span>
     </form>
     <p class="meta">By default a job saves its checkpoint and stops when the budget runs out; running again with the same j resumes it.</p>

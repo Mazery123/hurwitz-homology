@@ -8,7 +8,7 @@ const vkey = (id, v = variant) => {
   const tags = [...(v.space === "full" ? ["chur"] : v.space === "multi" ? ["mg"] : []), ...(v.field === "Q" ? ["q"] : [])];
   return tags.length ? `${id}--${tags.join("-")}` : id;
 };
-const churOK = r => r.speed === "tuned" || !!r.instance || (r.components || 1) === 1;
+const churOK = r => r.speed === "tuned" || !!r.instance || !!r.spec;
 const mgOK = r => (r.components || 1) > 1 && !!r.spec;
 
 // raw.githubusercontent caches branch names for ~5 min, so read files at the branch's current commit.
@@ -165,7 +165,7 @@ async function refreshDetail() {
   if (st) { summary[skey] = Object.assign(summary[skey] || {}, {state: st.state}); renderList(); }
   if (unsupported) $("#betti").innerHTML = variant.space === "multi"
     ? "<tr><td>multidegrees need a rack with several components (with one component the multidegree is just n)</td></tr>"
-    : "<tr><td>CHur is only available for fast (catalogue) racks and racks with one component</td></tr>";
+    : "<tr><td>CHur needs a rack the runner can rebuild (catalogue or spec)</td></tr>";
 }
 
 function openRack(r) {

@@ -106,8 +106,8 @@ def _exe_name(prime: int) -> str:
 
 
 def supports_space(rack: Rack, space: str) -> bool:
-    """``whole`` (Hur) always; ``full`` (CHur, full monodromy) for catalog or one-component racks."""
-    return space == "whole" or catalog_args(getattr(rack, "spec", None)) is not None or rack.num_colors == 1
+    """``whole`` (Hur) and ``full`` (CHur: tuples generating the group) for every rack."""
+    return space in ("whole", "full")
 
 
 def supports(rack: Rack, prime: int, space: str = "whole") -> bool:
@@ -244,7 +244,7 @@ def native_betti_numbers(rack: Rack, max_weight: int, max_degree: int,
     if space not in ("whole", "full"):
         raise ValueError("space must be 'whole' (Hur) or 'full' (CHur)")
     if not supports_space(rack, space):
-        raise ValueError("CHur (full monodromy) needs a catalog rack or a rack with one component")
+        raise ValueError(f"unsupported space {space!r}")
     exe = _binary(_exe_name(prime))
     if exe is None:
         raise RuntimeError("native solver not built: install GMP and make, then reinstall "
@@ -258,7 +258,8 @@ def native_betti_numbers(rack: Rack, max_weight: int, max_degree: int,
     inst = None if multigrade else catalog_args(getattr(rack, "spec", None))
     if inst is None:
         path = os.path.abspath(os.path.join(checkpoint_dir, "rack.txt"))
-        write_rack_file(rack, path, max_weight if multigrade else None)
+        # CHur needs the plain group: tuples must generate G, not G x (component counters).
+        write_rack_file(rack, path, max_weight if multigrade else 0 if space == "full" else None)
         inst = ["--instance", "file:" + path]
     if multigrade:
         mg = os.path.abspath(os.path.join(checkpoint_dir, "components.txt"))

@@ -131,14 +131,15 @@ def read_multigrade(checkpoint_dir: Path, k: int) -> Dict[str, Dict[str, List[in
     return out
 
 
-def native_args(entry: Dict, checkpoint_dir: Path) -> List[str]:
+def native_args(entry: Dict, checkpoint_dir: Path, plain: bool = False) -> List[str]:
+    """Solver arguments; ``plain`` grades by the group alone (needed for CHur of generic racks)."""
     if entry.get("instance"):
         return ["--instance", entry["instance"]]
     r = rack_from_spec(entry["spec"])
     args = native.catalog_args(entry["spec"])
     if args is None:
         path = checkpoint_dir / "rack.txt"
-        native.write_rack_file(r, str(path))
+        native.write_rack_file(r, str(path), 0 if plain else None)
         args = ["--instance", "file:" + str(path.resolve())]
     return args
 
@@ -275,8 +276,6 @@ def main(argv: Optional[List[str]] = None) -> int:
     churable = bool(entry.get("instance")) or entry.get("speed") == "tuned" or entry.get("components", 1) == 1
     multi = a.grading == "multi"
     spaces = ["whole", "full"] if a.space == "both" else [a.space]
-    if a.space == "both" and not churable:
-        spaces = ["whole"]
     if multi:
         spaces = ["multi"]
     rid = variant_key(entry["id"], spaces[0] if len(spaces) == 1 else "whole", a.field)
@@ -318,73 +317,87 @@ def main(argv: Optional[List[str]] = None) -> int:
             status["message"] = "rack is too large for the native solver"
             flush(True, "failed")
             return 1
-    if a.space == "full" and not churable and not multi:
-        status["message"] = "CHur (full monodromy) needs a catalog rack or a rack with one component"
-        flush(True, "failed")
-        return 1
     exe = native._binary("hurwitz-q" if a.field == "Q" else "hurwitz-fp31")
     if exe is None:
         status["message"] = "native solver not built"
         flush(True, "failed")
         return 1
-    try:
-        inst = multigrade_args(entry, ckpt, a.n) if multi else native_args(entry, ckpt)
-    except ValueError as e:
-        status["message"] = str(e)
-        flush(True, "failed")
-        return 1
-    cmd = [str(exe), *inst, "--k", str(a.k), "--n", str(a.n),
-           "--space", "both" if len(spaces) == 2 else "whole" if multi else spaces[0], "--workers", str(a.workers or os.cpu_count() or 1),
-           "--memory-gb", str(a.memory_gb or native._memory_gb()),
-           "--checkpoint-dir", str(ckpt), "--no-combined", "--progress", "compact"]
-    print(" ".join(cmd), flush=True)
-    flush(True)
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    # Generic racks with several components grade Hur by G x (component counters) for speed;
+    # CHur needs tuples generating G itself, so it runs as a second pass graded by G alone.
+    if multi:
+        passes = [("whole", ["multi"], ckpt, False)]
+    elif not churable and "full" in spaces:
+        passes = ([("whole", ["whole"], ckpt, False)] if "whole" in spaces else []) + [("full", ["full"], ckpt / "chur", True)]
+    else:
+        passes = [("both" if len(spaces) == 2 else spaces[0], spaces, ckpt, False)]
     deadline = t0 + 60 * a.budget_minutes
     stopped = False
+    code = 0
     tail: List[str] = []
-    for line in proc.stdout:
-        line = line.rstrip()
-        print(line, flush=True)
-        tail = (tail + [line])[-20:]
-        if not stopped and time.time() > deadline:
-            proc.send_signal(signal.SIGTERM)
-            stopped = True
-            status["message"] = f"time budget of {a.budget_minutes:g} min reached; checkpoint saved"
-        m = LINE.match(line)
-        if not m:
-            continue
-        mem = float(m["mem"]) * UNITS.get(m["unit"], 1.0)
-        status["mem_mib"] = round(mem, 1)
-        status["peak_mib"] = max(status["peak_mib"], round(mem, 1))
-        kind, rest = m["kind"], m["rest"]
-        kv = dict(re.findall(r"(\w+)=(\S+)", rest))
-        if kind == "RUN" and "completed_through" in kv:
-            status["completed_n"] = max(status["completed_n"], min(int(kv["completed_through"]), a.n))
-        elif kind == "N_BEGIN":
-            status["current_n"] = int(kv["n"].split("/")[0])
-            status["completed_n"] = int(kv.get("completed_weights", "0/0").split("/")[0])
-            status["sectors"] = None
-        elif kind == "CHECKPOINT" and "sectors_saved" in kv:
-            status["sectors"] = kv["sectors_saved"]
-        elif kind == "RESULT":
-            n = int(kv["n"].split("/")[0])
-            for sp, (_, table) in tables.items():
-                row = [int(x) for x in kv["whole" if multi else sp].strip("[]").split(",") if x != ""]
-                merge_rows(table, n, row[:min(a.k, n - 1) + 1])
-                if multi:
-                    mg = table.setdefault("multigrade", {})
-                    for key, part in read_multigrade(ckpt, a.k).items():
-                        old = mg.get(key)
-                        if not old or max(map(len, part.values())) >= max(map(len, old.values())):
-                            mg[key] = part
-            status["completed_n"] = max(status["completed_n"], n)
-            status["weights"][str(n)] = {"seconds": float(kv.get("weight_elapsed", "0s").rstrip("s")),
-                                         "peak_mib": status["peak_mib"]}
-            flush(force=time.time() - last_push > 15)
-            continue
-        flush()
-    code = proc.wait()
+    for index, (solver_space, pass_spaces, pass_dir, plain) in enumerate(passes):
+        if stopped or code != 0:
+            break
+        pass_dir.mkdir(parents=True, exist_ok=True)
+        if len(passes) > 1:
+            status["message"] = f"pass {index + 1}/{len(passes)}: " + ("Hur" if solver_space == "whole" else "CHur")
+            status["completed_n"] = 0
+        try:
+            inst = multigrade_args(entry, pass_dir, a.n) if multi else native_args(entry, pass_dir, plain)
+        except ValueError as e:
+            status["message"] = str(e)
+            flush(True, "failed")
+            return 1
+        cmd = [str(exe), *inst, "--k", str(a.k), "--n", str(a.n),
+               "--space", solver_space, "--workers", str(a.workers or os.cpu_count() or 1),
+               "--memory-gb", str(a.memory_gb or native._memory_gb()),
+               "--checkpoint-dir", str(pass_dir), "--no-combined", "--progress", "compact"]
+        print(" ".join(cmd), flush=True)
+        flush(True)
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+        for line in proc.stdout:
+            line = line.rstrip()
+            print(line, flush=True)
+            tail = (tail + [line])[-20:]
+            if not stopped and time.time() > deadline:
+                proc.send_signal(signal.SIGTERM)
+                stopped = True
+                status["message"] = f"time budget of {a.budget_minutes:g} min reached; checkpoint saved"
+            m = LINE.match(line)
+            if not m:
+                continue
+            mem = float(m["mem"]) * UNITS.get(m["unit"], 1.0)
+            status["mem_mib"] = round(mem, 1)
+            status["peak_mib"] = max(status["peak_mib"], round(mem, 1))
+            kind, rest = m["kind"], m["rest"]
+            kv = dict(re.findall(r"(\w+)=(\S+)", rest))
+            if kind == "RUN" and "completed_through" in kv:
+                status["completed_n"] = max(status["completed_n"], min(int(kv["completed_through"]), a.n))
+            elif kind == "N_BEGIN":
+                status["current_n"] = int(kv["n"].split("/")[0])
+                status["completed_n"] = int(kv.get("completed_weights", "0/0").split("/")[0])
+                status["sectors"] = None
+            elif kind == "CHECKPOINT" and "sectors_saved" in kv:
+                status["sectors"] = kv["sectors_saved"]
+            elif kind == "RESULT":
+                n = int(kv["n"].split("/")[0])
+                for sp, (_, table) in tables.items():
+                    if sp not in pass_spaces:
+                        continue
+                    row = [int(x) for x in kv["whole" if multi else sp].strip("[]").split(",") if x != ""]
+                    merge_rows(table, n, row[:min(a.k, n - 1) + 1])
+                    if multi:
+                        mg = table.setdefault("multigrade", {})
+                        for key, part in read_multigrade(pass_dir, a.k).items():
+                            old = mg.get(key)
+                            if not old or max(map(len, part.values())) >= max(map(len, old.values())):
+                                mg[key] = part
+                status["completed_n"] = max(status["completed_n"], n)
+                status["weights"][str(n)] = {"seconds": float(kv.get("weight_elapsed", "0s").rstrip("s")),
+                                             "peak_mib": status["peak_mib"]}
+                flush(force=time.time() - last_push > 15)
+                continue
+            flush()
+        code = proc.wait()
     if code == 0 and not stopped and status["completed_n"] >= a.n:
         status["message"] = ""
         flush(True, "done")

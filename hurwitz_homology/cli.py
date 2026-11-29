@@ -78,7 +78,8 @@ def main(argv: Optional[List[str]] = None) -> None:
 
     def common(p, rack_required):
         p.add_argument("--rack", required=rack_required, help=RACK_HELP)
-        p.add_argument("--max-weight", "-n", type=int, default=8)
+        p.add_argument("--max-weight", "-n", type=int, default=None,
+                       help="largest weight n (default: until every b_j, j <= -j, is unchanged for 3 weights)")
         p.add_argument("--max-degree", "-j", type=int, default=None,
                        help="only compute H_j for j <= this (defect strip; much faster)")
         p.add_argument("--prime", "-p", type=int, default=DEFAULT_PRIME)

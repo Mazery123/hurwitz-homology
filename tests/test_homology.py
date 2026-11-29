@@ -118,3 +118,10 @@ def test_speed_class():
     assert speed_class(rack_from_spec("affine:5:2")) == "tuned"
     assert speed_class(rack_from_spec("affine:23:5")) == "native"
     assert speed_class(rack_from_spec("trivial:3")) == "native"
+
+
+def test_default_runs_until_stable():
+    t = hurwitz_betti_numbers(rack_from_spec("sym:3"), max_degree=2)
+    last = max(t.rows)
+    assert all(t.rows[n] == [6, 6, 0] for n in range(last - 3, last + 1))
+    assert t.rows[last - 4] != [6, 6, 0]

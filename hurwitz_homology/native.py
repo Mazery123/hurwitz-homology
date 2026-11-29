@@ -29,6 +29,8 @@ from .racks import Rack
 _PKG = Path(__file__).resolve().parent
 _SEARCH = [_PKG / "bin", _PKG.parent / "native" / "build"]
 MAX_PRIME = 2147483647
+STABLE_TAIL = 3   # default run length: stop once every b_j (j <= k) is unchanged for this many weights
+ZERO_CAP = 200    # ... or at this weight
 MAX_GROUP = 8192          # dense |G|^2 product table: 256 MB at the limit
 COLOR_GROUP_LIMIT = 512   # finer grading for multi-component racks stays below this
 COLOR_MODULUS_CAP = 64
@@ -177,11 +179,15 @@ def _memory_gb() -> float:
     return max(1.0, round(0.75 * total, 1))
 
 
-def native_betti_numbers(rack: Rack, max_weight: int, max_degree: int,
+def native_betti_numbers(rack: Rack, max_weight: Optional[int], max_degree: int,
                          prime: int = 31, verbose: bool = False, workers: Optional[int] = None,
                          memory_gb: Optional[float] = None,
                          checkpoint_dir: Optional[str] = None) -> BettiTable:
     """Run the native solver for ``n <= max_weight``, ``j <= max_degree``.
+
+    ``max_weight=None`` (the default run length) continues until every ``b_j``,
+    ``j <= max_degree``, is unchanged for ``STABLE_TAIL`` consecutive weights (zero for
+    ``j >= 2`` on ``S_3``, the stable value for ``j = 0, 1``), or ``n = ZERO_CAP``.
 
     ``checkpoint_dir`` keeps the run's state so that a later call with a larger
     ``max_weight`` (same rack, prime and ``max_degree``) resumes it.
@@ -201,13 +207,17 @@ def native_betti_numbers(rack: Rack, max_weight: int, max_degree: int,
         path = os.path.abspath(os.path.join(checkpoint_dir, "rack.txt"))
         write_rack_file(rack, path)
         inst = ["--instance", "file:" + path]
-    cmd = [str(exe), *inst, "--k", str(max_degree), "--n", str(max_weight), "--space", "whole",
+    until_zero = max_weight is None
+    cmd = [str(exe), *inst, "--k", str(max_degree), "--n", str(ZERO_CAP if until_zero else max_weight),
+           "--space", "whole",
            "--workers", str(workers or os.cpu_count() or 1),
            "--memory-gb", str(memory_gb or _memory_gb()),
            "--checkpoint-dir", str(checkpoint_dir), "--no-combined",
            "--progress", "compact" if verbose else "quiet"]
     if prime != 31:
         cmd += ["--prime", str(prime)]
+    if until_zero:
+        cmd += ["--stable-tail", str(STABLE_TAIL)]
     try:
         proc = subprocess.run(cmd, stdout=None if verbose else subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True)
@@ -220,11 +230,12 @@ def native_betti_numbers(rack: Rack, max_weight: int, max_degree: int,
         with open(max(files, key=os.path.getmtime)) as fh:
             for rec in csv.DictReader(fh):
                 n = int(rec["n"])
-                if n > max_weight:
+                if not until_zero and n > max_weight:
                     continue
                 row = [int(rec[f"whole_b{j}"]) for j in range(min(max_degree, n - 1) + 1)]
                 table.set_row(n, row)
-        missing = set(range(1, max_weight + 1)) - set(table.rows)
+        last = max(table.rows, default=0) if until_zero else max_weight
+        missing = set(range(1, last + 1)) - set(table.rows)
         if missing:
             raise RuntimeError(f"native solver output is missing weights {sorted(missing)}")
         return table

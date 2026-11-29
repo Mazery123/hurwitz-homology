@@ -22,19 +22,25 @@ from .racks import Rack
 DEFAULT_PRIME = 31
 
 
-def hurwitz_betti_numbers(rack: Rack, max_weight: int, max_degree: Optional[int] = None,
+def hurwitz_betti_numbers(rack: Rack, max_weight: Optional[int] = None,
+                          max_degree: Optional[int] = None,
                           prime: int = DEFAULT_PRIME, verbose: bool = False,
                           workers: Optional[int] = None, memory_gb: Optional[float] = None,
                           checkpoint_dir: Optional[str] = None) -> BettiTable:
     """Betti numbers ``dim H_j(Hur^c_n; F_prime)`` for ``n <= max_weight``.
 
-    If ``max_degree`` is omitted every degree ``j <= n - 1`` is computed.  Racks with a
+    If ``max_weight`` is omitted, the run continues until every ``b_j`` with
+    ``j <= max_degree`` is unchanged for ``native.STABLE_TAIL`` consecutive weights
+    (or ``n = native.ZERO_CAP``).  If ``max_degree`` is omitted every degree ``j <= n - 1``
+    is computed.  Racks with a
     tuned native instance (sym, dihedral, gdih, a4, catalogued affine) use it; any other
     rack is passed to the solver as a rack file (grading group of order at most
     ``native.MAX_GROUP``).  ``checkpoint_dir`` keeps the solver state so that a rerun
     with a larger ``max_weight`` resumes.
     """
     if max_degree is None:
+        if max_weight is None:
+            raise ValueError("give max_degree (to run until the table stabilizes) or max_weight")
         max_degree = max(max_weight - 1, 0)
     return native.native_betti_numbers(rack, max_weight, max_degree, prime, verbose,
                                        workers, memory_gb, checkpoint_dir)

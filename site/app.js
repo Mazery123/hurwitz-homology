@@ -240,6 +240,11 @@ async function openCustom(spec) {
     if (twin) { await openRack(twin); $("#rmsg").textContent = `${spec} is isomorphic to this rack, so it uses these tables.`; return; }
   }
   const id = "custom-" + (await sha1hex(spec)).slice(0, 10), extra = {};
+  const trivial = spec.match(/^trivial:([1-9]\d*)$/);
+  if (trivial) {
+    extra.size = extra.components = Number(trivial[1]);
+    extra.faithful = extra.size === 1;
+  }
   if (t) {
     const m = t.length, comp = Array(m).fill(-1);
     extra.size = m;

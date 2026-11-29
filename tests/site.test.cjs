@@ -45,6 +45,16 @@ test('comma-separated table specs resolve catalogue isomorphisms', async () => {
   assert.equal(run('opened.id'), 'trivial-2');
 });
 
+test('raw trivial racks expose all components for multidegree requests', async () => {
+  const {run} = app();
+  run('openRack = r => { globalThis.opened = r; }');
+  await run('openCustom("trivial:5")');
+  assert.equal(run('opened.size'), 5);
+  assert.equal(run('opened.components'), 5);
+  assert.equal(run('opened.faithful'), false);
+  assert.equal(run('mgOK(opened)'), true);
+});
+
 test('empty rack search is recoverable and filters reset together', () => {
   const {node, run} = app();
   run(`racks = [{id: 'd3', name: 'D3', spec: 'dihedral:3', family: 'dihedral', size: 3, group_order: 6, speed: 'tuned'}]`);

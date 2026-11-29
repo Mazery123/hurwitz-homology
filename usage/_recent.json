@@ -1,5 +1,5 @@
 {
- "updated": 1795964597.5785468,
+ "updated": 1795964606.6941786,
  "limits": {
   "public_minutes_per_user_7d": 120,
   "public_minutes_all_users_24h": 1440,
@@ -88,13 +88,6 @@
    "minutes": 1.0,
    "privileged": true,
    "state": "success"
-  },
-  {
-   "user": "",
-   "start": 1795964594.7947717,
-   "minutes": 330.0,
-   "privileged": true,
-   "state": "running"
   }
  ]
 }

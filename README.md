@@ -117,6 +117,24 @@ j=0  |  3  5  6  6  6  6  6  6  6  6  6  6
 
 These values match the paper's figure. The certified staircase is $`(10,2)`$, which gives slope $`3/11`$ and exponent $`\le 19/22`$, as in §1.
 
+## Website
+
+[mazery123.github.io/hurwitz-homology](https://mazery123.github.io/hurwitz-homology/) shows an
+$`\mathbb F_{31}`$ table for every rack in the catalogue (labelled **fast** for hand-tuned native
+instances, **generic** for rack-file runs) and any custom rack spec.
+
+* **Data:** tables, run status and the rack list live on the `data` branch
+  (`tables/<id>.json`, `status/<id>.json`, `summary.json`, `racks.json`).
+* **Runs:** the Run button starts `.github/workflows/compute.yml` (`rack`, `k` = max $`j`$, `n`,
+  `budget_minutes`, `auto_resume`).  The job pushes progress to the `data` branch as each weight
+  and sector finishes.
+* **Checkpoints:** when the budget (default 330 min, under the 6 h job limit) runs out the solver
+  stops and the checkpoint is uploaded as the artifact `ckpt-<id>-k<k>` (kept 90 days).  The next run
+  with the same rack and $`j`$ resumes from it.  With `auto_resume` the job starts that next run itself.
+* **Token:** create a [fine-grained token](https://github.com/settings/personal-access-tokens/new)
+  with *Repository access: only this repository* and *Permissions: Actions: Read and write*, then
+  paste it under "Run computations".  It stays in your browser's localStorage.
+
 ## Staircase certification
 
 `find_staircases` follows the argument in the paper (after Corollary 1.4) for a non-splitting rack whose stable homology is $`S`$ copies of $`H_*(\mathrm{Conf}_n)`$. Let $`e \gg 0`$. The map $`U^e`$ is treated as:

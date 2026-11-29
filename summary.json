@@ -662,12 +662,12 @@
  "sym-3": {
   "max_n": 30,
   "max_j": 4,
-  "state": "done",
-  "k": 1,
-  "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T05:41:27Z"
+  "state": "running",
+  "k": 2,
+  "target_n": 12,
+  "completed_n": 0,
+  "current_n": null,
+  "updated": "2026-11-29T05:53:54Z"
  },
  "sym-4": {
   "max_n": 30,

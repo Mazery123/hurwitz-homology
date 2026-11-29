@@ -130,3 +130,13 @@ def test_chur_and_rational_sym3():
     assert q.rows[8] == [3, 4, 1, 5] and q.rows[4] == [3, 8, 11, 6]
     whole = hurwitz_betti_numbers(rack, 8, 3, prime=0)
     assert whole.rows[8] == [6, 7, 1, 5]
+
+
+def test_rack_isomorphism():
+    from hurwitz_homology.iso import find_isomorphism, invariant
+    from hurwitz_homology.racks import rack_from_spec
+    t = {s: rack_from_spec(s).conj for s in ("sym:3", "dihedral:3", "affine:5:2", "affine:5:3", "dihedral:5", "affine:5:4")}
+    assert find_isomorphism(t["sym:3"], t["dihedral:3"]) is not None
+    assert find_isomorphism(t["dihedral:5"], t["affine:5:4"]) is not None
+    assert invariant(t["affine:5:2"]) == invariant(t["affine:5:3"])
+    assert find_isomorphism(t["affine:5:2"], t["affine:5:3"]) is None

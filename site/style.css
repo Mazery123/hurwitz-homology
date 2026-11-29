@@ -45,3 +45,4 @@ button.secondary{background:#fff;color:var(--acc)}
 .seg label{padding:3px 10px;cursor:pointer;font-size:13px}
 .seg input{display:none}
 .seg label:has(input:checked){background:var(--acc);color:#fff}
+.also{color:#7a8190;font-size:11px}

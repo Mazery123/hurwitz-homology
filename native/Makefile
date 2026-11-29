@@ -29,6 +29,9 @@ build/hurwitz-staircase: src/staircase/main.cpp src/main.cpp $(wildcard src/stai
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -DHUR_FP -DHUR_DEFAULT31 $< $(LDFLAGS) $(GMP_LIBS) -o $@
 build/hurwitz-staircase-fp31: src/staircase/main.cpp src/main.cpp $(wildcard src/staircase/*.hpp) $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -DHUR_FP -DHUR_PACKED31 $< $(LDFLAGS) $(GMP_LIBS) -o $@
+build/dump-rack: tools/dump_rack.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+
 build/hurwitz-q: src/main.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< $(LDFLAGS) $(GMP_LIBS) -o $@
 build/hurwitz-merge: src/merge.cpp $(HEADERS) | build

@@ -9,6 +9,9 @@ import sys
 from pathlib import Path
 
 from hurwitz_homology import native, rack_from_spec
+from hurwitz_homology.iso import find_isomorphism, invariant
+
+DUMP = Path(__file__).resolve().parents[1] / "native" / "build" / "dump-rack"
 
 SPECS = (
     [(f"sym:{d}", "symmetric") for d in range(3, 8)]
@@ -44,6 +47,35 @@ def instance_info(name):
     return (int(m[1]), int(m[2])) if m else (None, None)
 
 
+def instance_table(name):
+    out = subprocess.run([str(DUMP), name], capture_output=True, text=True, check=True).stdout.split("\n")
+    m = int(out[0])
+    return [list(map(int, out[1 + i].split())) for i in range(m)]
+
+
+def mark_isomorphic(entries):
+    """Set ``iso`` on every entry; later isomorphic copies get ``same_as`` (tuned ones lead)."""
+    tables = {}
+    for e in entries:
+        e.pop("same_as", None)
+        e.pop("also", None)
+        if e.get("instance"):
+            t = instance_table(e["instance"])
+            e["rack_table"] = ";".join(" ".join(map(str, row)) for row in t)
+        else:
+            t = rack_from_spec(e["spec"]).conj
+        tables[e["id"]], e["iso"] = t, invariant(t)
+    leaders = []
+    for e in sorted(entries, key=lambda e: e.get("speed") != "tuned"):
+        lead = next((x for x in leaders if x["iso"] == e["iso"]
+                     and find_isomorphism(tables[e["id"]], tables[x["id"]]) is not None), None)
+        if lead is None:
+            leaders.append(e)
+        else:
+            e["same_as"] = lead["id"]
+            lead.setdefault("also", []).append(e["name"])
+
+
 def main(data):
     entries = []
     for spec, family in SPECS:
@@ -60,7 +92,11 @@ def main(data):
     old = json.loads(path.read_text()) if path.exists() else []
     known = {e["id"] for e in entries}
     entries += [e for e in old if e["id"] not in known]
+    mark_isomorphic(entries)
     path.write_text(json.dumps(entries, indent=1) + "\n")
+    for e in entries:
+        if e.get("same_as"):
+            print(f"  {e['id']} = {e['same_as']}")
     print(f"{len(entries)} racks; speed:", {s: sum(e['speed'] == s for e in entries) for s in ("tuned", "native", "none")})
 
 

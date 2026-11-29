@@ -44,14 +44,14 @@ const fmtMem = m => m >= 1024 ? `${(m / 1024).toFixed(2)} GiB` : `${m.toFixed(0)
 
 function renderList() {
   const q = $("#filter").value.toLowerCase(), fast = $("#fastonly").checked;
-  $("#racks tbody").innerHTML = racks.filter(r =>
+  $("#racks tbody").innerHTML = racks.filter(r => !r.same_as &&
       (!fast || r.speed === "tuned") &&
-      [r.id, r.name, r.spec || r.instance, r.family].join(" ").toLowerCase().includes(q))
+      [r.id, r.name, r.spec || r.instance, r.family, ...(r.also || [])].join(" ").toLowerCase().includes(q))
     .map(r => {
       const s = summary[vkey(r.id)] || {};
       const comp = s.max_n ? `n≤${s.max_n}, j≤${s.max_j}` : "";
       return `<tr data-id="${esc(r.id)}" class="${current && current.id === r.id ? "sel" : ""}">
-        <td>${esc(r.name)}<br><span class="spec">${esc(r.spec || r.instance)}</span></td>
+        <td>${esc(r.name)}<br><span class="spec">${esc(r.spec || r.instance)}</span>${r.also ? `<br><span class="also">≅ ${esc(r.also.join(", "))}</span>` : ""}</td>
         <td class="num">${r.size}</td><td class="num">${r.group_order}</td><td>${speedBadge(r.speed)}</td>
         <td class="num">${comp}</td><td>${stateBadge(s.state)}</td></tr>`;
     }).join("");
@@ -146,7 +146,7 @@ function openRack(r) {
 async function openCustom(spec) {
   spec = spec.trim(); if (!spec) return;
   const known = racks.find(r => r.spec === spec || r.instance === spec || r.id === spec);
-  if (known) return openRack(known);
+  if (known) return openRack(racks.find(r => r.id === known.same_as) || known);
   const id = "custom-" + (await sha1hex(spec)).slice(0, 10);
   openRack({id, spec, name: spec, speed: "native", family: "custom"});
 }

@@ -27,7 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from . import native
+from . import iso, native
 from .racks import rack_from_spec
 from .site_request import variant_key
 
@@ -57,14 +57,33 @@ def save_json(path: Path, value) -> None:
     tmp.replace(path)
 
 
+def entry_table(e: Dict) -> Optional[List[List[int]]]:
+    """Rack table ``x^y`` of a ``racks.json`` entry."""
+    if e.get("rack_table"):
+        return [list(map(int, row.split())) for row in e["rack_table"].split(";")]
+    try:
+        return rack_from_spec(e["spec"]).conj
+    except (KeyError, ValueError):
+        return None
+
+
 def resolve(data: Path, rack: str) -> Dict:
-    """Entry of ``racks.json`` for an id, spec or native instance name (added if new)."""
+    """Entry of ``racks.json`` for an id, spec or native instance name (added if new).
+
+    Racks isomorphic to a listed one resolve to that entry (``same_as`` aliases included)."""
     racks = load_json(data / "racks.json", [])
+    by_id = {e["id"]: e for e in racks}
     for e in racks:
         if rack in (e["id"], e.get("spec"), e.get("instance")):
-            return e
+            return by_id.get(e.get("same_as"), e)
     r = rack_from_spec(rack)
-    entry = {"id": rack_id(rack), "spec": rack.strip(), "name": r.name, "size": len(r),
+    inv = iso.invariant(r.conj)
+    for e in racks:
+        if e.get("iso") == inv and not e.get("same_as"):
+            t = entry_table(e)
+            if t is not None and iso.find_isomorphism(r.conj, t) is not None:
+                return e
+    entry = {"id": rack_id(rack), "spec": rack.strip(), "iso": inv, "name": r.name, "size": len(r),
              "group_order": r.group_order, "components": r.num_colors,
              "speed": native.speed_class(r) if native.have_native() else "none",
              "family": "custom"}

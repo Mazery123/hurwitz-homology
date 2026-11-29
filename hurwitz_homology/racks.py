@@ -78,12 +78,12 @@ class Rack:
     elements: List[Perm]
     conj: List[List[int]] = field(init=False)
     group: List[Perm] = field(init=False)
-    gmul: List[List[int]] = field(init=False)
-    ginv: List[int] = field(init=False)
     elem_to_group: List[int] = field(init=False)
     color: List[int] = field(init=False)
     num_colors: int = field(init=False)
     spec: Optional[str] = field(default=None, compare=False)
+    _gmul: Optional[List[List[int]]] = field(default=None, init=False, repr=False, compare=False)
+    _ginv: Optional[List[int]] = field(default=None, init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if len(set(self.elements)) != len(self.elements):
@@ -104,8 +104,6 @@ class Rack:
         group.insert(0, identity)
         gidx = {g: i for i, g in enumerate(group)}
         self.group = group
-        self.gmul = [[gidx[perm_mul(a, b)] for b in group] for a in group]
-        self.ginv = [gidx[perm_inv(a)] for a in group]
         self.elem_to_group = [gidx[x] for x in self.elements]
         # Components: orbits of c under conjugation by c (equivalently by G).
         color = [-1] * len(self.elements)
@@ -128,6 +126,21 @@ class Rack:
 
     def __len__(self) -> int:
         return len(self.elements)
+
+    @property
+    def gmul(self) -> List[List[int]]:
+        """Dense |G| x |G| multiplication table, built on first use (large groups never need it)."""
+        if self._gmul is None:
+            gidx = {g: i for i, g in enumerate(self.group)}
+            self._gmul = [[gidx[perm_mul(a, b)] for b in self.group] for a in self.group]
+        return self._gmul
+
+    @property
+    def ginv(self) -> List[int]:
+        if self._ginv is None:
+            gidx = {g: i for i, g in enumerate(self.group)}
+            self._ginv = [gidx[perm_inv(a)] for a in self.group]
+        return self._ginv
 
     @property
     def group_order(self) -> int:

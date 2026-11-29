@@ -17,8 +17,15 @@
 </header>
 <details id="jobs" open>
   <summary>Jobs <span id="jobcount"></span></summary>
-  <table><thead><tr><th>state</th><th>rack</th><th>field</th><th>j</th><th>n</th><th>job</th><th>by</th><th>time</th></tr></thead><tbody></tbody></table>
+  <span class="tabs" id="jobtabs"><button type="button" class="tab on" data-jt="live">Queued &amp; running</button><button type="button" class="tab" data-jt="hist">Job history</button></span>
+  <div id="jt-live">
+  <table id="livejobs"><thead><tr><th>state</th><th>rack</th><th>field</th><th>j</th><th>n</th><th>job</th><th>by</th><th>time</th></tr></thead><tbody></tbody></table>
   <p class="muted" id="jobnote"></p>
+  </div>
+  <div id="jt-hist" hidden>
+  <div class="scroll"><table id="alljobs"><thead><tr><th>finished</th><th>rack</th><th>field</th><th>tables</th><th>j</th><th>n</th><th>state</th><th>time taken</th><th>peak mem</th><th>log</th></tr></thead><tbody></tbody></table></div>
+  <p class="muted" id="allnote"></p>
+  </div>
 </details>
 <main>
   <section id="list">
@@ -73,14 +80,15 @@
     <button type="button" id="ar-close" class="secondary">✕</button></div>
   <div class="pane" id="ar-group">
     <p class="meta">A union of conjugacy classes of a permutation group (points 0-based, generators separated by ';').</p>
-    <p class="row"><b>Family</b> <select id="ar-fam"></select> <span id="ar-fparams"></span> <button type="button" id="ar-fbuild">Build</button></p>
+    <p class="row"><b>Family</b> <select id="ar-fam"></select> <span id="ar-fparams"></span></p>
     <p class="row"><b>Small group</b> <input id="ar-sgq" placeholder="order or name, e.g. 24, SL(2,3), C3 : C8" style="width:20em">
       <span class="meta">non-abelian groups of order ≤ 200 (GAP SmallGroups)</span></p>
     <div class="scroll short"><table id="ar-sglist"></table></div>
     <p class="row"><b>Group</b> <span id="ar-gname" class="meta"></span> degree <input id="ar-deg" type="number" min="2" max="255" value="4" style="width:4em">
-    generators <input id="ar-gens" value="(0,1);(0,1,2,3)" style="width:22em"> <button type="button" id="ar-gcompute">Classes</button>
+    generators <input id="ar-gens" value="(0,1);(0,1,2,3)" style="width:22em">
     <p id="ar-gmsg" class="meta"></p><div class="scroll"><table id="ar-classes"></table></div>
-    <p><input id="ar-gspec" readonly style="width:30em"> <span id="ar-gsize" class="meta"></span> <button type="button" id="ar-gopen">Open</button></p>
+    <p><input id="ar-gspec" readonly style="width:30em"> <span id="ar-gsize" class="meta"></span> <button type="button" id="ar-gopen" disabled>Open</button></p>
+    <p id="ar-grack" class="meta"></p>
   </div>
   <div class="pane" id="ar-library" hidden>
     <p class="meta">Connected quandles of order ≤ 47 from Vendramin's RIG library (connected quandles are faithful, so all are supported).</p>

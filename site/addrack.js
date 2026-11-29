@@ -1,7 +1,7 @@
 // "+ Add rack" dialog: permutation group + conjugacy classes, connected quandle library,
 // pasted rack table, or a raw spec.  Every route ends in openCustom(spec).
 (function () {
-  const MAX_GROUP = 8192;
+  const MAX_GROUP = 8192, LIST_LIMIT = 100000;
   const pmul = (a, b) => a.map(i => b[i]);              // apply a then b (as racks.py)
   const pinv = a => { const r = []; a.forEach((v, i) => r[v] = i); return r; };
   const key = p => p.join(",");
@@ -72,6 +72,8 @@
     const [params] = FAMILIES[$("#ar-fam").value];
     $("#ar-fparams").innerHTML = params.map(q => `${q} <input data-q="${q}" type="number" min="1" value="${FDEFAULT[q]}">`).join(" ");
   }
+  let timer = null;
+  const later = f => { clearTimeout(timer); timer = setTimeout(f, 300); };
   function loadGroup(name, deg, gens) {
     $("#ar-gname").textContent = name; $("#ar-deg").value = deg; $("#ar-gens").value = gens; computeClasses();
   }
@@ -95,7 +97,7 @@
       (q && !hits.length ? `<tr><td class="meta">no match</td></tr>` : "");
   }
 
-  let classes = [];
+  let classes = [], groupOrder = 0;
   function computeClasses() {
     const msg = $("#ar-gmsg"); msg.textContent = ""; $("#ar-classes").innerHTML = ""; classes = [];
     try {
@@ -106,7 +108,7 @@
       const id = [...Array(deg).keys()], seen = new Map([[key(id), id]]), queue = [id];
       for (let i = 0; i < queue.length; i++) for (const g of gens) {
         const h = pmul(queue[i], g), k = key(h);
-        if (!seen.has(k)) { seen.set(k, h); queue.push(h); if (queue.length > MAX_GROUP) throw new Error(`group order exceeds ${MAX_GROUP} (native limit)`); }
+        if (!seen.has(k)) { seen.set(k, h); queue.push(h); if (queue.length > LIST_LIMIT) throw new Error(`group order exceeds ${LIST_LIMIT}`); }
       }
       const done = new Set([key(id)]);
       for (const x of queue) {
@@ -119,7 +121,8 @@
         classes.push({rep: x, size: cls.length, order: order(x)});
       }
       classes.sort((a, b) => a.order - b.order || a.size - b.size);
-      msg.textContent = `|G| = ${queue.length}, ${classes.length} non-trivial classes; tick one or more`;
+      groupOrder = queue.length;
+      msg.textContent = `|G| = ${queue.length}, ${classes.length} non-trivial classes; tick one or more to build the rack`;
       $("#ar-classes").innerHTML = "<tr><th></th><th>representative</th><th>order</th><th>size</th></tr>" + classes.map((c, i) =>
         `<tr><td><input type="checkbox" data-i="${i}"></td><td><code>${cycles(c.rep)}</code></td><td>${c.order}</td><td>${c.size}</td></tr>`).join("");
       $("#ar-classes").onchange = updateGroupSpec;
@@ -131,6 +134,27 @@
     const gens = $("#ar-gens").value.split(";").map(s => s.trim()).filter(Boolean).join(";");
     $("#ar-gspec").value = picked.length ? `perm:${$("#ar-deg").value}:${gens}:${picked.map(c => cycles(c.rep)).join(";")}` : "";
     $("#ar-gsize").textContent = picked.length ? `|X| = ${picked.reduce((s, c) => s + c.size, 0)}` : "";
+    $("#ar-gopen").disabled = !picked.length;
+    $("#ar-grack").textContent = picked.length ? describeRack($("#ar-gspec").value) : "";
+  }
+  // Summary of a generated rack: components, and the catalogue rack it is isomorphic to (if any).
+  function describeRack(spec) {
+    try {
+      const t = specTable(spec), m = t.length, comp = Array(m).fill(-1);
+      let nc = 0;
+      for (let s = 0; s < m; s++) if (comp[s] < 0) {
+        const st = [s]; comp[s] = nc;
+        while (st.length) { const x = st.pop(); for (let y = 0; y < m; y++) { const z = t[x][y]; if (comp[z] < 0) { comp[z] = nc; st.push(z); } } }
+        nc++;
+      }
+      const list = typeof racks !== "undefined" ? racks : [];
+      const twin = list.find(r => !r.same_as && r.size === m && r.rack_table &&
+        findIso(t, r.rack_table.split(";").map(row => row.split(" ").map(Number))));
+      const head = `rack: ${m} elements, ${nc} component${nc > 1 ? "s" : ""}`;
+      if (twin) return `${head}; isomorphic to catalogue rack ${twin.name}, which Open shows`;
+      if (groupOrder > MAX_GROUP) return `${head}; |G| = ${groupOrder} exceeds the generic solver's ${MAX_GROUP}, so it opens but cannot be run yet`;
+      return `${head}; new rack, Open shows it and lets you run it`;
+    } catch (e) { return e.message; }
   }
 
   function checkTable(text) {
@@ -229,16 +253,17 @@
 
   window.addEventListener("DOMContentLoaded", () => {
     const dlg = $("#addrack");
-    $("#addbtn").onclick = () => { dlg.showModal(); show("group"); };
+    $("#addbtn").onclick = () => { dlg.showModal(); show("group"); if (!classes.length) buildFamily(); };
     dlg.querySelectorAll(".tab").forEach(b => b.onclick = () => show(b.dataset.tab));
     $("#ar-close").onclick = () => dlg.close();
     $("#ar-fam").innerHTML = Object.keys(FAMILIES).map(k => `<option>${k}</option>`).join("");
-    $("#ar-fam").onchange = showFamilyParams; showFamilyParams();
-    $("#ar-fbuild").onclick = buildFamily;
+    $("#ar-fam").onchange = () => { showFamilyParams(); buildFamily(); };
+    showFamilyParams();
+    $("#ar-fparams").oninput = () => later(buildFamily);
+    $("#ar-deg").oninput = $("#ar-gens").oninput = () => { $("#ar-gname").textContent = "custom"; later(computeClasses); };
     $("#ar-sgq").oninput = searchSmallGroups;
     $("#ar-sglist").onclick = e => { const tr = e.target.closest("tr[data-j]"); if (!tr) return;
       const g = smallGroups[+tr.dataset.j]; loadGroup(`SmallGroup(${g.o},${g.i}) = ${g.d}`, g.n, g.g); };
-    $("#ar-gcompute").onclick = computeClasses;
     $("#ar-gopen").onclick = () => { if ($("#ar-gspec").value) open($("#ar-gspec").value); };
     $("#ar-lorder").onchange = loadLibrary;
     $("#ar-lib").onclick = e => { const b = e.target.closest("button[data-t]"); if (b) open("table:" + b.dataset.t); };

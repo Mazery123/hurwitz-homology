@@ -14,7 +14,7 @@ from hurwitz_homology.iso import find_isomorphism, invariant
 DUMP = Path(__file__).resolve().parents[1] / "native" / "build" / "dump-rack"
 
 SPECS = (
-    [(f"sym:{d}", "symmetric") for d in range(3, 8)]
+    [(f"sym:{d}", "symmetric") for d in range(3, 9)]
     + [(f"dihedral:{k}", "dihedral") for k in (3, 4, 5, 6, 7, 8, 9, 11, 13, 25)]
     + [("a4", "alternating")]
     + [(f"gdih:{o}", "generalized dihedral") for o in ("3,3", "3,5", "3,7", "5,5", "5,7", "7,7", "3,3,3")]

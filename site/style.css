@@ -35,7 +35,7 @@ h2{margin:0 0 4px;font-size:18px}
 #betti td.fresh{background:#fff6d6}
 #jobs{margin:0 24px 12px;background:#fff;border:1px solid #e3e6ec;border-radius:8px;padding:8px 14px}
 #jobs summary{font-weight:600;cursor:pointer}
-#jobs table{border-collapse:collapse;width:100%;margin-top:6px;font-size:13px}
+#jobs table,#alljobs{border-collapse:collapse;width:100%;margin-top:6px;font-size:13px}
 #jobs th,#jobs td{text-align:left;padding:3px 8px;border-bottom:1px solid #f0f1f4}
 #jobs tbody tr[data-id]:not([data-id=""]){cursor:pointer}
 .muted{color:#7a8190;font-size:12px}
@@ -49,8 +49,10 @@ button.secondary{background:#fff;color:var(--acc)}
 #addrack{width:min(760px,95vw);border:1px solid #e3e6ec;border-radius:8px;padding:12px 16px}
 #addrack .dhead{display:flex;gap:12px;align-items:center;margin-bottom:8px}
 #addrack .tabs{flex:1;display:flex;gap:4px}
-#addrack .tab{background:#fff;color:var(--acc)}
-#addrack .tab.on{background:var(--acc);color:#fff}
+#addrack .tab,#jobtabs .tab{background:#fff;color:var(--acc)}
+#addrack .tab.on,#jobtabs .tab.on{background:var(--acc);color:#fff}
+#jobtabs{display:flex;gap:4px;margin-top:6px}
+#jt-hist .scroll{max-height:320px;overflow:auto}
 #addrack .scroll{max-height:300px;overflow:auto;margin:6px 0}
 #addrack .scroll.short{max-height:150px}
 #addrack .row{margin:6px 0}

@@ -139,7 +139,7 @@ def _merge_file(path: str, ours: str, theirs: str) -> str:
         seen = {(x.get("run_url"), x.get("updated")) for x in o}
         o += [x for x in t if (x.get("run_url"), x.get("updated")) not in seen]
         o.sort(key=lambda x: x.get("updated") or "", reverse=True)
-        return json.dumps(o[:200], indent=1) + "\n"
+        return json.dumps(o[:ALL_HISTORY if path.endswith("/_all.json") else 200], indent=1) + "\n"
     return ours
 
 
@@ -155,7 +155,7 @@ def git_push(data: Path, message: str) -> None:
         if git("push", "-q", check=False).returncode == 0:
             return
         git("fetch", "-q", "origin", branch, check=False)
-        r = git("rebase", f"origin/{branch}", check=False)
+        r = git("rebase", "--autostash", f"origin/{branch}", check=False)
         for _ in range(20):
             if r.returncode == 0:
                 break
@@ -174,6 +174,9 @@ def git_push(data: Path, message: str) -> None:
     print("warning: could not push progress", file=sys.stderr)
 
 
+ALL_HISTORY = 1000
+
+
 def record_job(data: Path, rack_id: str, status: Dict) -> None:
     """Append a finished job to ``history/<rack>.json`` (newest first, capped at 200)."""
     path = data / "history" / f"{rack_id}.json"
@@ -182,6 +185,8 @@ def record_job(data: Path, rack_id: str, status: Dict) -> None:
                                                "updated", "elapsed_s", "peak_mib", "run_url", "attempt")})
     path.parent.mkdir(parents=True, exist_ok=True)
     save_json(path, hist[:200])
+    allpath = data / "history" / "_all.json"
+    save_json(allpath, ([{"rack": rack_id, **hist[0]}] + load_json(allpath, []))[:ALL_HISTORY])
 
 
 def main(argv: Optional[List[str]] = None) -> int:

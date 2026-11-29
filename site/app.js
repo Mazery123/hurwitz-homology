@@ -169,11 +169,28 @@ async function loadHistory(r) {
   const h = await getJSON(`history/${r.id}.json`, []);
   if (current !== r) return;
   $("#hcount").textContent = h.length ? `(${h.length})` : "(none yet)";
-  $("#history tbody").innerHTML = h.map(x => `<tr><td>${esc(new Date(x.updated).toLocaleString())}</td><td>${esc(x.field || "F31")}</td>` +
-    `<td>${(x.spaces || ["whole"]).map(s => s === "full" ? "CHur" : "Hur").join("+")}</td><td>≤${x.k}</td>` +
-    `<td>${x.completed_n != null ? `${x.completed_n}/${x.target_n}` : `≤${x.target_n}`}</td><td>${esc(x.state)}</td>` +
-    `<td>${dur(x.elapsed_s)}</td><td>${x.peak_mib ? `${Math.round(x.peak_mib)} MiB` : ""}</td>` +
-    `<td>${x.run_url ? `<a href="${esc(x.run_url)}" target="_blank" rel="noopener">log</a>` : "local"}${x.by ? ` · @${esc(x.by)}` : ""}</td></tr>`).join("");
+  $("#history tbody").innerHTML = h.map(x => histRow(x, false)).join("");
+}
+
+const histRow = (x, rackCell) => `<tr${rackCell ? ` data-id="${esc(x.rack)}" data-v="whole/${esc(x.field || "F31")}"` : ""}><td>${esc(new Date(x.updated).toLocaleString())}</td>` +
+  (rackCell ? `<td><code>${esc((racks.find(r => r.id === x.rack) || {}).name || x.rack)}</code></td>` : "") + `<td>${esc(x.field || "F31")}</td>` +
+  `<td>${(x.spaces || ["whole"]).map(s => s === "full" ? "CHur" : "Hur").join("+")}</td><td>≤${x.k}</td>` +
+  `<td>${x.completed_n != null ? `${x.completed_n}/${x.target_n}` : `≤${x.target_n}`}</td><td>${esc(x.state)}</td>` +
+  `<td>${dur(x.elapsed_s)}</td><td>${x.peak_mib ? `${Math.round(x.peak_mib)} MiB` : ""}</td>` +
+  `<td>${x.run_url ? `<a href="${esc(x.run_url)}" target="_blank" rel="noopener">log</a>` : "local"}${x.by ? ` · @${esc(x.by)}` : ""}</td></tr>`;
+let allSha = null;
+async function loadAllHistory() {
+  const sha = await dataRef();
+  if (sha === allSha) return;
+  allSha = sha;
+  const h = await getJSON("history/_all.json", []);
+  $("#alljobs tbody").innerHTML = h.map(x => histRow(x, true)).join("") || `<tr><td colspan="10" class="muted">no finished jobs yet</td></tr>`;
+  $("#allnote").textContent = `${h.length} finished job${h.length === 1 ? "" : "s"}, newest first · click a row to open its rack`;
+}
+function showJobTab(t) {
+  document.querySelectorAll("#jobtabs .tab").forEach(b => b.classList.toggle("on", b.dataset.jt === t));
+  $("#jt-live").hidden = t !== "live"; $("#jt-hist").hidden = t !== "hist";
+  if (t === "hist") loadAllHistory();
 }
 
 async function openCustom(spec) {
@@ -238,7 +255,7 @@ async function refreshJobs() {
       `<td>${m[1] ? fl : ""}</td><td>${m[3] || ""}</td><td>${m[4] || ""}</td><td><a href="${x.html_url}" target="_blank">#${m[5] || 1}</a></td>` +
       `<td>${m[6] ? esc(m[6]) : x.actor ? esc(x.actor.login) : ""}</td><td>${fmtTime((now - since) / 1000)}${run ? "" : " waiting"}</td></tr>`;
   });
-  $("#jobs tbody").innerHTML = rows.join("") || `<tr><td colspan="8" class="muted">no queued or running jobs</td></tr>`;
+  $("#livejobs tbody").innerHTML = rows.join("") || `<tr><td colspan="8" class="muted">no queued or running jobs</td></tr>`;
   $("#jobcount").textContent = runs.length ? `(${runs.filter(x => x.status === "in_progress").length} running, ${runs.filter(x => x.status !== "in_progress").length} queued)` : "(none)";
   $("#jobnote").textContent = `updated ${new Date().toLocaleTimeString()} · up to 20 jobs run at once; same rack and j run one at a time`;
 }
@@ -263,7 +280,9 @@ async function init() {
   if (vm) { h = vm[1]; setVariant(`${vm[2].includes("chur") ? "full" : "whole"}/${vm[2].endsWith("q") ? "Q" : "F31"}`); }
   if (h) await openCustom(h); else if (racks.length) openRack(racks[0]);
   setInterval(async () => { summary = await getJSON("summary.json", summary); renderList(); }, 120000);
-  $("#jobs tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr && tr.dataset.id && !e.target.closest("a")) { setVariant(tr.dataset.v); openCustom(tr.dataset.id); } };
+  $("#livejobs tbody").onclick = $("#alljobs tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr && tr.dataset.id && !e.target.closest("a")) { setVariant(tr.dataset.v); openCustom(tr.dataset.id); } };
+  $("#jobtabs").onclick = e => { const b = e.target.closest(".tab"); if (b) showJobTab(b.dataset.jt); };
+  setInterval(() => { if (!$("#jt-hist").hidden) loadAllHistory(); }, 120000);
   document.querySelectorAll("input[name=vfield],input[name=vspace]").forEach(el => el.onchange = () => {
     setVariant(`${document.querySelector("input[name=vspace]:checked").value}/${document.querySelector("input[name=vfield]:checked").value}`);
     if (current) openRack(current); else renderList();

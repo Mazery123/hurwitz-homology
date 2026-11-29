@@ -5,6 +5,23 @@
    "whole",
    "full"
   ],
+  "k": 7,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:34:45Z",
+  "updated": "2026-11-29T06:35:28Z",
+  "elapsed_s": 43.6,
+  "peak_mib": 690.7,
+  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46234010579",
+  "attempt": 1
+ },
+ {
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
   "k": 6,
   "target_n": 30,
   "completed_n": 30,

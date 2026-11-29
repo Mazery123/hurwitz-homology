@@ -1,5 +1,203 @@
 [
  {
+  "rack": "gdih-3-3",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T15:08:36Z",
+  "updated": "2026-11-29T15:09:19Z",
+  "elapsed_s": 42.6,
+  "peak_mib": 1057.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "a4",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T15:08:27Z",
+  "updated": "2026-11-29T15:08:36Z",
+  "elapsed_s": 8.4,
+  "peak_mib": 18.4,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-25",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 3,
+  "state": "saved",
+  "started": "2026-11-29T15:07:26Z",
+  "updated": "2026-11-29T15:08:27Z",
+  "elapsed_s": 60.8,
+  "peak_mib": 2300.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-13",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 12,
+  "state": "saved",
+  "started": "2026-11-29T15:06:26Z",
+  "updated": "2026-11-29T15:07:26Z",
+  "elapsed_s": 60.5,
+  "peak_mib": 944.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-11",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T15:06:02Z",
+  "updated": "2026-11-29T15:06:25Z",
+  "elapsed_s": 23.3,
+  "peak_mib": 461.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-9",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T15:05:46Z",
+  "updated": "2026-11-29T15:06:02Z",
+  "elapsed_s": 16.1,
+  "peak_mib": 185.5,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-8",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 18,
+  "state": "saved",
+  "started": "2026-11-29T15:04:42Z",
+  "updated": "2026-11-29T15:05:45Z",
+  "elapsed_s": 63.6,
+  "peak_mib": 1439.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-7",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T15:04:30Z",
+  "updated": "2026-11-29T15:04:42Z",
+  "elapsed_s": 11.5,
+  "peak_mib": 42.9,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-6",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T15:04:03Z",
+  "updated": "2026-11-29T15:04:30Z",
+  "elapsed_s": 27.2,
+  "peak_mib": 240.8,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-5",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T15:03:52Z",
+  "updated": "2026-11-29T15:04:02Z",
+  "elapsed_s": 9.7,
+  "peak_mib": 23.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-4",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T15:03:42Z",
+  "updated": "2026-11-29T15:03:52Z",
+  "elapsed_s": 10.5,
+  "peak_mib": 56.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
   "rack": "custom-ddffb850fe",
   "field": "F31",
   "spaces": [
@@ -15,6 +213,24 @@
   "elapsed_s": 10.8,
   "peak_mib": 67.8,
   "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46276093484",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-7",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 3,
+  "state": "saved",
+  "started": "2026-11-29T15:02:24Z",
+  "updated": "2026-11-29T15:03:41Z",
+  "elapsed_s": 77.0,
+  "peak_mib": 312.5,
+  "run_url": "",
   "attempt": 1
  },
  {

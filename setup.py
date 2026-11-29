@@ -7,7 +7,7 @@ import subprocess
 from setuptools import Distribution, setup
 from setuptools.command.build_ext import build_ext
 
-NATIVE_BINARIES = ["hurwitz-fp31", "hurwitz-fp"]
+NATIVE_BINARIES = ["hurwitz-fp31", "hurwitz-fp", "hurwitz-q"]
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 

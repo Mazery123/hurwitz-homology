@@ -22,10 +22,10 @@ def _ints(text: Optional[str]) -> Optional[List[int]]:
 
 def cmd_betti(args) -> None:
     rack = rack_from_spec(args.rack)
-    table = hurwitz_betti_numbers(rack, args.max_weight, args.max_degree, args.prime,
+    table = hurwitz_betti_numbers(rack, args.max_weight, args.max_degree, 0 if args.rational else args.prime,
                                   verbose=args.verbose,
                                   workers=args.workers, memory_gb=args.memory_gb,
-                                  checkpoint_dir=args.checkpoint_dir)
+                                  checkpoint_dir=args.checkpoint_dir, space=args.space)
     print(table.format())
     if args.json:
         with open(args.json, "w") as fh:
@@ -40,10 +40,10 @@ def cmd_staircase(args) -> None:
         if not args.rack:
             sys.exit("give --rack or --from-json")
         rack = rack_from_spec(args.rack)
-        table = hurwitz_betti_numbers(rack, args.max_weight, args.max_degree, args.prime,
+        table = hurwitz_betti_numbers(rack, args.max_weight, args.max_degree, 0 if args.rational else args.prime,
                                       verbose=args.verbose,
                                       workers=args.workers, memory_gb=args.memory_gb,
-                                      checkpoint_dir=args.checkpoint_dir)
+                                      checkpoint_dir=args.checkpoint_dir, space=args.space)
         print(table.format())
     found = find_staircases(table, _ints(args.stable), args.h0_onset)
     if not found:
@@ -82,6 +82,10 @@ def main(argv: Optional[List[str]] = None) -> None:
         p.add_argument("--max-degree", "-j", type=int, default=None,
                        help="only compute H_j for j <= this (defect strip; much faster)")
         p.add_argument("--prime", "-p", type=int, default=DEFAULT_PRIME)
+        p.add_argument("--rational", "-Q", action="store_true",
+                       help="certified rational Betti numbers (slower than F_p)")
+        p.add_argument("--space", choices=("whole", "full"), default="whole",
+                       help="whole = Hur_n, full = CHur_n (full monodromy)")
         p.add_argument("--verbose", "-v", action="store_true")
         p.add_argument("--workers", type=int, default=None,
                        help="solver threads (default: all cores)")

@@ -128,6 +128,11 @@ instances, **generic** for rack-file runs) and any custom rack spec.
 * **Runs:** the Run button opens a pre-filled issue titled `run ...` with `rack:`, `j:`, `n:`,
   `budget_minutes:` and `auto_resume:` lines.  Submitting it (any GitHub account) makes `.github/workflows/issue-run.yml` start `.github/workflows/compute.yml`, which pushes
   progress to the `data` branch as each weight and sector finishes and posts the table on the issue.
+* **Tables:** each rack has four tables, chosen at the top of the rack list:
+  $`H_j(\mathrm{Hur}^c_n)`$ or $`H_j(\mathrm{CHur}^c_n)`$ (full monodromy), over $`\mathbb F_{31}`$ or
+  $`\mathbb Q`$ (certified rational solver `hurwitz-q`, slower).  The issue takes `space: Hur|CHur`
+  and `field: F31|Q`; data files are `tables/<id>.json`, `<id>--chur.json`, `<id>--q.json`,
+  `<id>--chur-q.json`.  CHur needs a catalog rack or a rack with one component.
 * **Limits:** runs requested by anyone other than the owner, members and collaborators are capped
   by `.github/compute-limits.json`: at most 60 min per job, 120 min per person per 7 days, 1440 min
   per day for all such users together, and one active job per person.  Every job records its

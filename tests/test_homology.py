@@ -118,3 +118,15 @@ def test_speed_class():
     assert speed_class(rack_from_spec("affine:5:2")) == "tuned"
     assert speed_class(rack_from_spec("affine:23:5")) == "native"
     assert speed_class(rack_from_spec("trivial:3")) == "native"
+
+
+def test_chur_and_rational_sym3():
+    from hurwitz_homology.racks import rack_from_spec
+    from hurwitz_homology.resolution import hurwitz_betti_numbers
+    rack = rack_from_spec("sym:3")
+    q = hurwitz_betti_numbers(rack, 8, 3, prime=0, space="full")
+    f = hurwitz_betti_numbers(rack, 8, 3, prime=31, space="full")
+    assert q.rows == f.rows
+    assert q.rows[8] == [3, 4, 1, 5] and q.rows[4] == [3, 8, 11, 6]
+    whole = hurwitz_betti_numbers(rack, 8, 3, prime=0)
+    assert whole.rows[8] == [6, 7, 1, 5]

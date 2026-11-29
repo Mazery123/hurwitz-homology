@@ -1,5 +1,5 @@
 name: compute
-run-name: "compute ${{ inputs.rack }} j<=${{ inputs.k }} n<=${{ inputs.n }} (attempt ${{ inputs.attempt }})${{ inputs.requester && format(' by @{0}', inputs.requester) || '' }}"
+run-name: "compute ${{ inputs.rack }} ${{ inputs.table }} j<=${{ inputs.k }} n<=${{ inputs.n }} (attempt ${{ inputs.attempt }})${{ inputs.requester && format(' by @{0}', inputs.requester) || '' }}"
 
 # Started by issue-run.yml (issues opened from the Pages site) or by hand.
 on:
@@ -8,6 +8,7 @@ on:
       rack: {description: "racks.json id or rack spec", required: true, type: string}
       k: {description: "maximum degree j", required: true, type: number, default: 3}
       n: {description: "target weight n", required: true, type: number, default: 12}
+      table: {description: "space/field: whole = Hur, full = CHur (full monodromy)", type: choice, options: [whole/F31, full/F31, whole/Q, full/Q], default: whole/F31}
       auto_resume: {description: "start a follow-up job when the time budget runs out", type: boolean, default: false}
       budget_minutes: {description: "solver time budget before checkpointing", type: number, default: 330}
       attempt: {description: "job number in an auto-resumed chain", type: number, default: 1}
@@ -21,7 +22,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: compute-${{ inputs.rack }}-k${{ inputs.k }}
+  group: compute-${{ inputs.rack }}-${{ inputs.table }}-k${{ inputs.k }}
   cancel-in-progress: false
 
 jobs:
@@ -38,6 +39,7 @@ jobs:
       REQ_USER: ${{ inputs.requester }}
       ASSOC: ${{ inputs.assoc }}
       BUDGET: ${{ inputs.budget_minutes }}
+      TABLE: ${{ inputs.table }}
       GH_REPO: ${{ github.repository }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
@@ -58,6 +60,8 @@ jobs:
           git -C data config user.name "github-actions[bot]"
           git -C data config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rid=$(python -c "import sys; from pathlib import Path; from hurwitz_homology.site_runner import resolve; print(resolve(Path('data'), sys.argv[1])['id'])" "$RACK")
+          echo "SPACE=${TABLE%/*}" >> "$GITHUB_ENV"; echo "FIELD=${TABLE#*/}" >> "$GITHUB_ENV"
+          rid=$(python -m hurwitz_homology.site_request key "$rid" "${TABLE%/*}" "${TABLE#*/}")
           echo "id=$rid" >> "$GITHUB_OUTPUT"
           echo "artifact=ckpt-$rid-k$K" >> "$GITHUB_OUTPUT"
       - name: Record usage
@@ -76,7 +80,7 @@ jobs:
         run: |
           python -m hurwitz_homology.site_runner --rack "$RACK" --k "$K" --n "$N" \
             --data data --checkpoint-dir ckpt --budget-minutes "${{ inputs.budget_minutes }}" \
-            --run-url "$RUN_URL" --attempt "$ATTEMPT" ${{ inputs.auto_resume && '--auto-resume' || '' }} --push
+            --run-url "$RUN_URL" --attempt "$ATTEMPT" --space "$SPACE" --field "$FIELD" ${{ inputs.auto_resume && '--auto-resume' || '' }} --push
       - name: Save checkpoint
         if: always()
         uses: actions/upload-artifact@v4
@@ -121,7 +125,7 @@ jobs:
           eval "$(python -m hurwitz_homology.site_request quota data "$REQ_USER" "$ASSOC" "$BUDGET" 0 | sed 's/^\([a-z_]*\)=\(.*\)$/\1="\2"/')"
           if [ -n "${error:-}" ]; then echo "stopped=$error" >> "$GITHUB_OUTPUT"; exit 0; fi
           gh workflow run compute.yml --ref "$GITHUB_REF_NAME" -f rack="$RACK" -f k="$K" -f n="$N" \
-            -f auto_resume=true -f budget_minutes="$budget_minutes" -f attempt=$((ATTEMPT + 1)) -f issue="$ISSUE" \
+            -f auto_resume=true -f budget_minutes="$budget_minutes" -f attempt=$((ATTEMPT + 1)) -f issue="$ISSUE" -f table="$TABLE" \
             -f requester="$REQ_USER" -f assoc="$ASSOC"
           echo "next=$((ATTEMPT + 1))" >> "$GITHUB_OUTPUT"
       - name: Report to issue

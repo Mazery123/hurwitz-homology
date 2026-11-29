@@ -63,7 +63,8 @@ class BettiTable:
         top = min(self.max_degree, max(ns) - 1)
         cells = {(n, j): self.get(n, j) for n in ns for j in range(top + 1)}
         width = max(len(str(v)) for v in list(cells.values()) + ns) + 1
-        lines = [f"H_j(Hur_n; F_{self.prime}) for {self.rack_name}"]
+        field = "Q" if self.prime == 0 else f"F_{self.prime}"
+        lines = [f"H_j(Hur_n; {field}) for {self.rack_name}"]
         for j in range(top, -1, -1):
             cells_j = []
             for n in ns:

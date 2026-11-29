@@ -33,7 +33,9 @@ from typing import Dict, Tuple
 
 LIMITS_FILE = Path(__file__).resolve().parent.parent / ".github" / "compute-limits.json"
 
-DEFAULTS = {"budget_minutes": "330", "auto_resume": "false"}
+DEFAULTS = {"budget_minutes": "330", "auto_resume": "false", "space": "whole", "field": "F31"}
+SPACES = {"whole": "whole", "hur": "whole", "full": "full", "chur": "full"}
+FIELDS = {"f31": "F31", "p31": "F31", "31": "F31", "fp31": "F31", "q": "Q", "rational": "Q"}
 LIMITS = {"j": (0, 60), "n": (1, 400), "budget_minutes": (1, 340)}
 ALIASES = {"k": "j", "budget": "budget_minutes", "resume": "auto_resume", "auto-resume": "auto_resume"}
 
@@ -57,8 +59,19 @@ def parse_request(body: str, comment: str = "") -> Dict[str, str]:
             raise ValueError(f"`{key}` must be a number, got {req[key]!r}")
         if not lo <= v <= hi:
             raise ValueError(f"`{key}` must be between {lo} and {hi}")
+    try:
+        req["space"] = SPACES[req["space"].lower()]
+        req["field"] = FIELDS[req["field"].lower()]
+    except KeyError:
+        raise ValueError("`space` must be Hur or CHur and `field` must be F31 or Q")
     req["auto_resume"] = "true" if req["auto_resume"].lower() in ("true", "yes", "1", "on") else "false"
-    return {k: req[k] for k in ("rack", "j", "n", "budget_minutes", "auto_resume")}
+    return {k: req[k] for k in ("rack", "j", "n", "budget_minutes", "auto_resume", "space", "field")}
+
+
+def variant_key(rid: str, space: str = "whole", field: str = "F31") -> str:
+    """File stem for a rack's table: ``sym-3`` (Hur, F31), ``sym-3--chur``, ``sym-3--q``, ``sym-3--chur-q``."""
+    tags = (["chur"] if space == "full" else []) + (["q"] if field == "Q" else [])
+    return rid + "".join("--" + "-".join(tags) for _ in tags[:1])
 
 
 def canonical_rack(data: Path, rack: str) -> str:
@@ -158,6 +171,9 @@ def main(argv=None) -> int:
         return 0
     if argv[:1] == ["canon"]:
         print(canonical_rack(Path(argv[1]), argv[2]))
+        return 0
+    if argv[:1] == ["key"]:
+        print(variant_key(*argv[1:4]))
         return 0
     if argv[:1] == ["usage"]:
         record_usage(Path(argv[1]), argv[2], argv[3], argv[4], float(argv[5]), argv[6])

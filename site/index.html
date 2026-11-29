@@ -17,11 +17,17 @@
 </header>
 <details id="jobs" open>
   <summary>Jobs <span id="jobcount"></span></summary>
-  <table><thead><tr><th>state</th><th>rack</th><th>j</th><th>n</th><th>job</th><th>by</th><th>time</th></tr></thead><tbody></tbody></table>
+  <table><thead><tr><th>state</th><th>rack</th><th>table</th><th>j</th><th>n</th><th>job</th><th>by</th><th>time</th></tr></thead><tbody></tbody></table>
   <p class="muted" id="jobnote"></p>
 </details>
 <main>
   <section id="list">
+    <div class="tools" id="variants">
+      <label><input type="radio" name="variant" value="whole/F31" checked> H<sub>j</sub>(Hur; F<sub>31</sub>)</label>
+      <label><input type="radio" name="variant" value="full/F31"> H<sub>j</sub>(CHur; F<sub>31</sub>)</label>
+      <label><input type="radio" name="variant" value="whole/Q"> H<sub>j</sub>(Hur; Q)</label>
+      <label><input type="radio" name="variant" value="full/Q"> H<sub>j</sub>(CHur; Q)</label>
+    </div>
     <div class="tools">
       <input id="filter" placeholder="filter racks (name, spec, family)">
       <label><input type="checkbox" id="fastonly"> fast only</label>

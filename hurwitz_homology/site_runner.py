@@ -29,6 +29,7 @@ from typing import Dict, List, Optional
 
 from . import native
 from .racks import rack_from_spec
+from .site_request import variant_key
 
 LINE = re.compile(r"^\[(?P<t>[0-9.]+)s; (?P<mem>[0-9.]+) (?P<unit>[KMG]i?B)\] (?P<kind>[A-Z_]+) ?(?P<rest>.*)$")
 UNITS = {"KiB": 1 / 1024, "MiB": 1.0, "GiB": 1024.0, "KB": 1 / 1024, "MB": 1.0, "GB": 1024.0}
@@ -135,16 +136,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--run-url", default="")
     p.add_argument("--auto-resume", action="store_true")
     p.add_argument("--attempt", type=int, default=1)
+    p.add_argument("--space", choices=("whole", "full"), default="whole", help="whole = Hur, full = CHur")
+    p.add_argument("--field", choices=("F31", "Q"), default="F31")
     a = p.parse_args(argv)
 
     data, ckpt = a.data, a.checkpoint_dir
     ckpt.mkdir(parents=True, exist_ok=True)
     (ckpt / "run.lock").unlink(missing_ok=True)
     entry = resolve(data, a.rack)
-    rid = entry["id"]
+    rid = variant_key(entry["id"], a.space, a.field)
     table_path, status_path = data / "tables" / f"{rid}.json", data / "status" / f"{rid}.json"
-    table = load_json(table_path, {"id": rid, "prime": 31, "rows": {}})
-    status = {"id": rid, "state": "running", "k": a.k, "target_n": a.n, "completed_n": 0,
+    table = load_json(table_path, {"id": rid, "rack": entry["id"], "space": a.space,
+                                   "field": a.field, "rows": {}})
+    status = {"id": rid, "rack": entry["id"], "space": a.space, "field": a.field, "state": "running", "k": a.k, "target_n": a.n, "completed_n": 0,
               "current_n": None, "sectors": None, "elapsed_s": 0, "mem_mib": 0, "peak_mib": 0,
               "started": now(), "updated": now(), "run_url": a.run_url, "attempt": a.attempt,
               "auto_resume": a.auto_resume, "budget_minutes": a.budget_minutes,
@@ -172,13 +176,18 @@ def main(argv: Optional[List[str]] = None) -> int:
             status["message"] = "rack is too large for the native solver"
             flush(True, "failed")
             return 1
-    exe = native._binary("hurwitz-fp31")
+    if a.space == "full" and not (entry.get("instance") or entry.get("speed") == "tuned"
+                                  or entry.get("components", 1) == 1):
+        status["message"] = "CHur (full monodromy) needs a catalog rack or a rack with one component"
+        flush(True, "failed")
+        return 1
+    exe = native._binary("hurwitz-q" if a.field == "Q" else "hurwitz-fp31")
     if exe is None:
         status["message"] = "native solver not built"
         flush(True, "failed")
         return 1
     cmd = [str(exe), *native_args(entry, ckpt), "--k", str(a.k), "--n", str(a.n),
-           "--space", "whole", "--workers", str(a.workers or os.cpu_count() or 1),
+           "--space", a.space, "--workers", str(a.workers or os.cpu_count() or 1),
            "--memory-gb", str(a.memory_gb or native._memory_gb()),
            "--checkpoint-dir", str(ckpt), "--no-combined", "--progress", "compact"]
     print(" ".join(cmd), flush=True)
@@ -211,7 +220,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             status["sectors"] = kv["sectors_saved"]
         elif kind == "RESULT":
             n = int(kv["n"].split("/")[0])
-            row = [int(x) for x in kv["whole"].strip("[]").split(",") if x != ""]
+            row = [int(x) for x in kv[a.space].strip("[]").split(",") if x != ""]
             row = row[:min(a.k, n - 1) + 1]
             merge_rows(table, n, row)
             status["completed_n"] = max(status["completed_n"], n)

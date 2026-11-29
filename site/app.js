@@ -2,6 +2,13 @@
 const REPO = "Mazery123/hurwitz-homology", DATA_REF = "data", WORKFLOW = "compute.yml";
 const $ = s => document.querySelector(s);
 let racks = [], summary = {}, current = null, pollTimer = null;
+let variant = {space: "whole", field: "F31"};
+const VLABEL = (s, f) => `${s === "full" ? "CHur" : "Hur"}, ${f === "Q" ? "Q" : "F31"}`;
+const vkey = (id, v = variant) => {
+  const tags = [...(v.space === "full" ? ["chur"] : []), ...(v.field === "Q" ? ["q"] : [])];
+  return tags.length ? `${id}--${tags.join("-")}` : id;
+};
+const churOK = r => r.speed === "tuned" || !!r.instance || (r.components || 1) === 1;
 
 async function getJSON(path, fallback) {
   try {
@@ -27,7 +34,7 @@ function renderList() {
       (!fast || r.speed === "tuned") &&
       [r.id, r.name, r.spec || r.instance, r.family].join(" ").toLowerCase().includes(q))
     .map(r => {
-      const s = summary[r.id] || {};
+      const s = summary[vkey(r.id)] || {};
       const comp = s.max_n ? `n≤${s.max_n}, j≤${s.max_j}` : "";
       return `<tr data-id="${esc(r.id)}" class="${current && current.id === r.id ? "sel" : ""}">
         <td>${esc(r.name)}<br><span class="spec">${esc(r.spec || r.instance)}</span></td>
@@ -91,7 +98,12 @@ function renderStatus(st) {
 
 async function refreshDetail() {
   if (!current) return;
-  const [table, st] = await Promise.all([getJSON(`tables/${current.id}.json`, {rows: {}}), getJSON(`status/${current.id}.json`, null)]);
+  const key = vkey(current.id);
+  const unsupported = variant.space === "full" && !churOK(current);
+  $("#rgo").disabled = $("#ract").disabled = unsupported;
+  if (unsupported) $("#rmsg").textContent = "CHur needs a fast (catalog) rack or a rack with one component";
+  const [table, st] = await Promise.all([getJSON(`tables/${key}.json`, {rows: {}}), getJSON(`status/${key}.json`, null)]);
+  if (key !== vkey(current.id)) return;
   if (current.pending && (!st || st.updated < current.pending)) {
     renderStatus({state: "queued", message: "waiting for the job to start (submit the issue or the Actions form)"});
   } else {
@@ -102,13 +114,13 @@ async function refreshDetail() {
   const active = current.pending || (st && (st.state === "running" || st.state === "queued"));
   clearTimeout(pollTimer);
   if (active) pollTimer = setTimeout(refreshDetail, 20000);
-  if (st) { summary[current.id] = Object.assign(summary[current.id] || {}, {state: st.state}); renderList(); }
+  if (st) { summary[key] = Object.assign(summary[key] || {}, {state: st.state}); renderList(); }
 }
 
 function openRack(r) {
-  current = r; location.hash = encodeURIComponent(r.id);
+  current = r; location.hash = encodeURIComponent(vkey(r.id));
   $("#detail").hidden = false;
-  $("#dtitle").textContent = r.name;
+  $("#dtitle").textContent = `${r.name} · H_j(${VLABEL(variant.space, variant.field)})`;
   $("#dmeta").innerHTML = `<code>${esc(r.spec || r.instance)}</code> · |X|=${r.size ?? "?"} · |G|=${r.group_order ?? "?"}` +
     (r.components ? ` · ${r.components} component${r.components > 1 ? "s" : ""}` : "") + ` · ${speedBadge(r.speed || "native")}`;
   $("#rmsg").textContent = "";
@@ -129,7 +141,7 @@ function runViaActions() {
   window.open(`https://github.com/${REPO}/actions/workflows/${WORKFLOW}`, "_blank", "noopener");
   current.pending = new Date(Date.now() - 5000).toISOString().replace(/\.\d+Z$/, "Z");
   $("#rmsg").innerHTML = `on GitHub click <b>Run workflow</b> and enter: rack <code>${esc(rack)}</code>, j <b>${esc($("#rk").value)}</b>, ` +
-    `n <b>${esc($("#rn").value)}</b>, budget <b>${esc($("#rb").value)}</b>, auto-resume <b>${$("#ra").checked ? "on" : "off"}</b> ` +
+    `n <b>${esc($("#rn").value)}</b>, space <b>${variant.space}</b>, field <b>${variant.field}</b>, budget <b>${esc($("#rb").value)}</b>, auto-resume <b>${$("#ra").checked ? "on" : "off"}</b> ` +
     `<button type="button" id="copyrack" class="secondary">copy rack</button>`;
   $("#copyrack").onclick = () => navigator.clipboard.writeText(rack);
   refreshDetail();
@@ -140,10 +152,11 @@ function dispatch(ev) {
   if (!current) return;
   const rack = racks.find(r => r.id === current.id) ? current.id : (current.spec || current.instance);
   const k = $("#rk").value, n = $("#rn").value;
-  const body = [`rack: ${rack}`, `j: ${k}`, `n: ${n}`, `budget_minutes: ${$("#rb").value}`,
+  const body = [`rack: ${rack}`, `j: ${k}`, `n: ${n}`, `space: ${variant.space === "full" ? "CHur" : "Hur"}`,
+                `field: ${variant.field}`, `budget_minutes: ${$("#rb").value}`,
                 `auto_resume: ${$("#ra").checked}`, "",
                 `<!-- Submit to start the job. Progress: https://mazery123.github.io/hurwitz-homology/#${encodeURIComponent(current.id)} -->`].join("\n");
-  const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`run ${rack} j<=${k} n<=${n}`)}&body=${encodeURIComponent(body)}`;
+  const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`run ${rack} ${VLABEL(variant.space, variant.field)} j<=${k} n<=${n}`)}&body=${encodeURIComponent(body)}`;
   window.open(url, "_blank", "noopener");
   current.pending = new Date(Date.now() - 5000).toISOString().replace(/\.\d+Z$/, "Z");
   $("#rmsg").innerHTML = `submit the issue on GitHub to start (<a href="${url}" target="_blank">reopen it</a>)`;
@@ -162,16 +175,23 @@ async function refreshJobs() {
   }
   const now = Date.now();
   const rows = runs.reverse().map(x => {
-    const m = x.display_title.match(/^compute (\S+) j<=(\d+) n<=(\d+) \(attempt (\d+)\)(?: by @(\S+))?/) || [];
+    const m = x.display_title.match(/^compute (\S+) (?:(\w+)\/(\w+) )?j<=(\d+) n<=(\d+) \(attempt (\d+)\)(?: by @(\S+))?/) || [];
+    const sp = m[2] || "whole", fl = m[3] || "F31";
     const run = x.status === "in_progress";
     const since = new Date(run ? x.run_started_at : x.created_at).getTime();
-    return `<tr data-id="${esc(m[1] || "")}"><td>${stateBadge(run ? "running" : "queued")}</td><td><code>${esc(m[1] || x.display_title)}</code></td>` +
-      `<td>${m[2] || ""}</td><td>${m[3] || ""}</td><td><a href="${x.html_url}" target="_blank">#${m[4] || 1}</a></td>` +
-      `<td>${m[5] ? esc(m[5]) : x.actor ? esc(x.actor.login) : ""}</td><td>${fmtTime((now - since) / 1000)}${run ? "" : " waiting"}</td></tr>`;
+    return `<tr data-id="${esc(m[1] || "")}" data-v="${sp}/${fl}"><td>${stateBadge(run ? "running" : "queued")}</td><td><code>${esc(m[1] || x.display_title)}</code></td>` +
+      `<td>${m[1] ? VLABEL(sp, fl) : ""}</td><td>${m[4] || ""}</td><td>${m[5] || ""}</td><td><a href="${x.html_url}" target="_blank">#${m[6] || 1}</a></td>` +
+      `<td>${m[7] ? esc(m[7]) : x.actor ? esc(x.actor.login) : ""}</td><td>${fmtTime((now - since) / 1000)}${run ? "" : " waiting"}</td></tr>`;
   });
-  $("#jobs tbody").innerHTML = rows.join("") || `<tr><td colspan="7" class="muted">no queued or running jobs</td></tr>`;
+  $("#jobs tbody").innerHTML = rows.join("") || `<tr><td colspan="8" class="muted">no queued or running jobs</td></tr>`;
   $("#jobcount").textContent = runs.length ? `(${runs.filter(x => x.status === "in_progress").length} running, ${runs.filter(x => x.status !== "in_progress").length} queued)` : "(none)";
   $("#jobnote").textContent = `updated ${new Date().toLocaleTimeString()} · up to 20 jobs run at once; same rack and j run one at a time`;
+}
+
+function setVariant(v) {
+  const [space, field] = (v || "whole/F31").split("/");
+  variant = {space, field};
+  document.querySelectorAll("input[name=variant]").forEach(el => el.checked = el.value === `${space}/${field}`);
 }
 
 async function init() {
@@ -182,10 +202,13 @@ async function init() {
   $("#ract").onclick = runViaActions;
   [racks, summary] = await Promise.all([getJSON("racks.json", []), getJSON("summary.json", {})]);
   renderList();
-  const h = decodeURIComponent(location.hash.slice(1));
+  let h = decodeURIComponent(location.hash.slice(1));
+  const vm = h.match(/^(.*?)--(chur-q|chur|q)$/);
+  if (vm) { h = vm[1]; setVariant(`${vm[2].includes("chur") ? "full" : "whole"}/${vm[2].endsWith("q") ? "Q" : "F31"}`); }
   if (h) await openCustom(h); else if (racks.length) openRack(racks[0]);
   setInterval(async () => { summary = await getJSON("summary.json", summary); renderList(); }, 120000);
-  $("#jobs tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr && tr.dataset.id && !e.target.closest("a")) openCustom(tr.dataset.id); };
+  $("#jobs tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr && tr.dataset.id && !e.target.closest("a")) { setVariant(tr.dataset.v); openCustom(tr.dataset.id); } };
+  document.querySelectorAll("input[name=variant]").forEach(el => el.onchange = () => { setVariant(el.value); if (current) openRack(current); else renderList(); });
   refreshJobs(); setInterval(() => { if (!document.hidden) refreshJobs(); }, 90000);
 }
 init();

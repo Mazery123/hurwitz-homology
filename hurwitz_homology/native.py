@@ -99,10 +99,20 @@ def speed_class(rack: Rack) -> str:
     return "native" if graded_order(rack) <= MAX_GROUP else "none"
 
 
-def supports(rack: Rack, prime: int) -> bool:
-    if not 2 <= prime <= MAX_PRIME or _binary("hurwitz-fp31" if prime == 31 else "hurwitz-fp") is None:
+def _exe_name(prime: int) -> str:
+    """``prime == 0`` means rational coefficients (certified ``hurwitz-q``)."""
+    return "hurwitz-q" if prime == 0 else "hurwitz-fp31" if prime == 31 else "hurwitz-fp"
+
+
+def supports_space(rack: Rack, space: str) -> bool:
+    """``whole`` (Hur) always; ``full`` (CHur, full monodromy) for catalog or one-component racks."""
+    return space == "whole" or catalog_args(getattr(rack, "spec", None)) is not None or rack.num_colors == 1
+
+
+def supports(rack: Rack, prime: int, space: str = "whole") -> bool:
+    if not (prime == 0 or 2 <= prime <= MAX_PRIME) or _binary(_exe_name(prime)) is None:
         return False
-    return speed_class(rack) != "none"
+    return speed_class(rack) != "none" and supports_space(rack, space)
 
 
 def _color_modulus(rack: Rack) -> int:
@@ -180,15 +190,22 @@ def _memory_gb() -> float:
 def native_betti_numbers(rack: Rack, max_weight: int, max_degree: int,
                          prime: int = 31, verbose: bool = False, workers: Optional[int] = None,
                          memory_gb: Optional[float] = None,
-                         checkpoint_dir: Optional[str] = None) -> BettiTable:
+                         checkpoint_dir: Optional[str] = None, space: str = "whole") -> BettiTable:
     """Run the native solver for ``n <= max_weight``, ``j <= max_degree``.
+
+    ``space="whole"`` gives Hur_n, ``space="full"`` the full-monodromy part CHur_n;
+    ``prime=0`` gives certified rational Betti numbers.
 
     ``checkpoint_dir`` keeps the run's state so that a later call with a larger
     ``max_weight`` (same rack, prime and ``max_degree``) resumes it.
     """
     if speed_class(rack) == "none":
         raise ValueError(f"native backend does not support rack {rack.name!r}")
-    exe = _binary("hurwitz-fp31" if prime == 31 else "hurwitz-fp")
+    if space not in ("whole", "full"):
+        raise ValueError("space must be 'whole' (Hur) or 'full' (CHur)")
+    if not supports_space(rack, space):
+        raise ValueError("CHur (full monodromy) needs a catalog rack or a rack with one component")
+    exe = _binary(_exe_name(prime))
     if exe is None:
         raise RuntimeError("native solver not built: install GMP and make, then reinstall "
                            "(or run `make -C native` and set HURWITZ_NATIVE_DIR=native/build)")
@@ -201,28 +218,28 @@ def native_betti_numbers(rack: Rack, max_weight: int, max_degree: int,
         path = os.path.abspath(os.path.join(checkpoint_dir, "rack.txt"))
         write_rack_file(rack, path)
         inst = ["--instance", "file:" + path]
-    cmd = [str(exe), *inst, "--k", str(max_degree), "--n", str(max_weight), "--space", "whole",
+    cmd = [str(exe), *inst, "--k", str(max_degree), "--n", str(max_weight), "--space", space,
            "--workers", str(workers or os.cpu_count() or 1),
            "--memory-gb", str(memory_gb or _memory_gb()),
            "--checkpoint-dir", str(checkpoint_dir), "--no-combined",
            "--progress", "compact" if verbose else "quiet"]
-    if prime != 31:
+    if prime not in (0, 31):
         cmd += ["--prime", str(prime)]
     try:
         proc = subprocess.run(cmd, stdout=None if verbose else subprocess.PIPE,
                               stderr=subprocess.STDOUT, text=True)
         if proc.returncode != 0:
             raise RuntimeError(f"native solver failed ({proc.returncode}):\n{proc.stdout or ''}")
-        files = glob.glob(os.path.join(checkpoint_dir, "results_*_whole", "betti.csv"))
+        files = glob.glob(os.path.join(checkpoint_dir, f"results_*_{space}", "betti.csv"))
         if not files:
             raise RuntimeError(f"native solver wrote no betti.csv in {checkpoint_dir}")
-        table = BettiTable(rack.name, prime, max_degree)
+        table = BettiTable(rack.name + (" [CHur]" if space == "full" else ""), prime, max_degree)
         with open(max(files, key=os.path.getmtime)) as fh:
             for rec in csv.DictReader(fh):
                 n = int(rec["n"])
                 if n > max_weight:
                     continue
-                row = [int(rec[f"whole_b{j}"]) for j in range(min(max_degree, n - 1) + 1)]
+                row = [int(rec[f"{space}_b{j}"]) for j in range(min(max_degree, n - 1) + 1)]
                 table.set_row(n, row)
         missing = set(range(1, max_weight + 1)) - set(table.rows)
         if missing:

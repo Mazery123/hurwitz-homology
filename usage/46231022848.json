@@ -3,6 +3,6 @@
  "user": "devin-ai-integration[bot]",
  "start": 1795931632.9780736,
  "privileged": false,
- "minutes": 5.0,
- "state": "running"
+ "minutes": 1.0,
+ "state": "success"
 }

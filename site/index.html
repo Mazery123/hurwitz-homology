@@ -12,14 +12,8 @@
   <p class="lede">Betti numbers of Hurwitz spaces for finite racks, computed with the native solver from
     <a href="https://github.com/Mazery123/hurwitz-homology">hurwitz-homology</a>.
     Values over F<sub>31</sub> are upper bounds for rational Betti numbers; a zero certifies rational vanishing.</p>
-  <details id="tokenbox">
-    <summary>Run computations <span id="tokenstate"></span></summary>
-    <p>Runs are GitHub Actions jobs. Paste a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">fine-grained token</a>
-      with access to <code>Mazery123/hurwitz-homology</code> only and permission <b>Actions: Read and write</b>.
-      It is stored only in this browser (localStorage) and sent only to api.github.com.</p>
-    <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
-    <button id="savetoken">Save</button> <button id="forgettoken">Forget</button>
-  </details>
+  <p class="lede">Run opens a pre-filled GitHub issue; submit it to start the job (repo owner and collaborators only).
+    The job posts progress and the final table on the issue; comment <code>/resume</code> to continue from a saved checkpoint.</p>
 </header>
 <main>
   <section id="list">

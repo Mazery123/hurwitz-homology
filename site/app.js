@@ -1,16 +1,11 @@
 "use strict";
 const REPO = "Mazery123/hurwitz-homology", DATA_REF = "data", WORKFLOW = "compute.yml";
 const $ = s => document.querySelector(s);
-const token = () => localStorage.getItem("gh_token") || "";
 let racks = [], summary = {}, current = null, pollTimer = null;
 
 async function getJSON(path, fallback) {
-  const t = token();
   try {
-    const r = t
-      ? await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${DATA_REF}`,
-          {headers: {Authorization: `Bearer ${t}`, Accept: "application/vnd.github.raw+json"}, cache: "no-store"})
-      : await fetch(`https://raw.githubusercontent.com/${REPO}/${DATA_REF}/${path}?t=${Date.now()}`, {cache: "no-store"});
+    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${DATA_REF}/${path}?t=${Date.now()}`, {cache: "no-store"});
     return r.ok ? await r.json() : fallback;
   } catch (e) { return fallback; }
 }
@@ -86,7 +81,7 @@ function renderStatus(st) {
   }
   $("#pbar").style.width = `${Math.min(100, 100 * frac)}%`;
   $("#psector").textContent = [sec, st.message].filter(Boolean).join(" · ") +
-    (!token() && st.state === "running" ? " (public view may lag ~5 min; add a token for live status)" : "");
+    (st.state === "running" ? " (status may lag a few minutes)" : "");
   const w = st.weights || {}, ns = Object.keys(w).map(Number).sort((a, b) => a - b);
   const mx = Math.max(1, ...ns.map(n => w[n].seconds));
   $("#pweights").innerHTML = ns.map(n =>
@@ -98,7 +93,7 @@ async function refreshDetail() {
   if (!current) return;
   const [table, st] = await Promise.all([getJSON(`tables/${current.id}.json`, {rows: {}}), getJSON(`status/${current.id}.json`, null)]);
   if (current.pending && (!st || st.updated < current.pending)) {
-    renderStatus({state: "queued", message: "waiting for the Actions job to start", run_url: current.runUrl});
+    renderStatus({state: "queued", message: "waiting for the issue to be submitted and the job to start"});
   } else {
     if (current.pending) current.pending = null;
     renderStatus(st);
@@ -106,7 +101,7 @@ async function refreshDetail() {
   renderTable(table, st);
   const active = current.pending || (st && (st.state === "running" || st.state === "queued"));
   clearTimeout(pollTimer);
-  if (active) pollTimer = setTimeout(refreshDetail, token() ? 10000 : 30000);
+  if (active) pollTimer = setTimeout(refreshDetail, 20000);
   if (st) { summary[current.id] = Object.assign(summary[current.id] || {}, {state: st.state}); renderList(); }
 }
 
@@ -128,38 +123,19 @@ async function openCustom(spec) {
   openRack({id, spec, name: spec, speed: "native", family: "custom"});
 }
 
-async function dispatch(ev) {
+function dispatch(ev) {
   ev.preventDefault();
   if (!current) return;
-  if (!token()) { $("#rmsg").textContent = "add a token first (Run computations, at the top)"; $("#tokenbox").open = true; return; }
-  const inputs = {rack: current.spec || current.instance, k: $("#rk").value, n: $("#rn").value,
-                  budget_minutes: $("#rb").value, auto_resume: String($("#ra").checked), attempt: "1"};
-  if (racks.find(r => r.id === current.id)) inputs.rack = current.id;
-  $("#rgo").disabled = true; $("#rmsg").textContent = "dispatching…";
-  const t0 = new Date(Date.now() - 5000).toISOString();
-  try {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
-      method: "POST", headers: {Authorization: `Bearer ${token()}`, Accept: "application/vnd.github+json"},
-      body: JSON.stringify({ref: "main", inputs})});
-    if (r.status !== 204) throw new Error(`${r.status} ${(await r.json().catch(() => ({}))).message || ""}`);
-    current.pending = t0.replace(/\.\d+Z$/, "Z");
-    $("#rmsg").textContent = `started: ${inputs.rack}, j≤${inputs.k}, n≤${inputs.n}`;
-    setTimeout(() => findRun(t0), 4000);
-    refreshDetail();
-  } catch (e) { $("#rmsg").textContent = `failed: ${e.message}`; }
-  finally { $("#rgo").disabled = false; }
-}
-
-async function findRun(since) {
-  const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/runs?event=workflow_dispatch&created=>=${since}&per_page=5`,
-                        {headers: {Authorization: `Bearer ${token()}`}}).catch(() => null);
-  const run = r && r.ok ? (await r.json()).workflow_runs[0] : null;
-  if (run && current) { current.runUrl = run.html_url; $("#rmsg").innerHTML = `started: <a href="${run.html_url}" target="_blank">job ${run.run_number}</a>`; }
-}
-
-function tokenUI() {
-  $("#tokenstate").textContent = token() ? "(token saved)" : "(token needed)";
-  $("#token").value = "";
+  const rack = racks.find(r => r.id === current.id) ? current.id : (current.spec || current.instance);
+  const k = $("#rk").value, n = $("#rn").value;
+  const body = [`rack: ${rack}`, `j: ${k}`, `n: ${n}`, `budget_minutes: ${$("#rb").value}`,
+                `auto_resume: ${$("#ra").checked}`, "",
+                `<!-- Submit to start the job. Progress: https://mazery123.github.io/hurwitz-homology/#${encodeURIComponent(current.id)} -->`].join("\n");
+  const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`run ${rack} j<=${k} n<=${n}`)}&body=${encodeURIComponent(body)}`;
+  window.open(url, "_blank", "noopener");
+  current.pending = new Date(Date.now() - 5000).toISOString().replace(/\.\d+Z$/, "Z");
+  $("#rmsg").innerHTML = `submit the issue on GitHub to start (<a href="${url}" target="_blank">reopen it</a>)`;
+  refreshDetail();
 }
 
 async function init() {
@@ -167,9 +143,6 @@ async function init() {
   $("#racks tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr) openRack(racks.find(r => r.id === tr.dataset.id)); };
   $("#customgo").onclick = () => openCustom($("#customspec").value);
   $("#runform").onsubmit = dispatch;
-  $("#savetoken").onclick = () => { const v = $("#token").value.trim(); if (v) localStorage.setItem("gh_token", v); tokenUI(); };
-  $("#forgettoken").onclick = () => { localStorage.removeItem("gh_token"); tokenUI(); };
-  tokenUI();
   [racks, summary] = await Promise.all([getJSON("racks.json", []), getJSON("summary.json", {})]);
   renderList();
   const h = decodeURIComponent(location.hash.slice(1));

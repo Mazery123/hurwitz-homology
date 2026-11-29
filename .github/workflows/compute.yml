@@ -11,10 +11,12 @@ on:
       auto_resume: {description: "start a follow-up job when the time budget runs out", type: boolean, default: false}
       budget_minutes: {description: "solver time budget before checkpointing", type: number, default: 330}
       attempt: {description: "job number in an auto-resumed chain", type: number, default: 1}
+      issue: {description: "issue to report to (set by issue-run.yml)", required: false, type: string, default: ""}
 
 permissions:
   contents: write
   actions: write
+  issues: write
 
 concurrency:
   group: compute-${{ inputs.rack }}-k${{ inputs.k }}
@@ -30,6 +32,8 @@ jobs:
       K: ${{ inputs.k }}
       N: ${{ inputs.n }}
       ATTEMPT: ${{ inputs.attempt }}
+      ISSUE: ${{ inputs.issue }}
+      GH_REPO: ${{ github.repository }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
@@ -51,6 +55,9 @@ jobs:
           rid=$(python -c "import sys; from pathlib import Path; from hurwitz_homology.site_runner import resolve; print(resolve(Path('data'), sys.argv[1])['id'])" "$RACK")
           echo "id=$rid" >> "$GITHUB_OUTPUT"
           echo "artifact=ckpt-$rid-k$K" >> "$GITHUB_OUTPUT"
+      - name: Report start
+        if: inputs.issue != ''
+        run: gh issue comment "$ISSUE" --body "Started [job $ATTEMPT]($RUN_URL) (\`${{ steps.rack.outputs.id }}\`, j≤$K, n≤$N)."
       - name: Fetch previous checkpoint
         env: {NAME: "${{ steps.rack.outputs.artifact }}"}
         run: |
@@ -97,5 +104,20 @@ jobs:
           state=$(python -c "import json; print(json.load(open('data/status/$RID.json'))['state'])")
           if [ "$state" = saved ]; then
             gh workflow run compute.yml --ref "$GITHUB_REF_NAME" -f rack="$RACK" -f k="$K" -f n="$N" \
-              -f auto_resume=true -f budget_minutes="${{ inputs.budget_minutes }}" -f attempt=$((ATTEMPT + 1))
+              -f auto_resume=true -f budget_minutes="${{ inputs.budget_minutes }}" -f attempt=$((ATTEMPT + 1)) -f issue="$ISSUE"
           fi
+      - name: Report to issue
+        if: always() && inputs.issue != '' && steps.rack.outputs.id
+        env: {RID: "${{ steps.rack.outputs.id }}", AUTO: "${{ inputs.auto_resume }}"}
+        run: |
+          git -C data pull -q --rebase -X theirs || true
+          state=$(python -c "import json; print(json.load(open('data/status/$RID.json'))['state'])" 2>/dev/null || echo failed)
+          { python -m hurwitz_homology.site_request report data "$RID" || echo "**$state**"
+            case "$state" in
+              done) echo; echo "Finished; closing.";;
+              saved) if [ "$AUTO" = true ]; then echo; echo "Checkpoint saved; auto-resume started job $((ATTEMPT + 1)).";
+                     else echo; echo "Checkpoint saved. Comment \`/resume\` to continue from it."; fi;;
+              *) echo; echo "See the [job log]($RUN_URL). Comment \`/run\` to retry.";;
+            esac; } > report.md
+          gh issue comment "$ISSUE" --body-file report.md
+          if [ "$state" = done ]; then gh issue close "$ISSUE"; fi

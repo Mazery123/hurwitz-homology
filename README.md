@@ -125,15 +125,14 @@ instances, **generic** for rack-file runs) and any custom rack spec.
 
 * **Data:** tables, run status and the rack list live on the `data` branch
   (`tables/<id>.json`, `status/<id>.json`, `summary.json`, `racks.json`).
-* **Runs:** the Run button starts `.github/workflows/compute.yml` (`rack`, `k` = max $`j`$, `n`,
-  `budget_minutes`, `auto_resume`).  The job pushes progress to the `data` branch as each weight
-  and sector finishes.
+* **Runs:** the Run button opens a pre-filled issue titled `run ...` with `rack:`, `j:`, `n:`,
+  `budget_minutes:` and `auto_resume:` lines.  Submitting it (repo owner, members and collaborators
+  only) makes `.github/workflows/issue-run.yml` start `.github/workflows/compute.yml`, which pushes
+  progress to the `data` branch as each weight and sector finishes and posts the table on the issue.
 * **Checkpoints:** when the budget (default 330 min, under the 6 h job limit) runs out the solver
-  stops and the checkpoint is uploaded as the artifact `ckpt-<id>-k<k>` (kept 90 days).  The next run
-  with the same rack and $`j`$ resumes from it.  With `auto_resume` the job starts that next run itself.
-* **Token:** create a [fine-grained token](https://github.com/settings/personal-access-tokens/new)
-  with *Repository access: only this repository* and *Permissions: Actions: Read and write*, then
-  paste it under "Run computations".  It stays in your browser's localStorage.
+  stops and the checkpoint is uploaded as the artifact `ckpt-<id>-k<k>` (kept 90 days).  Comment
+  `/resume` on the issue to continue from it (`/run n=30` also overrides keys); with
+  `auto_resume: true` the job starts the next one itself.
 
 ## Staircase certification
 

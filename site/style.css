@@ -46,3 +46,15 @@ button.secondary{background:#fff;color:var(--acc)}
 .seg input{display:none}
 .seg label:has(input:checked){background:var(--acc);color:#fff}
 .also{color:#7a8190;font-size:11px}
+#addrack{width:min(760px,95vw);border:1px solid #e3e6ec;border-radius:8px;padding:12px 16px}
+#addrack .dhead{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+#addrack .tabs{flex:1;display:flex;gap:4px}
+#addrack .tab{background:#fff;color:var(--acc)}
+#addrack .tab.on{background:var(--acc);color:#fff}
+#addrack .scroll{max-height:300px;overflow:auto;margin:6px 0}
+#addrack table{border-collapse:collapse;font-size:13px}
+#addrack td,#addrack th{padding:2px 8px;border-bottom:1px solid #f0f1f4;text-align:left}
+#racks tr.fam td{background:#f6f7f9;font-weight:600;cursor:pointer;font-size:13px}
+#famchips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.chip{background:#fff;color:var(--acc);border:1px solid var(--acc);border-radius:12px;padding:1px 9px;font-size:12px}
+.chip.on{background:var(--acc);color:#fff}

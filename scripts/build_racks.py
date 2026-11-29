@@ -59,11 +59,9 @@ def mark_isomorphic(entries):
     for e in entries:
         e.pop("same_as", None)
         e.pop("also", None)
-        if e.get("instance"):
-            t = instance_table(e["instance"])
-            e["rack_table"] = ";".join(" ".join(map(str, row)) for row in t)
-        else:
-            t = rack_from_spec(e["spec"]).conj
+        e["families"] = [e["family"]]
+        t = instance_table(e["instance"]) if e.get("instance") else rack_from_spec(e["spec"]).conj
+        e["rack_table"] = ";".join(" ".join(map(str, row)) for row in t)
         tables[e["id"]], e["iso"] = t, invariant(t)
     leaders = []
     for e in sorted(entries, key=lambda e: e.get("speed") != "tuned"):
@@ -74,6 +72,8 @@ def mark_isomorphic(entries):
         else:
             e["same_as"] = lead["id"]
             lead.setdefault("also", []).append(e["name"])
+            if e["family"] not in lead["families"]:
+                lead["families"].append(e["family"])
 
 
 def main(data):

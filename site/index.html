@@ -23,19 +23,15 @@
 <main>
   <section id="list">
     <div class="tools">
-      <input id="filter" placeholder="filter racks (name, spec, family)">
+      <input id="filter" type="search" placeholder="search racks: name, spec, alias (e.g. D3, A5, affine:13)">
       <label><input type="checkbox" id="fastonly"> fast only</label>
+      <button id="addbtn" type="button">+ Add rack</button>
     </div>
+    <div id="famchips"></div>
     <table id="racks">
       <thead><tr><th>rack</th><th>|X|</th><th>|G|</th><th>speed</th><th>computed</th><th>run</th></tr></thead>
       <tbody></tbody>
     </table>
-    <div class="custom">
-      <h3>Custom rack</h3>
-      <p>Any spec accepted by the CLI, e.g. <code>perm:4:(0,1);(1,2,3):(0,1)</code>, <code>affine:23:5</code>,
-        <code>trivial:5</code> or <code>table:0 2 1;2 1 0;1 0 2</code>.</p>
-      <input id="customspec" placeholder="rack spec"> <button id="customgo">Open</button>
-    </div>
     <p class="legend"><span class="badge tuned">fast</span> hand-tuned native instance with extra symmetry reductions;
       <span class="badge native">generic</span> native solver on a rack file (inner-conjugation sectors only, slower).</p>
   </section>
@@ -67,6 +63,33 @@
     <p class="meta" id="tupdated"></p>
   </section>
 </main>
+<dialog id="addrack">
+  <div class="dhead"><b>Add a rack</b>
+    <span class="tabs"><button type="button" class="tab" data-tab="group">Group + classes</button><button type="button" class="tab" data-tab="library">Quandle library</button><button type="button" class="tab" data-tab="table">Rack table</button><button type="button" class="tab" data-tab="spec">Spec</button></span>
+    <button type="button" id="ar-close" class="secondary">✕</button></div>
+  <div class="pane" id="ar-group">
+    <p class="meta">A union of conjugacy classes of a permutation group (points 0-based, generators separated by ';').</p>
+    <select id="ar-preset"></select> degree <input id="ar-deg" type="number" min="2" max="30" value="4" style="width:4em">
+    generators <input id="ar-gens" value="(0,1);(0,1,2,3)" style="width:22em"> <button type="button" id="ar-gcompute">Classes</button>
+    <p id="ar-gmsg" class="meta"></p><div class="scroll"><table id="ar-classes"></table></div>
+    <p><input id="ar-gspec" readonly style="width:30em"> <span id="ar-gsize" class="meta"></span> <button type="button" id="ar-gopen">Open</button></p>
+  </div>
+  <div class="pane" id="ar-library" hidden>
+    <p class="meta">Connected quandles of order ≤ 47 from Vendramin's RIG library (connected quandles are faithful, so all are supported).</p>
+    order <select id="ar-lorder"></select><div class="scroll"><table id="ar-lib"></table></div>
+  </div>
+  <div class="pane" id="ar-table" hidden>
+    <p class="meta">Rows x, columns y, entry x^y, on 0..m-1. Faithful quandles only.</p>
+    <textarea id="ar-tabletext" rows="8" cols="50" placeholder="0 2 1&#10;2 1 0&#10;1 0 2"></textarea>
+    <p><button type="button" id="ar-topen">Check and open</button> <span id="ar-tmsg" class="meta"></span></p>
+  </div>
+  <div class="pane" id="ar-spec" hidden>
+    <p class="meta">Any CLI spec, e.g. <code>perm:4:(0,1);(1,2,3):(0,1)</code>, <code>affine:23:5</code>, <code>trivial:5</code>, <code>table:0 2 1;2 1 0;1 0 2</code>.</p>
+    <input id="ar-spec" style="width:30em"> <button type="button" id="ar-sopen">Open</button>
+  </div>
+  <p class="meta">Racks isomorphic to a listed one use its tables. A run on a new rack adds it under Community.</p>
+</dialog>
 <script src="app.js"></script>
+<script src="addrack.js"></script>
 </body>
 </html>

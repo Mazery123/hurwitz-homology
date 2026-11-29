@@ -42,10 +42,17 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", 
 const fmtTime = s => s < 90 ? `${s.toFixed(0)} s` : s < 5400 ? `${(s / 60).toFixed(1)} min` : `${(s / 3600).toFixed(2)} h`;
 const fmtMem = m => m >= 1024 ? `${(m / 1024).toFixed(2)} GiB` : `${m.toFixed(0)} MiB`;
 
+let famFilter = "all";
+const famsOf = r => (r.families || [r.family]).map(f => f === "custom" ? "community" : f);
+function renderChips() {
+  const fams = ["all", ...new Set(racks.filter(r => !r.same_as).flatMap(famsOf))];
+  $("#famchips").innerHTML = fams.map(f => `<button type="button" class="chip${f === famFilter ? " on" : ""}" data-f="${esc(f)}">${esc(f)}</button>`).join("");
+}
 function renderList() {
   const q = $("#filter").value.toLowerCase(), fast = $("#fastonly").checked;
+  renderChips();
   $("#racks tbody").innerHTML = racks.filter(r => !r.same_as &&
-      (!fast || r.speed === "tuned") &&
+      (!fast || r.speed === "tuned") && (famFilter === "all" || famsOf(r).includes(famFilter)) &&
       [r.id, r.name, r.spec || r.instance, r.family, ...(r.also || [])].join(" ").toLowerCase().includes(q))
     .map(r => {
       const s = summary[vkey(r.id)] || {};
@@ -147,6 +154,13 @@ async function openCustom(spec) {
   spec = spec.trim(); if (!spec) return;
   const known = racks.find(r => r.spec === spec || r.instance === spec || r.id === spec);
   if (known) return openRack(racks.find(r => r.id === known.same_as) || known);
+  let t = null;
+  try { t = window.RackTools && RackTools.specTable(spec); } catch (e) {}
+  if (t) {
+    const twin = racks.find(r => !r.same_as && r.size === t.length && r.rack_table &&
+      RackTools.findIso(t, r.rack_table.split(";").map(row => row.split(" ").map(Number))));
+    if (twin) { await openRack(twin); $("#rmsg").textContent = `${spec} is isomorphic to this rack, so it uses these tables.`; return; }
+  }
   const id = "custom-" + (await sha1hex(spec)).slice(0, 10);
   openRack({id, spec, name: spec, speed: "native", family: "custom"});
 }
@@ -213,7 +227,7 @@ function setVariant(v) {
 async function init() {
   $("#filter").oninput = renderList; $("#fastonly").onchange = renderList;
   $("#racks tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr) openRack(racks.find(r => r.id === tr.dataset.id)); };
-  $("#customgo").onclick = () => openCustom($("#customspec").value);
+  $("#famchips").onclick = e => { const b = e.target.closest(".chip"); if (b) { famFilter = b.dataset.f; renderList(); } };
   $("#runform").onsubmit = dispatch;
   $("#ract").onclick = runViaActions;
   [racks, summary] = await Promise.all([getJSON("racks.json", []), getJSON("summary.json", {})]);

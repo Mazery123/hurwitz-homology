@@ -17,7 +17,8 @@ function app() {
     return elements.get(selector);
   };
   const context = vm.createContext({
-    document: {querySelector: node}, crypto: webcrypto, TextEncoder,
+    document: {querySelector: node, querySelectorAll: () => []}, crypto: webcrypto, TextEncoder,
+    location: {hash: ''}, setInterval() {},
     addEventListener() {}, fetch: async () => ({ok: false, status: 403}),
   });
   context.window = context;
@@ -67,4 +68,17 @@ test('dialog controls have unique IDs, including the specification input', () =>
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(x => x[1]);
   assert.equal(new Set(ids).size, ids.length);
   assert.match(html, /<input id="ar-specinput"/);
+});
+
+test('reloading the browse-racks anchor opens a real catalogue rack', async () => {
+  const {run} = app();
+  run(`
+    location.hash = '#list';
+    getJSON = async path => path === 'racks.json' ? [{id: 'd3'}] : {};
+    renderList = refreshUsage = refreshJobs = () => {};
+    openRack = r => { globalThis.opened = r.id; };
+    openCustom = spec => { throw new Error('Unexpected custom rack: ' + spec); };
+  `);
+  await run('init()');
+  assert.equal(run('opened'), 'd3');
 });

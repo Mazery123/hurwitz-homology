@@ -356,7 +356,7 @@ async function init() {
   $("#mgn").onchange = () => refreshDetail();
   [racks, summary] = await Promise.all([getJSON("racks.json", []), getJSON("summary.json", {})]);
   renderList();
-  let h = decodeURIComponent(location.hash.slice(1));
+  let h = location.hash === "#list" ? "" : decodeURIComponent(location.hash.slice(1));
   const vm = h.match(/^(.*?)--(chur-q|chur|mg-q|mg|q)$/);
   if (vm) { h = vm[1]; setVariant(`${vm[2].includes("chur") ? "full" : vm[2].startsWith("mg") ? "multi" : "whole"}/${vm[2].endsWith("q") ? "Q" : "F31"}`); }
   if (h) await openCustom(h); else if (racks.length) openRack(racks[0]);

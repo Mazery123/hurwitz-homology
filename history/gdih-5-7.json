@@ -1,5 +1,22 @@
 [
  {
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 3,
+  "state": "saved",
+  "started": "2026-11-29T06:48:45Z",
+  "updated": "2026-11-29T06:49:46Z",
+  "elapsed_s": 60.7,
+  "peak_mib": 442.8,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
   "field": "Q",
   "spaces": [
    "whole",

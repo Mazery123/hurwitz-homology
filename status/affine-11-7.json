@@ -7,21 +7,142 @@
  ],
  "field": "F31",
  "state": "done",
- "k": 0,
+ "k": 1,
  "target_n": 30,
  "completed_n": 30,
- "current_n": null,
- "sectors": null,
- "elapsed_s": 0.1,
- "mem_mib": 7.6,
- "peak_mib": 7.6,
- "started": "2026-11-29T06:18:37Z",
- "updated": "2026-11-29T06:18:37Z",
+ "current_n": 30,
+ "sectors": "2/2",
+ "elapsed_s": 4.0,
+ "mem_mib": 14.2,
+ "peak_mib": 14.9,
+ "started": "2026-11-29T06:52:23Z",
+ "updated": "2026-11-29T06:52:27Z",
  "run_url": "",
  "attempt": 1,
  "auto_resume": false,
  "budget_minutes": 1.0,
- "weights": {},
+ "weights": {
+  "1": {
+   "seconds": 0.0,
+   "peak_mib": 7.2
+  },
+  "2": {
+   "seconds": 0.0,
+   "peak_mib": 7.4
+  },
+  "3": {
+   "seconds": 0.1,
+   "peak_mib": 7.7
+  },
+  "4": {
+   "seconds": 0.1,
+   "peak_mib": 8.7
+  },
+  "5": {
+   "seconds": 0.1,
+   "peak_mib": 9.6
+  },
+  "6": {
+   "seconds": 0.1,
+   "peak_mib": 9.6
+  },
+  "7": {
+   "seconds": 0.1,
+   "peak_mib": 9.9
+  },
+  "8": {
+   "seconds": 0.0,
+   "peak_mib": 9.9
+  },
+  "9": {
+   "seconds": 0.1,
+   "peak_mib": 10.0
+  },
+  "10": {
+   "seconds": 0.2,
+   "peak_mib": 12.3
+  },
+  "11": {
+   "seconds": 0.1,
+   "peak_mib": 12.3
+  },
+  "12": {
+   "seconds": 0.1,
+   "peak_mib": 12.3
+  },
+  "13": {
+   "seconds": 0.1,
+   "peak_mib": 12.3
+  },
+  "14": {
+   "seconds": 0.1,
+   "peak_mib": 12.3
+  },
+  "15": {
+   "seconds": 0.1,
+   "peak_mib": 12.3
+  },
+  "16": {
+   "seconds": 0.1,
+   "peak_mib": 12.3
+  },
+  "17": {
+   "seconds": 0.1,
+   "peak_mib": 12.3
+  },
+  "18": {
+   "seconds": 0.0,
+   "peak_mib": 12.3
+  },
+  "19": {
+   "seconds": 0.0,
+   "peak_mib": 12.3
+  },
+  "20": {
+   "seconds": 0.3,
+   "peak_mib": 14.3
+  },
+  "21": {
+   "seconds": 0.1,
+   "peak_mib": 14.3
+  },
+  "22": {
+   "seconds": 0.1,
+   "peak_mib": 14.4
+  },
+  "23": {
+   "seconds": 0.1,
+   "peak_mib": 14.4
+  },
+  "24": {
+   "seconds": 0.1,
+   "peak_mib": 14.4
+  },
+  "25": {
+   "seconds": 0.1,
+   "peak_mib": 14.4
+  },
+  "26": {
+   "seconds": 0.1,
+   "peak_mib": 14.4
+  },
+  "27": {
+   "seconds": 0.1,
+   "peak_mib": 14.4
+  },
+  "28": {
+   "seconds": 0.1,
+   "peak_mib": 14.4
+  },
+  "29": {
+   "seconds": 0.0,
+   "peak_mib": 14.4
+  },
+  "30": {
+   "seconds": 0.3,
+   "peak_mib": 14.9
+  }
+ },
  "message": "",
  "checkpoints": {}
 }

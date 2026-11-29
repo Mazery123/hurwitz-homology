@@ -1,5 +1,185 @@
 [
  {
+  "rack": "affine-13-2",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:52:28Z",
+  "updated": "2026-11-29T06:52:32Z",
+  "elapsed_s": 4.0,
+  "peak_mib": 15.8,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-11-7",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:52:23Z",
+  "updated": "2026-11-29T06:52:27Z",
+  "elapsed_s": 4.0,
+  "peak_mib": 14.9,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-11-5",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:52:19Z",
+  "updated": "2026-11-29T06:52:23Z",
+  "elapsed_s": 4.0,
+  "peak_mib": 18.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-11-3",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:52:14Z",
+  "updated": "2026-11-29T06:52:18Z",
+  "elapsed_s": 4.2,
+  "peak_mib": 18.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-11-2",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:52:10Z",
+  "updated": "2026-11-29T06:52:14Z",
+  "elapsed_s": 3.9,
+  "peak_mib": 13.8,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-7-3",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:52:06Z",
+  "updated": "2026-11-29T06:52:10Z",
+  "elapsed_s": 4.0,
+  "peak_mib": 14.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-7-2",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:52:00Z",
+  "updated": "2026-11-29T06:52:05Z",
+  "elapsed_s": 5.2,
+  "peak_mib": 16.7,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-5-2",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:51:56Z",
+  "updated": "2026-11-29T06:52:00Z",
+  "elapsed_s": 4.1,
+  "peak_mib": 13.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-3-3-3",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 5,
+  "state": "saved",
+  "started": "2026-11-29T06:50:53Z",
+  "updated": "2026-11-29T06:51:55Z",
+  "elapsed_s": 61.7,
+  "peak_mib": 1069.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-7-7",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 5,
+  "state": "saved",
+  "started": "2026-11-29T06:49:46Z",
+  "updated": "2026-11-29T06:50:53Z",
+  "elapsed_s": 66.7,
+  "peak_mib": 773.7,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
   "rack": "sym-3",
   "field": "F31",
   "spaces": [
@@ -15,6 +195,348 @@
   "elapsed_s": 383.4,
   "peak_mib": 2241.6,
   "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46234710001",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-5-7",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 3,
+  "state": "saved",
+  "started": "2026-11-29T06:48:45Z",
+  "updated": "2026-11-29T06:49:46Z",
+  "elapsed_s": 60.7,
+  "peak_mib": 442.8,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-5-5",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:48:02Z",
+  "updated": "2026-11-29T06:48:45Z",
+  "elapsed_s": 43.6,
+  "peak_mib": 103.9,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-3-7",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:47:48Z",
+  "updated": "2026-11-29T06:48:01Z",
+  "elapsed_s": 13.5,
+  "peak_mib": 89.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-3-5",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:47:36Z",
+  "updated": "2026-11-29T06:47:47Z",
+  "elapsed_s": 11.0,
+  "peak_mib": 43.8,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-3-3",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:47:23Z",
+  "updated": "2026-11-29T06:47:36Z",
+  "elapsed_s": 12.6,
+  "peak_mib": 28.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "a4",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:47:19Z",
+  "updated": "2026-11-29T06:47:23Z",
+  "elapsed_s": 4.1,
+  "peak_mib": 12.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-25",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:46:56Z",
+  "updated": "2026-11-29T06:47:19Z",
+  "elapsed_s": 22.3,
+  "peak_mib": 54.4,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-13",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:46:48Z",
+  "updated": "2026-11-29T06:46:56Z",
+  "elapsed_s": 7.8,
+  "peak_mib": 17.8,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-11",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:46:40Z",
+  "updated": "2026-11-29T06:46:48Z",
+  "elapsed_s": 7.7,
+  "peak_mib": 17.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-9",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:46:27Z",
+  "updated": "2026-11-29T06:46:40Z",
+  "elapsed_s": 13.6,
+  "peak_mib": 17.4,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-8",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:46:11Z",
+  "updated": "2026-11-29T06:46:26Z",
+  "elapsed_s": 15.1,
+  "peak_mib": 29.8,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-7",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:46:03Z",
+  "updated": "2026-11-29T06:46:11Z",
+  "elapsed_s": 7.4,
+  "peak_mib": 14.4,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-6",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:45:46Z",
+  "updated": "2026-11-29T06:46:03Z",
+  "elapsed_s": 17.1,
+  "peak_mib": 19.9,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-5",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:45:35Z",
+  "updated": "2026-11-29T06:45:46Z",
+  "elapsed_s": 10.7,
+  "peak_mib": 13.5,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-4",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:45:26Z",
+  "updated": "2026-11-29T06:45:35Z",
+  "elapsed_s": 8.6,
+  "peak_mib": 17.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-7",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 8,
+  "state": "saved",
+  "started": "2026-11-29T06:44:16Z",
+  "updated": "2026-11-29T06:45:26Z",
+  "elapsed_s": 70.1,
+  "peak_mib": 405.5,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-6",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 15,
+  "state": "saved",
+  "started": "2026-11-29T06:43:04Z",
+  "updated": "2026-11-29T06:44:16Z",
+  "elapsed_s": 71.4,
+  "peak_mib": 425.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-8",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 8,
+  "completed_n": 6,
+  "state": "saved",
+  "started": "2026-11-29T06:36:10Z",
+  "updated": "2026-11-29T06:43:06Z",
+  "elapsed_s": 416.8,
+  "peak_mib": 1890.9,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-5",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:42:10Z",
+  "updated": "2026-11-29T06:43:04Z",
+  "elapsed_s": 54.2,
+  "peak_mib": 53.2,
+  "run_url": "",
   "attempt": 1
  },
  {

@@ -1,0 +1,92 @@
+{
+ "id": "affine-19-8--q",
+ "rack": "affine-19-8",
+ "spaces": [
+  "whole",
+  "full"
+ ],
+ "field": "Q",
+ "state": "running",
+ "k": 0,
+ "target_n": 30,
+ "completed_n": 16,
+ "current_n": 17,
+ "sectors": "1/19",
+ "elapsed_s": 8.0,
+ "mem_mib": 25.0,
+ "peak_mib": 26.1,
+ "started": "2026-11-29T06:32:15Z",
+ "updated": "2026-11-29T06:32:23Z",
+ "run_url": "",
+ "attempt": 1,
+ "auto_resume": false,
+ "budget_minutes": 1.0,
+ "weights": {
+  "1": {
+   "seconds": 0.0,
+   "peak_mib": 22.1
+  },
+  "2": {
+   "seconds": 0.0,
+   "peak_mib": 22.1
+  },
+  "3": {
+   "seconds": 0.1,
+   "peak_mib": 22.1
+  },
+  "4": {
+   "seconds": 0.2,
+   "peak_mib": 22.1
+  },
+  "5": {
+   "seconds": 0.4,
+   "peak_mib": 25.0
+  },
+  "6": {
+   "seconds": 0.2,
+   "peak_mib": 26.1
+  },
+  "7": {
+   "seconds": 0.1,
+   "peak_mib": 26.1
+  },
+  "8": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "9": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "10": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "11": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "12": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "13": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "14": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "15": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "16": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  }
+ },
+ "message": "",
+ "checkpoints": {}
+}

@@ -1,0 +1,26 @@
+{
+ "id": "dihedral-6--mg",
+ "rack": "dihedral-6",
+ "spaces": [
+  "multi"
+ ],
+ "field": "F31",
+ "state": "running",
+ "k": 3,
+ "target_n": 10,
+ "completed_n": 0,
+ "current_n": null,
+ "sectors": null,
+ "elapsed_s": 0.3,
+ "mem_mib": 0,
+ "peak_mib": 0,
+ "started": "2026-11-29T14:50:37Z",
+ "updated": "2026-11-29T14:50:38Z",
+ "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46274948485",
+ "attempt": 1,
+ "auto_resume": false,
+ "budget_minutes": 330.0,
+ "weights": {},
+ "message": "",
+ "checkpoints": {}
+}

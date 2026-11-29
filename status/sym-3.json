@@ -6,17 +6,17 @@
   "full"
  ],
  "field": "F31",
- "state": "running",
+ "state": "failed",
  "k": 9,
  "target_n": 35,
  "completed_n": 11,
  "current_n": 12,
  "sectors": "1/2",
- "elapsed_s": 8229.5,
+ "elapsed_s": 8280.1,
  "mem_mib": 10310.0,
  "peak_mib": 10310.0,
  "started": "2026-11-29T14:15:54Z",
- "updated": "2026-11-29T16:33:03Z",
+ "updated": "2026-11-29T16:33:54Z",
  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46271743131",
  "attempt": 1,
  "auto_resume": false,
@@ -67,6 +67,6 @@
    "peak_mib": 2381.5
   }
  },
- "message": "",
+ "message": "[8268.3s; 10310.0 MiB] PROGRESS n=12/35 component=equivariant sectors_saved=1/2 sector_jobs=1 internal_compute_threads=0 thread_budget=4 CPU=35% weight_elapsed=8060.4s RAM=10.1/11.7 GiB\n  worker=1 sector=0 phase=exact delayed F31 sparse certificate step=ordered pivot commits count=332271/4591 rank=155788 pivot_entries=1053828055 phase_elapsed=137.7s\n[8277.3s; 10310.0 MiB] PARTIAL_SAVED phase=initial boundary outer_rows=332271 panel_rows=0 complete=1 bytes=4216237988 seconds=21.295702 path=/home/runner/work/hurwitz-homology/hurwitz-homology/ckpt/component_3_k9_p31/orbit_work/n12/partial_sector_0/initial_q6_cols218967.panels\n[8277.3s; 10310.0 MiB] STREAM_INITIAL rows=332271 columns=218967 entries=1761484771 reverse_entries=98622866 rank=155788 index_s=19.556840 generate_s=55.237356 reduce_s=7973.196816 seconds=8069.398135\nERROR memory budget reached (max of RSS and macOS footprint when available); resume with fewer threads, a narrower strip, or a larger --memory-gb",
  "checkpoints": {}
 }

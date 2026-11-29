@@ -1792,12 +1792,12 @@
  "sym-3": {
   "max_n": 30,
   "max_j": 9,
-  "state": "running",
+  "state": "failed",
   "k": 9,
   "target_n": 35,
   "completed_n": 11,
   "current_n": 12,
-  "updated": "2026-11-29T16:33:03Z"
+  "updated": "2026-11-29T16:33:54Z"
  },
  "sym-4--chur-q": {
   "max_n": 30,

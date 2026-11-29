@@ -63,4 +63,3 @@ jobs:
           gh issue reopen "$NUM" 2>/dev/null || true
           gh workflow run compute.yml -f rack="$RACK" -f k="$K" -f n="$N" -f budget_minutes="$B" \
             -f auto_resume="$A" -f issue="$NUM" -f requester="$REQ_USER" -f assoc="$ASSOC"
-          gh issue comment "$NUM" --body "Queued \`$RACK\`, j≤$K, n≤$N for @$REQ_USER (budget $B min, auto-resume $A). Progress: [workflow runs](https://github.com/$GH_REPO/actions/workflows/compute.yml)."

@@ -65,9 +65,6 @@ jobs:
           echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
           python -m hurwitz_homology.site_request usage data "$GITHUB_RUN_ID" "$REQ_USER" "$ASSOC" "$BUDGET" running
           python -c "from pathlib import Path; from hurwitz_homology.site_runner import git_push; git_push(Path('data'), 'usage: run $GITHUB_RUN_ID')"
-      - name: Report start
-        if: inputs.issue != ''
-        run: gh issue comment "$ISSUE" --body "Started [job $ATTEMPT]($RUN_URL) (\`${{ steps.rack.outputs.id }}\`, j≤$K, n≤$N)."
       - name: Fetch previous checkpoint
         env: {NAME: "${{ steps.rack.outputs.artifact }}"}
         run: |
@@ -141,5 +138,6 @@ jobs:
                      else echo "Checkpoint saved${STOPPED:+ (auto-resume stopped: $STOPPED)}. Comment \`/resume\` to continue from it."; fi;;
               *) echo; echo "See the [job log]($RUN_URL). Comment \`/run\` to retry.";;
             esac; } > report.md
+          echo; echo "[job $ATTEMPT log]($RUN_URL)" >> report.md
           gh issue comment "$ISSUE" --body-file report.md
           if [ "$state" = done ]; then gh issue close "$ISSUE"; fi

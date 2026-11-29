@@ -1,0 +1,7 @@
+{
+ "public_minutes_per_user_7d": 120,
+ "public_minutes_all_users_24h": 1440,
+ "public_max_job_minutes": 60,
+ "public_max_active_jobs_per_user": 1,
+ "privileged": ["OWNER", "MEMBER", "COLLABORATOR"]
+}

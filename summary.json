@@ -1801,11 +1801,11 @@
   "max_n": 30,
   "max_j": 4,
   "state": "running",
-  "k": 1,
-  "target_n": 30,
-  "completed_n": 9,
-  "current_n": 10,
-  "updated": "2026-11-29T06:42:28Z"
+  "k": 3,
+  "target_n": 20,
+  "completed_n": 0,
+  "current_n": null,
+  "updated": "2026-11-29T06:46:04Z"
  },
  "sym-6--chur-q": {
   "max_n": 12,

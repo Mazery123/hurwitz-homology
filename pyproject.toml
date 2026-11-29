@@ -9,7 +9,7 @@ description = "Homology of Hurwitz spaces via minimal resolutions over quantum s
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-dependencies = ["python-flint>=0.5"]
+dependencies = ["python-flint>=0.5", "numpy>=1.21"]
 
 [project.optional-dependencies]
 test = ["pytest"]

@@ -163,7 +163,24 @@ inline const vector<string>&names(){static const vector<string>out={
  "Aff17_T2","Aff17_T3","Aff17_T4","Aff19_T2","Aff19_T4","Aff19_T7","Aff19_T8",
  "Aff29_T12","Aff29_T7","Aff31_T15","Aff31_T2","Aff31_T5","Aff37_T10","Aff37_T6","Aff43_T6",
  "GDih3x3","GDih3x3x3","GDih5x5","GDih5x7","GDih7x7","GDih3x5","GDih3x7","SL2_3_U","SL2_5_U","SL2_7_U"};return out;}
+// Arbitrary rack given as a group multiplication table (identity 0) and a
+// conjugation-closed set of letters: "name\norder\n<table rows>\nA letters...".
+inline Group from_file(const string&path){
+ ifstream in(path);if(!in)throw runtime_error("cannot open rack file "+path);
+ Group g;uint64_t order=0;if(!(in>>g.name>>order)||order<1||order>65536)throw runtime_error("rack file: bad header (name, group order <= 65536)");
+ if(!regex_match(g.name,regex("[A-Za-z0-9_.-]+")))throw runtime_error("rack file: name must match [A-Za-z0-9_.-]+");
+ g.order=uint32_t(order);g.table.resize(size_t(order)*order);
+ for(auto&x:g.table){uint64_t v;if(!(in>>v)||v>=order)throw runtime_error("rack file: bad multiplication table");x=uint32_t(v);}
+ uint64_t size=0;if(!(in>>size)||size<1||size>order)throw runtime_error("rack file: bad alphabet size");
+ g.letters.resize(size);for(auto&x:g.letters){uint64_t v;if(!(in>>v)||v>=order)throw runtime_error("rack file: bad letter");x=uint32_t(v);}
+ sort(g.letters.begin(),g.letters.end());if(adjacent_find(g.letters.begin(),g.letters.end())!=g.letters.end())throw runtime_error("rack file: repeated letter");
+ g.parameter=int(size);auto chosen=g.letters;g.finish(chosen[0]);g.letters=chosen;
+ if(order<=256)for(uint32_t a=0;a<order;a++)for(uint32_t b=0;b<order;b++)for(uint32_t c=0;c<order;c++)if(g.mul(g.mul(a,b),c)!=g.mul(a,g.mul(b,c)))throw runtime_error("rack file: table is not associative");
+ for(auto a:g.letters)for(uint32_t h=0;h<order;h++)if(!binary_search(g.letters.begin(),g.letters.end(),g.conjugate(h,a)))throw runtime_error("rack file: letters are not closed under conjugation");
+ return g;
+}
 inline Group build(const string&name){
+ if(name.rfind("file:",0)==0)return from_file(name.substr(5));
  // Accept these instances directly without requiring workbook catalog entries.
  if(name=="Aff9_J6")return affine9_jordan6(name);
  if(name=="Aff9_T2")return affine_multiplier(Cyclic9{},2,name);

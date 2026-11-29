@@ -108,6 +108,53 @@ def test_native_matches_cpp(spec, n, j, prime):
 def test_auto_backend_selection():
     from hurwitz_homology.resolution import select_backend
     from hurwitz_homology.native import have_native
-    assert select_backend(rack_from_spec("trivial:2")) in ("cpp", "python")
-    if have_native():
-        assert select_backend(rack_from_spec("sym:3")) == "native"
+    expected = ("native",) if have_native() else ("cpp", "python")
+    assert select_backend(rack_from_spec("trivial:2")) in expected
+    assert select_backend(rack_from_spec("sym:3")) in expected
+    assert select_backend(rack_from_spec("sym:3"), prime=31, backend="python") == "python"
+
+
+@pytest.mark.skipif(not __import__("hurwitz_homology.native").native.have_native(),
+                    reason="native solver not built")
+@pytest.mark.parametrize("spec,n,j", [
+    ("trivial:2", 6, None),
+    ("trivial:3", 4, None),
+    ("sym:3", 9, 3),
+    ("sym:4", 5, 2),
+    ("affine:9:2", 4, None),
+    ("perm:4:(0,1,2,3);(0,1):(0,1,2,3)", 5, None),
+    ("perm:5:(0,1,2);(2,3,4):(0,1,2)", 4, 1),
+    ("perm:4:(0,1);(1,2);(2,3):(0,1);(0,1,2,3)", 4, None),
+    ("table:0 2 1;2 1 0;1 0 2", 6, None),
+])
+def test_native_rack_file_matches_cpp(spec, n, j):
+    r = rack_from_spec(spec)
+    r.spec = None  # bypass the tuned instances: exercise --instance file:
+    native = hurwitz_betti_numbers(r, n, j, backend="native", workers=2)
+    ref = hurwitz_betti_numbers(
+        r, n, j, backend="cpp" if __import__("hurwitz_homology").have_cpp() else "python")
+    assert native.rows == ref.rows
+
+
+def test_table_rack():
+    from hurwitz_homology.racks import rack_from_table
+    d3 = rack_from_spec("table:0 2 1;2 1 0;1 0 2")
+    assert hurwitz_betti_numbers(d3, 5, backend="cpp" if __import__("hurwitz_homology").have_cpp()
+                                 else "python").rows == \
+        hurwitz_betti_numbers(rack_from_spec("dihedral:3"), 5, backend="python").rows
+    with pytest.raises(ValueError):
+        rack_from_table([[0, 0], [1, 1]])          # trivial rack: not faithful
+    with pytest.raises(ValueError):
+        rack_from_table([[1, 1], [0, 0]])          # x^x != x: not a quandle
+    with pytest.raises(ValueError):
+        rack_from_table([[0, 1], [0, 1]])          # columns not bijections
+
+
+def test_speed_class():
+    from hurwitz_homology.native import have_native, speed_class
+    if not have_native():
+        return
+    assert speed_class(rack_from_spec("sym:4")) == "tuned"
+    assert speed_class(rack_from_spec("affine:5:2")) == "tuned"
+    assert speed_class(rack_from_spec("affine:23:5")) == "native"
+    assert speed_class(rack_from_spec("trivial:3")) == "native"

@@ -12,7 +12,7 @@ from .resolution import DEFAULT_PRIME, hurwitz_betti_numbers
 from .stability import (exponent_bound, find_staircases, sd_exponent, sd_inverse_slope,
                         sd_staircase_constant, slope, stabilization_onset, stable_range)
 
-RACK_HELP = ("rack spec: sym:d | dihedral:k | gdih:k1,k2,... | a4 | affine:p:m | trivial:m | "
+RACK_HELP = ("rack spec: sym:d | dihedral:k | gdih:k1,k2,... | a4 | affine:p:m | trivial:m | table:ROWS | "
              "perm:DEG:GENS:REPS")
 
 

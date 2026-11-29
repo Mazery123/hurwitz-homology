@@ -270,7 +270,7 @@ def select_backend(rack: Rack, prime: int = DEFAULT_PRIME, backend: str = "auto"
         raise ValueError(f"backend must be one of {BACKENDS}")
     if backend != "auto":
         return backend
-    if native.supports(getattr(rack, "spec", None), prime):
+    if native.supports(rack, prime):
         return "native"
     return "cpp" if _core is not None else "python"
 
@@ -283,8 +283,9 @@ def hurwitz_betti_numbers(rack: Rack, max_weight: int, max_degree: Optional[int]
     """Betti numbers ``dim H_j(Hur^c_n; F_prime)`` for ``n <= max_weight``.
 
     If ``max_degree`` is omitted every degree ``j <= n - 1`` is computed.
-    ``backend``: ``"native"`` (optimized multithreaded solver in ``native/``;
-    racks from :func:`rack_from_spec` of kind sym, dihedral, gdih, a4, affine),
+    ``backend``: ``"native"`` (optimized multithreaded solver in ``native/``; tuned
+    instances for sym, dihedral, gdih, a4 and catalogued affine racks, any other rack
+    with grading group of order <= ``native.MAX_GROUP`` via a rack file),
     ``"cpp"``, ``"python"``, or ``"auto"`` (the first of these that applies).
     ``workers``, ``memory_gb`` and ``checkpoint_dir`` only affect ``native``.
     """
@@ -292,7 +293,7 @@ def hurwitz_betti_numbers(rack: Rack, max_weight: int, max_degree: Optional[int]
         max_degree = max(max_weight - 1, 0)
     chosen = select_backend(rack, prime, backend)
     if chosen == "native":
-        return native.native_betti_numbers(getattr(rack, "spec", None), rack.name, max_weight,
+        return native.native_betti_numbers(rack, max_weight,
                                            max_degree, prime, verbose, workers, memory_gb,
                                            checkpoint_dir)
     res = make_resolution(rack, max_degree, prime, verbose, chosen)

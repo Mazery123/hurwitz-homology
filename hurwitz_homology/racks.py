@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from itertools import product as iproduct
-from typing import Dict, Iterable, List, Sequence, Tuple
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 Perm = Tuple[int, ...]
 
@@ -83,6 +83,7 @@ class Rack:
     elem_to_group: List[int] = field(init=False)
     color: List[int] = field(init=False)
     num_colors: int = field(init=False)
+    spec: Optional[str] = field(default=None, compare=False)
 
     def __post_init__(self) -> None:
         if len(set(self.elements)) != len(self.elements):
@@ -161,6 +162,36 @@ def conjugacy_class_rack(gens: Sequence[Perm], reps: Sequence[Perm], name: str =
     return Rack(name, sorted(elems))
 
 
+def rack_from_table(table: Sequence[Sequence[int]], name: str = "table rack") -> Rack:
+    """Abstract rack on ``0..m-1`` with ``table[x][y] = x^y``.
+
+    The rack is realised through its inner action ``x -> (z -> z^x)`` in Sym(m), which
+    satisfies ``phi(x^y) = phi(y)^-1 phi(x) phi(y)``.  This is a faithful conjugation
+    model when ``phi`` is injective and the rack is a quandle (``x^x = x``); other
+    racks are rejected.
+    """
+    m = len(table)
+    t = [list(map(int, row)) for row in table]
+    if any(len(row) != m or not all(0 <= v < m for v in row) for row in t):
+        raise ValueError("rack table must be m x m with entries in 0..m-1")
+    for y in range(m):
+        if sorted(t[x][y] for x in range(m)) != list(range(m)):
+            raise ValueError(f"x -> x^{y} is not a bijection")
+    for a in range(m):
+        for b in range(m):
+            for c in range(m):
+                if t[t[a][b]][c] != t[t[a][c]][t[b][c]]:
+                    raise ValueError("table is not self-distributive: (a^b)^c != (a^c)^(b^c)")
+    phi = [tuple(t[z][x] for z in range(m)) for x in range(m)]
+    if len(set(phi)) < m:
+        raise ValueError("rack is not faithful (two elements act identically); "
+                         "not representable as a conjugation rack")
+    rack = Rack(name, phi)
+    if rack.conj != t:
+        raise ValueError("rack is not a quandle (x^x != x); not representable by conjugation")
+    return rack
+
+
 def symmetric_transpositions(d: int) -> Rack:
     """Transpositions in S_d."""
     if d < 2:
@@ -228,6 +259,8 @@ def _rack_from_spec(spec: str) -> Rack:
     * ``a4``                      class of (123) in A_4
     * ``affine:p:m``              class of x -> m x in Z/p x| <m>
     * ``trivial:m``               trivial rack of size m
+    * ``table:ROWS``              abstract faithful quandle, ``;``-separated rows of
+                                  ``x^y`` (row x, column y), e.g. ``table:0 2 1;2 1 0;1 0 2``
     * ``perm:DEG:GENS:REPS``      classes of REPS in <GENS>; GENS/REPS are
                                   ``;``-separated cycle strings on 0..DEG-1,
                                   e.g. ``perm:4:(0,1,2);(1,2,3):(0,1,2)``
@@ -247,6 +280,9 @@ def _rack_from_spec(spec: str) -> Rack:
         return affine_rack(int(p), int(m))
     if kind == "trivial":
         return trivial_rack(int(rest))
+    if kind == "table":
+        return rack_from_table([row.replace(",", " ").split() for row in rest.split(";")],
+                               name=f"table rack {rest}")
     if kind == "perm":
         deg, gens, reps = rest.split(":")
         degree = int(deg)

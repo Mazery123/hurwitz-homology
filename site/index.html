@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hurwitz space homology over F31</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Hurwitz space homology <span class="sub">dim H<sub>j</sub>(Hur<sup>c</sup><sub>n</sub>; F<sub>31</sub>)</span></h1>
+  <p class="lede">Betti numbers of Hurwitz spaces for finite racks, computed with the native solver from
+    <a href="https://github.com/Mazery123/hurwitz-homology">hurwitz-homology</a>.
+    Values over F<sub>31</sub> are upper bounds for rational Betti numbers; a zero certifies rational vanishing.</p>
+  <details id="tokenbox">
+    <summary>Run computations <span id="tokenstate"></span></summary>
+    <p>Runs are GitHub Actions jobs. Paste a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">fine-grained token</a>
+      with access to <code>Mazery123/hurwitz-homology</code> only and permission <b>Actions: Read and write</b>.
+      It is stored only in this browser (localStorage) and sent only to api.github.com.</p>
+    <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
+    <button id="savetoken">Save</button> <button id="forgettoken">Forget</button>
+  </details>
+</header>
+<main>
+  <section id="list">
+    <div class="tools">
+      <input id="filter" placeholder="filter racks (name, spec, family)">
+      <label><input type="checkbox" id="fastonly"> fast only</label>
+    </div>
+    <table id="racks">
+      <thead><tr><th>rack</th><th>|X|</th><th>|G|</th><th>speed</th><th>computed</th><th>run</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="custom">
+      <h3>Custom rack</h3>
+      <p>Any spec accepted by the CLI, e.g. <code>perm:4:(0,1);(1,2,3):(0,1)</code>, <code>affine:23:5</code>,
+        <code>trivial:5</code> or <code>table:0 2 1;2 1 0;1 0 2</code>.</p>
+      <input id="customspec" placeholder="rack spec"> <button id="customgo">Open</button>
+    </div>
+    <p class="legend"><span class="badge tuned">fast</span> hand-tuned native instance with extra symmetry reductions;
+      <span class="badge native">generic</span> native solver on a rack file (inner-conjugation sectors only, slower).</p>
+  </section>
+  <section id="detail" hidden>
+    <h2 id="dtitle"></h2>
+    <p id="dmeta" class="meta"></p>
+    <div id="progress" hidden>
+      <div class="pstate"><span id="pbadge" class="state"></span> <span id="ptext"></span> <a id="plink" target="_blank">job log</a></div>
+      <div class="bar"><div id="pbar"></div></div>
+      <div id="psector" class="meta"></div>
+      <div id="pweights" class="weights"></div>
+    </div>
+    <form id="runform">
+      <label>max degree j <input id="rk" type="number" min="0" max="40" value="4"></label>
+      <label>target n <input id="rn" type="number" min="1" max="200" value="20"></label>
+      <label>budget (min) <input id="rb" type="number" min="5" max="340" value="330"></label>
+      <label title="when the budget runs out, start another job that resumes from the checkpoint"><input id="ra" type="checkbox"> auto-resume</label>
+      <button id="rgo" type="submit">Run</button>
+      <span id="rmsg" class="meta"></span>
+    </form>
+    <p class="meta">By default a job saves its checkpoint and stops when the budget runs out; running again with the same j resumes it.</p>
+    <div class="tablewrap"><table id="betti"></table></div>
+    <p class="meta" id="tupdated"></p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

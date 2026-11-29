@@ -125,18 +125,52 @@ def write_summary(data: Path) -> None:
     save_json(data / "summary.json", out)
 
 
+def _merge_file(path: str, ours: str, theirs: str) -> str:
+    """Resolve a data-branch conflict: union table rows / job histories; otherwise keep ours (this job)."""
+    try:
+        o, t = json.loads(ours), json.loads(theirs)
+    except ValueError:
+        return ours
+    if path.startswith("tables/") and isinstance(o, dict) and isinstance(t, dict):
+        for n, row in t.get("rows", {}).items():
+            merge_rows(o, int(n), row) if len(row) > len(o.get("rows", {}).get(n, [])) else None
+        return json.dumps(o, indent=1) + "\n"
+    if path.startswith("history/") and isinstance(o, list) and isinstance(t, list):
+        seen = {(x.get("run_url"), x.get("updated")) for x in o}
+        o += [x for x in t if (x.get("run_url"), x.get("updated")) not in seen]
+        o.sort(key=lambda x: x.get("updated") or "", reverse=True)
+        return json.dumps(o[:200], indent=1) + "\n"
+    return ours
+
+
 def git_push(data: Path, message: str) -> None:
     def git(*a, check=True):
         return subprocess.run(["git", "-C", str(data), *a], check=check,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     git("add", "-A")
-    if git("diff", "--cached", "--quiet", check=False).returncode == 0:
-        return
-    git("commit", "-q", "-m", message)
-    for _ in range(5):
+    if git("diff", "--cached", "--quiet", check=False).returncode != 0:
+        git("commit", "-q", "-m", message)
+    branch = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    for _ in range(8):
         if git("push", "-q", check=False).returncode == 0:
             return
-        git("pull", "-q", "--rebase", "-X", "theirs", check=False)
+        git("fetch", "-q", "origin", branch, check=False)
+        r = git("rebase", f"origin/{branch}", check=False)
+        for _ in range(20):
+            if r.returncode == 0:
+                break
+            conflicted = git("diff", "--name-only", "--diff-filter=U", check=False).stdout.split()
+            if not conflicted:
+                git("rebase", "--abort", check=False)
+                break
+            for path in conflicted:
+                # during a rebase, stage 2 is upstream and stage 3 is the commit being replayed (ours)
+                up = git("show", f":2:{path}", check=False).stdout
+                mine = git("show", f":3:{path}", check=False).stdout
+                (data / path).write_text(_merge_file(path, mine, up) if mine else up)
+                git("add", path)
+            r = subprocess.run(["git", "-C", str(data), "rebase", "--continue"], env={**os.environ, "GIT_EDITOR": "true"},
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     print("warning: could not push progress", file=sys.stderr)
 
 

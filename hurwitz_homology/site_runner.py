@@ -123,6 +123,20 @@ def write_summary(data: Path) -> None:
         out.setdefault(f.stem, {}).update({k: st.get(k) for k in ("state", "k", "target_n", "completed_n",
                                                                      "current_n", "updated")})
     save_json(data / "summary.json", out)
+    write_usage_summary(data)
+
+
+def write_usage_summary(data: Path) -> None:
+    """``usage/_recent.json``: the last 7 days of job minutes plus the quota limits, for the site's usage bar."""
+    now = time.time()
+    runs = []
+    for f in (data / "usage").glob("*.json"):
+        u = load_json(f, {}) if not f.name.startswith("_") else {}
+        if u and now - u.get("start", 0) <= 7 * 86400:
+            runs.append({k: u.get(k) for k in ("user", "start", "minutes", "privileged", "state")})
+    limits = load_json(Path(__file__).resolve().parent.parent / ".github" / "compute-limits.json", {})
+    save_json(data / "usage" / "_recent.json",
+              {"updated": now, "limits": limits, "runs": sorted(runs, key=lambda u: u["start"])})
 
 
 def _merge_file(path: str, ours: str, theirs: str) -> str:

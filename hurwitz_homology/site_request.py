@@ -93,7 +93,7 @@ def load_limits() -> Dict:
 def used_minutes(data: Path, user: str = "", window_s: float = 7 * 86400) -> float:
     """Public (non-privileged) job minutes started within ``window_s``, for ``user`` or everyone."""
     now, total = time.time(), 0.0
-    for f in (data / "usage").glob("*.json"):
+    for f in (data / "usage").glob("[!_]*.json"):
         try:
             u = json.loads(f.read_text())
         except ValueError:

@@ -1,7 +1,7 @@
 // "+ Add rack" dialog: permutation group + conjugacy classes, connected quandle library,
 // pasted rack table, or a raw spec.  Every route ends in openCustom(spec).
 (function () {
-  const MAX_GROUP = 8192, LIST_LIMIT = 100000;
+  const MAX_GROUP = 10000000, LIST_LIMIT = 200000, CLASS_LIMIT = 50000, SAMPLES = 4000;
   const pmul = (a, b) => a.map(i => b[i]);              // apply a then b (as racks.py)
   const pinv = a => { const r = []; a.forEach((v, i) => r[v] = i); return r; };
   const key = p => p.join(",");
@@ -112,6 +112,24 @@
   }
 
   let classes = [], groupOrder = 0, library = null;
+  // |<gens>| by Schreier-Sims (no enumeration); permutations compose as pmul(a, b) = "a then b".
+  function groupOrderOf(gens, deg) {
+    const id = [...Array(deg).keys()], idk = key(id), levels = [];
+    const orbit = L => { const t = new Map([[L.b, id]]), q = [L.b];
+      for (let i = 0; i < q.length; i++) for (const s of L.gens) { const y = s[q[i]]; if (!t.has(y)) { t.set(y, pmul(t.get(q[i]), s)); q.push(y); } }
+      L.t = t; };
+    const strip = (h, from) => { for (let i = from; i < levels.length; i++) { const L = levels[i], x = h[L.b]; if (!L.t.has(x)) return h; h = pmul(h, pinv(L.t.get(x))); } return h; };
+    const add = (g, i) => {
+      if (i === levels.length) levels.push({b: g.findIndex((v, j) => v !== j), gens: [], t: null});
+      const L = levels[i]; L.gens.push(g); orbit(L);
+      for (const [x, u] of [...L.t]) for (const s of [...L.gens]) {
+        const h = strip(pmul(pmul(u, s), pinv(L.t.get(s[x]))), i + 1);
+        if (key(h) !== idk) add(h, i + 1);
+      }
+    };
+    for (const g of gens) { const h = strip(g, 0); if (key(h) !== idk) add(h, 0); }
+    return levels.reduce((n, L) => n * L.t.size, 1);
+  }
   function computeClasses() {
     const msg = $("#ar-gmsg"); msg.textContent = ""; $("#ar-classes").innerHTML = ""; classes = [];
     try {
@@ -119,24 +137,41 @@
       if (!(deg >= 2 && deg <= 255)) throw new Error("degree must be 2..255");
       const gens = $("#ar-gens").value.split(";").map(s => s.trim()).filter(Boolean).map(s => parsePerm(s, deg));
       if (!gens.length) throw new Error("give at least one generator");
-      const id = [...Array(deg).keys()], seen = new Map([[key(id), id]]), queue = [id];
-      for (let i = 0; i < queue.length; i++) for (const g of gens) {
-        const h = pmul(queue[i], g), k = key(h);
-        if (!seen.has(k)) { seen.set(k, h); queue.push(h); if (queue.length > LIST_LIMIT) throw new Error(`group order exceeds ${LIST_LIMIT}`); }
-      }
-      const done = new Set([key(id)]);
-      for (const x of queue) {
-        if (done.has(key(x))) continue;
-        const cls = [x]; done.add(key(x));
-        for (let i = 0; i < cls.length; i++) for (const g of gens) {
-          const y = pmul(pmul(pinv(g), cls[i]), g), k = key(y);
-          if (!done.has(k)) { done.add(k); cls.push(y); }
+      const id = [...Array(deg).keys()], total = groupOrderOf(gens, deg);
+      if (total > MAX_GROUP) throw new Error(`|G| = ${total} exceeds the solver's maximum of ${MAX_GROUP}`);
+      const large = total > LIST_LIMIT;
+      let candidates;
+      if (!large) {
+        const seen = new Set([key(id)]); candidates = [id];
+        for (let i = 0; i < candidates.length; i++) for (const g of gens) {
+          const h = pmul(candidates[i], g), k = key(h);
+          if (!seen.has(k)) { seen.add(k); candidates.push(h); }
         }
+      } else {
+        // Too many elements to list: take generators, their pairwise products, random elements and all their powers.
+        const base = [...gens]; for (const a of gens) for (const b of gens) base.push(pmul(a, b));
+        let x = id;
+        for (let i = 0; i < SAMPLES; i++) { x = pmul(x, gens[Math.floor(Math.random() * gens.length)]); if (i % 3 === 2) base.push(x); }
+        candidates = [];
+        for (const b of base) { let y = b; for (let e = 0; e < 64 && key(y) !== key(id); e++) { candidates.push(y); y = pmul(y, b); } }
+      }
+      const done = new Set([key(id)]); let skipped = 0;
+      for (const x of candidates) {
+        if (done.has(key(x))) continue;
+        const cls = [x], mine = new Set([key(x)]);
+        for (let i = 0; i < cls.length && cls.length <= CLASS_LIMIT; i++) for (const g of gens) {
+          const y = pmul(pmul(pinv(g), cls[i]), g), k = key(y);
+          if (!mine.has(k)) { mine.add(k); cls.push(y); }
+        }
+        if (cls.length > CLASS_LIMIT) { skipped++; continue; }
+        for (const k of mine) done.add(k);
         classes.push({rep: x, size: cls.length, order: order(x)});
       }
       classes.sort((a, b) => a.order - b.order || a.size - b.size);
-      groupOrder = queue.length;
-      msg.textContent = `|G| = ${queue.length}, ${classes.length} non-trivial classes; tick one or more to build the rack`;
+      groupOrder = total;
+      msg.textContent = large
+        ? `|G| = ${total}: too large to list every class, so these are the classes (of size ≤ ${CLASS_LIMIT}) of generators, their products, random elements and their powers${skipped ? `; ${skipped} larger classes hidden` : ""}. Tick one or more to build the rack`
+        : `|G| = ${total}, ${classes.length} non-trivial classes; tick one or more to build the rack`;
       $("#ar-classes").innerHTML = "<tr><th></th><th>representative</th><th>order</th><th>size</th><th>names</th></tr>" + classes.map((c, i) =>
         `<tr><td><input type="checkbox" data-i="${i}"></td><td><code>${cycles(c.rep)}</code></td><td>${c.order}</td><td>${c.size}</td>` +
         `<td class="cname" data-i="${i}">${esc(classLabel(c.rep, deg))}</td></tr>`).join("");
@@ -210,7 +245,7 @@
         findIso(t, r.rack_table.split(";").map(row => row.split(" ").map(Number))));
       const head = `rack: ${m} elements, ${nc} component${nc > 1 ? "s" : ""}`;
       if (twin) return `${head}; isomorphic to catalogue rack ${twin.name}, which Open shows`;
-      if (groupOrder > MAX_GROUP) return `${head}; |G| = ${groupOrder} exceeds the generic solver's ${MAX_GROUP}, so it opens but cannot be run yet`;
+      if (groupOrder > MAX_GROUP) return `${head}; |G| = ${groupOrder} exceeds the solver's maximum of ${MAX_GROUP}, so it opens but cannot be run`;
       return `${head}; new rack, Open shows it and lets you run it`;
     } catch (e) { return e.message; }
   }

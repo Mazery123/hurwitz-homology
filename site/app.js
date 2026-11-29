@@ -235,6 +235,18 @@ function dispatch(ev) {
   refreshDetail();
 }
 
+async function refreshUsage() {
+  const u = await getJSON("usage/_recent.json", null);
+  if (!u) { $("#usagetext").textContent = "compute usage: unavailable"; return; }
+  const cap = u.limits?.public_minutes_all_users_24h || 1440, now = Date.now() / 1000;
+  const pub = u.runs.filter(r => !r.privileged && now - r.start <= 86400);
+  const used = pub.reduce((s, r) => s + (r.minutes || 0), 0), all = u.runs.filter(r => now - r.start <= 86400).reduce((s, r) => s + (r.minutes || 0), 0);
+  const pct = Math.min(100, 100 * used / cap);
+  $("#usagefill").style.width = pct + "%";
+  $("#usagefill").className = pct >= 90 ? "hot" : pct >= 60 ? "warm" : "";
+  $("#usagetext").textContent = `public compute, last 24 h: ${Math.round(used)} / ${cap} min (${Math.round(pct)}%) · all jobs: ${Math.round(all)} min`;
+}
+
 async function refreshJobs() {
   let runs;
   try {
@@ -256,6 +268,7 @@ async function refreshJobs() {
       `<td>${m[6] ? esc(m[6]) : x.actor ? esc(x.actor.login) : ""}</td><td>${fmtTime((now - since) / 1000)}${run ? "" : " waiting"}</td></tr>`;
   });
   $("#livejobs tbody").innerHTML = rows.join("") || `<tr><td colspan="8" class="muted">no queued or running jobs</td></tr>`;
+  $("#usagejobs").textContent = `${runs.filter(x => x.status === "in_progress").length} running · ${runs.filter(x => x.status !== "in_progress").length} queued`;
   $("#jobcount").textContent = runs.length ? `(${runs.filter(x => x.status === "in_progress").length} running, ${runs.filter(x => x.status !== "in_progress").length} queued)` : "(none)";
   $("#jobnote").textContent = `updated ${new Date().toLocaleTimeString()} · up to 20 jobs run at once; same rack and j run one at a time`;
 }
@@ -279,6 +292,7 @@ async function init() {
   const vm = h.match(/^(.*?)--(chur-q|chur|q)$/);
   if (vm) { h = vm[1]; setVariant(`${vm[2].includes("chur") ? "full" : "whole"}/${vm[2].endsWith("q") ? "Q" : "F31"}`); }
   if (h) await openCustom(h); else if (racks.length) openRack(racks[0]);
+  refreshUsage(); setInterval(refreshUsage, 120000);
   setInterval(async () => { summary = await getJSON("summary.json", summary); renderList(); }, 120000);
   $("#livejobs tbody").onclick = $("#alljobs tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr && tr.dataset.id && !e.target.closest("a")) { setVariant(tr.dataset.v); openCustom(tr.dataset.id); } };
   $("#jobtabs").onclick = e => { const b = e.target.closest(".tab"); if (b) showJobTab(b.dataset.jt); };

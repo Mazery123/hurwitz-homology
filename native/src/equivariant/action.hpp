@@ -75,13 +75,14 @@ struct Automorphisms {
  uint64_t word(uint32_t k,uint64_t value,int length)const{
   if(!k)return value;uint64_t out=0;for(int j=length-1;j>=0;j--){auto a=value/pw[j];value%=pw[j];out+=uint64_t(letter[k][a])*pw[j];}return out;
  }
- struct ProductOrbit {int representative;vector<int>sectors;vector<uint32_t>section;vector<uint32_t>stabilizer;};
+ struct ProductOrbit {int representative;vector<int>sectors;vector<uint32_t>section;  // section[i] maps the representative to sectors[i]
+vector<uint32_t>stabilizer;};
  vector<ProductOrbit>orbits(int n)const{
   vector<ProductOrbit>out;vector<uint8_t>seen(products);
   for(auto s:weight_sectors(n))if(!seen[s]){
-   ProductOrbit orbit{s,{},vector<uint32_t>(products,UINT32_MAX),{}};
-   for(uint32_t k=0;k<size;k++){int image=sector[k][s];if(image==s)orbit.stabilizer.push_back(k);if(!seen[image]){seen[image]=1;orbit.sectors.push_back(image);orbit.section[image]=k;}}
-   sort(orbit.sectors.begin(),orbit.sectors.end());out.push_back(move(orbit));
+   ProductOrbit orbit{s,{},{},{}};vector<pair<int,uint32_t>>members;
+   for(uint32_t k=0;k<size;k++){int image=sector[k][s];if(image==s)orbit.stabilizer.push_back(k);if(!seen[image]){seen[image]=1;members.push_back({image,k});}}
+   sort(members.begin(),members.end());for(auto[image,k]:members){orbit.sectors.push_back(image);orbit.section.push_back(k);}out.push_back(move(orbit));
   }return out;
  }
 };

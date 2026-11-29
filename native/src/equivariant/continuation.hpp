@@ -86,7 +86,7 @@ struct Engine {
    auto&candidates=by_degree[stage.p];auto direct=direct_lifts.find(stage.p);auto lifts=direct==direct_lifts.end()?decode_cycles(state.chain.gs,candidates,field):move(direct->second);
    auto exact_oracle=reference_symmetry?shared_ptr<ChainOracle>{}:stage.oracle;vector<uint8_t>protected_lifts(lifts.size());if(exact_oracle)for(uint32_t i=0;i<lifts.size();i++)protected_lifts[i]=exact_oracle->protected_summand(i);
    auto section_group=exact_oracle?exact_oracle->section_group():vector<uint32_t>{0};if(already_invariant.size()>section_group.size())section_group=already_invariant;
-   OrbitModule module;module.p=stage.p;module.w=n;module.representative=s;module.dimension=lifts.size();module.sectors=product_orbit.sectors;for(auto sector:module.sectors)module.section.push_back(product_orbit.section[sector]);module.stabilizer=product_orbit.stabilizer;
+   OrbitModule module;module.p=stage.p;module.w=n;module.representative=s;module.dimension=lifts.size();module.sectors=product_orbit.sectors;module.section=product_orbit.section;module.stabilizer=product_orbit.stabilizer;
    module.stabilizer_index.assign(automorphisms.size,-1);module.ids.resize(module.sectors.size());
    for(uint32_t h=0;h<module.stabilizer.size();h++)module.stabilizer_index[module.stabilizer[h]]=h;
    check_resources(uint64_t(module.stabilizer.size())*module.dimension*sizeof(vector<Entry>));

@@ -29,7 +29,8 @@ from .racks import Rack
 _PKG = Path(__file__).resolve().parent
 _SEARCH = [_PKG / "bin", _PKG.parent / "native" / "build"]
 MAX_PRIME = 2147483647
-MAX_GROUP = 8192          # dense |G|^2 product table: 256 MB at the limit
+MAX_GROUP = 10_000_000    # generic racks: group stored as permutations, products computed directly
+TABLE_GROUP = 8192        # up to this order the rack file carries a dense |G|^2 product table
 COLOR_GROUP_LIMIT = 512   # finer grading for multi-component racks stays below this
 COLOR_MODULUS_CAP = 64
 
@@ -167,6 +168,12 @@ def grading_group(rack: Rack) -> Tuple["np.ndarray", List[int]]:
 
 def write_rack_file(rack: Rack, path: str) -> str:
     """Write ``rack`` in the native ``--instance file:`` format; returns its name."""
+    if graded_order(rack) > TABLE_GROUP:
+        body = f"{len(rack.elements[0])} {len(rack)}\n" + "".join(" ".join(map(str, x)) + "\n" for x in rack.elements)
+        name = "P" + hashlib.sha1(body.encode()).hexdigest()[:12]
+        with open(path, "w") as fh:
+            fh.write(f"{name} PERM {body}")
+        return name
     table, letters = grading_group(rack)
     table = np.asarray(table)
     tail = f"\n{len(letters)} " + " ".join(map(str, letters)) + "\n"

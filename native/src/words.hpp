@@ -25,11 +25,13 @@ struct PermutationGroup{
   if(answer>=order)throw runtime_error("permutation encoding failed");return uint32_t(answer);
  }
  uint32_t raw_mul(uint32_t g,uint32_t h)const{array<uint8_t,32>p{};for(int i=0;i<degree;i++)p[i]=perms[size_t(g)*degree+perms[size_t(h)*degree+i]];return rank(p.data());}
- uint32_t mul(uint32_t g,uint32_t h)const{return shared_products?(*shared_products)[size_t(g)*order+h]:table.empty()?raw_mul(g,h):table[size_t(g)*order+h];}
+ function<uint32_t(uint32_t,uint32_t)>component_mul;
+ uint32_t mul(uint32_t g,uint32_t h)const{return shared_products?(*shared_products)[size_t(g)*order+h]:!table.empty()?table[size_t(g)*order+h]:component_mul?component_mul(g,h):raw_mul(g,h);}
  explicit PermutationGroup(vector<int>parts):blocks(move(parts)){
   if(group_family==GroupFamily::catalog){
    if(blocks.size()!=1||blocks[0]<0||unsigned(blocks[0])>=finite_instance->components.size())throw runtime_error("invalid finite subgroup component");
-   const auto&c=finite_instance->components[blocks[0]];order=c.members.size();degree=finite_instance->ambient.parameter;table=c.table;letters=c.letters;group_inv=c.inverse;alphabet=letters.size();group_parity.assign(order,0);length.assign(order,0);rack.assign(alphabet,vector<uint32_t>(alphabet));
+   const auto&c=finite_instance->components[blocks[0]];order=c.members.size();degree=finite_instance->ambient.parameter;table=c.table;
+   if(table.empty()){auto*ambient=&finite_instance->ambient;auto*component=&c;component_mul=[ambient,component](uint32_t g,uint32_t h){return component->parent_to_local.get(ambient->mul(component->members[g],component->members[h]));};}letters=c.letters;group_inv=c.inverse;alphabet=letters.size();group_parity.assign(order,0);length.assign(order,0);rack.assign(alphabet,vector<uint32_t>(alphabet));
    for(int b=0;b<alphabet;b++)for(int a=0;a<alphabet;a++){auto image=mul(mul(group_inv[letters[b]],letters[a]),letters[b]);auto at=lower_bound(letters.begin(),letters.end(),image);if(at==letters.end()||*at!=image)throw runtime_error("selected class intersection is not a rack");rack[b][a]=at-letters.begin();}
    left_letter.resize(uint64_t(order)*alphabet);right_letter.resize(uint64_t(order)*alphabet);inverse_left_letter.resize(uint64_t(order)*alphabet);
    for(uint32_t g=0;g<order;g++)for(int a=0;a<alphabet;a++){left_letter[size_t(g)*alphabet+a]=mul(letters[a],g);right_letter[size_t(g)*alphabet+a]=mul(g,letters[a]);inverse_left_letter[size_t(g)*alphabet+a]=mul(group_inv[letters[a]],g);}
@@ -125,7 +127,7 @@ inline ConjugationProxy conjugated;
 inline uint64_t sector_word(int r,int s,uint32_t coordinate){return word_tables->word(r,s,coordinate);}
 inline vector<int>weight_sectors(int w){vector<int>out;if(!alphabet)return out;
  if(group_family==GroupFamily::catalog){
-  while(group->reachable.size()<=unsigned(w)){check_resources();vector<uint8_t>next(group->order);for(uint32_t g=0;g<group->order;g++)if(group->reachable.back()[g])for(auto a:letters)next[group->mul(g,a)]=1;group->reachable.push_back(move(next));}
+  while(group->reachable.size()<=unsigned(w)){check_resources();vector<uint8_t>next(group->order);for(uint32_t g=0;g<group->order;g++)if(group->reachable.back()[g])for(int a=0;a<alphabet;a++)next[group->right_letter[size_t(g)*alphabet+a]]=1;group->reachable.push_back(move(next));}
   for(uint32_t g=0;g<group->order;g++)if(group->reachable[w][g])out.push_back(g);return out;
  }
  for(uint32_t g=0;g<group->order;g++)if(group_parity[g]==unsigned(w%2)&&group->length[g]<=unsigned(w))out.push_back(g);return out;}

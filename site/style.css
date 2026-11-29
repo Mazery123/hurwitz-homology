@@ -69,3 +69,8 @@ button.secondary{background:#fff;color:var(--acc)}
 #aliases summary,#history summary{cursor:pointer;color:var(--acc)}
 #aliases table,#history table{border-collapse:collapse;margin-top:4px}
 #aliases td,#history td,#history th{padding:2px 8px;border-bottom:1px solid #f0f1f4;text-align:left}
+
+#usagebar { display: flex; align-items: center; gap: .6em; font-size: .85em; color: #555; margin-bottom: .4em; flex-wrap: wrap; }
+#usagebar .ubar { display: inline-block; width: 12em; height: .6em; background: #e6e6e6; border-radius: 3px; overflow: hidden; }
+#usagefill { display: block; height: 100%; width: 0; background: #3b8a3b; transition: width .4s; }
+#usagefill.warm { background: #d89a1e; } #usagefill.hot { background: #c43c3c; }

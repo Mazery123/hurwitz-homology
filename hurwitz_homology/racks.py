@@ -35,6 +35,55 @@ def perm_from_cycles(cycles: Sequence[Sequence[int]], degree: int) -> Perm:
     return tuple(p)
 
 
+def perm_group_order(gens: Iterable[Perm]) -> int:
+    """|<gens>| by Schreier-Sims, without enumerating the group."""
+    gens = list(gens)
+    n = len(gens[0])
+    ident = tuple(range(n))
+    levels: List[list] = []          # [base point, generators, transversal {point: perm}]
+
+    def orbit(level: list) -> None:
+        b, gs = level[0], level[1]
+        trans = {b: ident}
+        queue = [b]
+        for x in queue:
+            for s in gs:
+                y = s[x]
+                if y not in trans:
+                    trans[y] = perm_mul(trans[x], s)
+                    queue.append(y)
+        level[2] = trans
+
+    def strip(h: Perm, start: int) -> Perm:
+        for b, _, trans in levels[start:]:
+            x = h[b]
+            if x not in trans:
+                return h
+            h = perm_mul(h, perm_inv(trans[x]))
+        return h
+
+    def add(g: Perm, i: int) -> None:
+        if i == len(levels):
+            levels.append([next(p for p in range(n) if g[p] != p), [], None])
+        level = levels[i]
+        level[1].append(g)
+        orbit(level)
+        for x, u in list(level[2].items()):
+            for s in list(level[1]):
+                h = strip(perm_mul(perm_mul(u, s), perm_inv(level[2][s[x]])), i + 1)
+                if h != ident:
+                    add(h, i + 1)
+
+    for g in gens:
+        h = strip(g, 0)
+        if h != ident:
+            add(h, 0)
+    order = 1
+    for level in levels:
+        order *= len(level[2])
+    return order
+
+
 def generate_group(gens: Iterable[Perm]) -> List[Perm]:
     gens = list(gens)
     if not gens:
@@ -77,11 +126,12 @@ class Rack:
     name: str
     elements: List[Perm]
     conj: List[List[int]] = field(init=False)
-    group: List[Perm] = field(init=False)
-    elem_to_group: List[int] = field(init=False)
     color: List[int] = field(init=False)
     num_colors: int = field(init=False)
     spec: Optional[str] = field(default=None, compare=False)
+    _group: Optional[List[Perm]] = field(default=None, init=False, repr=False, compare=False)
+    _elem_to_group: Optional[List[int]] = field(default=None, init=False, repr=False, compare=False)
+    _order: Optional[int] = field(default=None, init=False, repr=False, compare=False)
     _gmul: Optional[List[List[int]]] = field(default=None, init=False, repr=False, compare=False)
     _ginv: Optional[List[int]] = field(default=None, init=False, repr=False, compare=False)
 
@@ -98,13 +148,6 @@ class Rack:
                     raise ValueError("subset is not closed under conjugation")
                 row.append(index[z])
             self.conj.append(row)
-        group = generate_group(self.elements)
-        identity = tuple(range(len(self.elements[0])))
-        group.remove(identity)
-        group.insert(0, identity)
-        gidx = {g: i for i, g in enumerate(group)}
-        self.group = group
-        self.elem_to_group = [gidx[x] for x in self.elements]
         # Components: orbits of c under conjugation by c (equivalently by G).
         color = [-1] * len(self.elements)
         ncol = 0
@@ -144,7 +187,29 @@ class Rack:
 
     @property
     def group_order(self) -> int:
-        return len(self.group)
+        if self._group is not None:
+            return len(self._group)
+        if self._order is None:
+            self._order = perm_group_order(self.elements)
+        return self._order
+
+    @property
+    def group(self) -> List[Perm]:
+        """All elements of G = <c>, identity first (enumerated on first use)."""
+        if self._group is None:
+            group = generate_group(self.elements)
+            identity = tuple(range(len(self.elements[0])))
+            group.remove(identity)
+            group.insert(0, identity)
+            self._group = group
+        return self._group
+
+    @property
+    def elem_to_group(self) -> List[int]:
+        if self._elem_to_group is None:
+            gidx = {g: i for i, g in enumerate(self.group)}
+            self._elem_to_group = [gidx[x] for x in self.elements]
+        return self._elem_to_group
 
     def braid_action(self, word: Sequence[int], i: int) -> Tuple[int, ...]:
         """Hurwitz move sigma_i on a tuple: (.., x, y, ..) -> (.., y, x^y, ..)."""

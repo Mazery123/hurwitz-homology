@@ -1499,9 +1499,9 @@
   "state": "running",
   "k": 7,
   "target_n": 30,
-  "completed_n": 10,
-  "current_n": 10,
-  "updated": "2026-11-29T06:35:02Z"
+  "completed_n": 16,
+  "current_n": 16,
+  "updated": "2026-11-29T06:35:20Z"
  },
  "sym-4--chur-q": {
   "max_n": 30,

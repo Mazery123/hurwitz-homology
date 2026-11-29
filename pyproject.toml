@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hurwitz-homology"
+version = "0.1.0"
+description = "Homology of Hurwitz spaces via minimal resolutions over quantum shuffle algebras, after Z. Y. Ma, 'Optimal homological stability'"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = ["python-flint>=0.5"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+hurwitz-homology = "hurwitz_homology.cli:main"
+
+[tool.setuptools]
+packages = ["hurwitz_homology"]

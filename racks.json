@@ -1185,15 +1185,14 @@
   "family": "custom"
  },
  {
-  "id": "custom-c7974b2b0b",
-  "spec": "table:0 0 5 5 6 6 2 2;1 1 4 4 7 7 3 3;6 6 2 2 1 1 4 4;7 7 3 3 0 0 5 5;3 3 6 6 4 4 0 0;2 2 7 7 5 5 1 1;5 5 1 1 3 3 6 6;4 4 0 0 2 2 7 7",
-  "iso": "141de15339b0a3cb",
-  "name": "table rack 0 0 5 5 6 6 2 2;1 1 4 4 7 7 3 3;6 6 2 2 1 1 4 4;7 7 3 3 0 0 5 5;3 3 6 6 4 4 0 0;2 2 7 7 5 5 1 1;5 5 1 1 3 3 6 6;4 4 0 0 2 2 7 7",
-  "size": 8,
-  "group_order": 24,
-  "components": 1,
+  "id": "custom-ddffb850fe",
+  "spec": "perm:3:(0,1);(0,1,2):(0,1);(0,1,2)",
+  "iso": "b37a254b060bb29e",
+  "name": "classes of (0,1);(0,1,2) in <(0,1);(0,1,2)>",
+  "size": 5,
+  "group_order": 6,
+  "components": 2,
   "speed": "native",
-  "family": "custom",
-  "faithful": false
+  "family": "custom"
  }
 ]

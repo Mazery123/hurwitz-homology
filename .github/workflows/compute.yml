@@ -1,5 +1,5 @@
 name: compute
-run-name: "compute ${{ inputs.rack }} ${{ inputs.field }} j<=${{ inputs.k }} n<=${{ inputs.n }} (attempt ${{ inputs.attempt }})${{ inputs.requester && format(' by @{0}', inputs.requester) || '' }}"
+run-name: "compute ${{ inputs.rack }} ${{ inputs.field }} j<=${{ inputs.k }} n<=${{ inputs.n }} (attempt ${{ inputs.attempt }})${{ inputs.requester && format(' by @{0}', inputs.requester) || '' }}${{ inputs.issue && format(' issue #{0}', inputs.issue) || '' }}"
 
 # Started by issue-run.yml (issues opened from the Pages site) or by hand.
 on:

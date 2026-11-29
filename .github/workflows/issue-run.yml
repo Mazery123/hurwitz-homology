@@ -1,6 +1,6 @@
 name: issue-run
 # An issue titled "run ..." (opened from the site's Run button) starts compute.yml.
-# Comment "/run" or "/resume" (optionally "/run n=30 j=4") to start it again.
+# Comment "/run" or "/resume" (optionally "/run n=30 j=4") to start it again, "/cancel" to stop its job.
 # Anyone can request runs; people other than the owner and collaborators are capped by
 # .github/compute-limits.json (minutes recorded in usage/ on the data branch).
 on:
@@ -64,3 +64,38 @@ jobs:
           gh issue reopen "$NUM" 2>/dev/null || true
           gh workflow run compute.yml -f rack="$RACK" -f k="$K" -f n="$N" -f budget_minutes="$B" \
             -f auto_resume="$A" -f issue="$NUM" -f field="$FIELD" -f requester="$REQ_USER" -f assoc="$ASSOC"
+  cancel:
+    # "/cancel" on a run issue stops its queued or running compute jobs (requester, owner or collaborators).
+    if: >-
+      github.event_name == 'issue_comment' && startsWith(github.event.issue.title, 'run ') &&
+      !github.event.issue.pull_request && startsWith(github.event.comment.body, '/cancel')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUM: ${{ github.event.issue.number }}
+      REQ_USER: ${{ github.event.comment.user.login }}
+      ASSOC: ${{ github.event.comment.author_association }}
+      TITLE: ${{ github.event.issue.title }}
+      AUTHOR: ${{ github.event.issue.user.login }}
+    steps:
+      - run: |
+          gh run list -w compute.yml -L 200 --json databaseId,displayTitle,status \
+            --jq '.[] | select(.status != "completed") | [.databaseId, .displayTitle] | @tsv' > all.tsv
+          grep -P "\tcompute .* issue #$NUM\$" all.tsv > active.tsv || true
+          # Jobs started before titles carried the issue number: same requester, field and j.
+          if [ ! -s active.tsv ] && [[ "$TITLE" =~ ^run\ (.+)\ (F31|Q)\ j\<=([0-9]+) ]]; then
+            grep -F " ${BASH_REMATCH[2]} j<=${BASH_REMATCH[3]} " all.tsv | grep -F " by @$AUTHOR" | grep -v " issue #" > active.tsv || true
+          fi
+          case "$ASSOC" in OWNER|MEMBER|COLLABORATOR) privileged=1;; *) privileged=0;; esac
+          n=0; refused=0
+          while IFS=$'\t' read -r id title; do
+            [ -z "$id" ] && continue
+            if [ "$privileged" = 1 ] || [[ "$title" == *" by @$REQ_USER" || "$title" == *" by @$REQ_USER issue #"* ]]; then
+              gh run cancel "$id" && n=$((n + 1))
+            else refused=$((refused + 1)); fi
+          done < active.tsv
+          if [ "$n" -gt 0 ]; then msg="Cancelled $n job(s); checkpoints saved so far are kept. Comment \`/resume\` to continue later."
+          elif [ "$refused" -gt 0 ]; then msg="Could not cancel: only the requester or a collaborator can cancel this job."
+          else msg="No queued or running job for this issue."; fi
+          gh issue comment "$NUM" --body "$msg"

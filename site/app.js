@@ -247,6 +247,14 @@ async function refreshUsage() {
   $("#usagetext").textContent = `public compute, last 24 h: ${Math.round(used)} / ${cap} min (${Math.round(pct)}%) · all jobs: ${Math.round(all)} min`;
 }
 
+function cancelLinks(run, issue, rack, user) {
+  const tip = "Opens this job's issue on GitHub: comment /cancel there to stop it (requester or collaborators)";
+  const url = issue ? `https://github.com/${REPO}/issues/${issue}#new_comment_field`
+    : user ? `https://github.com/${REPO}/issues?q=${encodeURIComponent(`is:issue author:${user} "run ${rack}"`)}` : "";
+  const act = `<a class="cancel" href="${run.html_url}" target="_blank" title="Collaborators: opens the job on GitHub; click &quot;Cancel workflow&quot; there">actions</a>`;
+  return (url ? `<a class="cancel" href="${url}" target="_blank" title="${tip}">cancel</a> · ` : "") + act;
+}
+
 async function refreshJobs() {
   let runs;
   try {
@@ -259,15 +267,15 @@ async function refreshJobs() {
   }
   const now = Date.now();
   const rows = runs.reverse().map(x => {
-    const m = x.display_title.match(/^compute (\S+) (?:(?:\w+\/)?(F31|Q) )?j<=(\d+) n<=(\d+) \(attempt (\d+)\)(?: by @(\S+))?/) || [];
+    const m = x.display_title.match(/^compute (\S+) (?:(?:\w+\/)?(F31|Q) )?j<=(\d+) n<=(\d+) \(attempt (\d+)\)(?: by @(\S+))?(?: issue #(\d+))?/) || [];
     const sp = "whole", fl = m[2] || "F31";
     const run = x.status === "in_progress";
     const since = new Date(run ? x.run_started_at : x.created_at).getTime();
     return `<tr data-id="${esc(m[1] || "")}" data-v="${sp}/${fl}"><td>${stateBadge(run ? "running" : "queued")}</td><td><code>${esc(m[1] || x.display_title)}</code></td>` +
       `<td>${m[1] ? fl : ""}</td><td>${m[3] || ""}</td><td>${m[4] || ""}</td><td><a href="${x.html_url}" target="_blank">#${m[5] || 1}</a></td>` +
-      `<td>${m[6] ? esc(m[6]) : x.actor ? esc(x.actor.login) : ""}</td><td>${fmtTime((now - since) / 1000)}${run ? "" : " waiting"}</td></tr>`;
+      `<td>${m[6] ? esc(m[6]) : x.actor ? esc(x.actor.login) : ""}</td><td>${fmtTime((now - since) / 1000)}${run ? "" : " waiting"}</td><td>${cancelLinks(x, m[7], m[1], m[6])}</td></tr>`;
   });
-  $("#livejobs tbody").innerHTML = rows.join("") || `<tr><td colspan="8" class="muted">no queued or running jobs</td></tr>`;
+  $("#livejobs tbody").innerHTML = rows.join("") || `<tr><td colspan="9" class="muted">no queued or running jobs</td></tr>`;
   $("#usagejobs").textContent = `${runs.filter(x => x.status === "in_progress").length} running · ${runs.filter(x => x.status !== "in_progress").length} queued`;
   $("#jobcount").textContent = runs.length ? `(${runs.filter(x => x.status === "in_progress").length} running, ${runs.filter(x => x.status !== "in_progress").length} queued)` : "(none)";
   $("#jobnote").textContent = `updated ${new Date().toLocaleTimeString()} · up to 20 jobs run at once; same rack and j run one at a time`;

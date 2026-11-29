@@ -74,3 +74,4 @@ button.secondary{background:#fff;color:var(--acc)}
 #usagebar .ubar { display: inline-block; width: 12em; height: .6em; background: #e6e6e6; border-radius: 3px; overflow: hidden; }
 #usagefill { display: block; height: 100%; width: 0; background: #3b8a3b; transition: width .4s; }
 #usagefill.warm { background: #d89a1e; } #usagefill.hot { background: #c43c3c; }
+a.cancel { color: #b03030; font-size: .9em; white-space: nowrap; }

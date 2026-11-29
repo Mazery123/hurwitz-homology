@@ -1,145 +1,27 @@
 {
  "id": "affine-11-5",
  "rack": "affine-11-5",
- "space": "whole",
+ "spaces": [
+  "whole",
+  "full"
+ ],
  "field": "F31",
- "state": "done",
- "k": 2,
+ "state": "failed",
+ "k": 0,
  "target_n": 30,
- "completed_n": 30,
- "current_n": 30,
- "sectors": "3/3",
- "elapsed_s": 8.5,
- "mem_mib": 100.9,
- "peak_mib": 106.5,
- "started": "2026-11-29T06:02:15Z",
- "updated": "2026-11-29T06:02:23Z",
+ "completed_n": 0,
+ "current_n": null,
+ "sectors": null,
+ "elapsed_s": 0.1,
+ "mem_mib": 7.6,
+ "peak_mib": 7.6,
+ "started": "2026-11-29T06:18:36Z",
+ "updated": "2026-11-29T06:18:36Z",
  "run_url": "",
  "attempt": 1,
  "auto_resume": false,
- "budget_minutes": 0.5,
- "weights": {
-  "1": {
-   "seconds": 0.0,
-   "peak_mib": 7.2
-  },
-  "2": {
-   "seconds": 0.0,
-   "peak_mib": 7.3
-  },
-  "3": {
-   "seconds": 0.0,
-   "peak_mib": 7.5
-  },
-  "4": {
-   "seconds": 0.1,
-   "peak_mib": 10.1
-  },
-  "5": {
-   "seconds": 0.4,
-   "peak_mib": 66.5
-  },
-  "6": {
-   "seconds": 0.3,
-   "peak_mib": 66.5
-  },
-  "7": {
-   "seconds": 0.2,
-   "peak_mib": 71.6
-  },
-  "8": {
-   "seconds": 0.4,
-   "peak_mib": 76.2
-  },
-  "9": {
-   "seconds": 0.3,
-   "peak_mib": 81.2
-  },
-  "10": {
-   "seconds": 0.3,
-   "peak_mib": 95.5
-  },
-  "11": {
-   "seconds": 0.3,
-   "peak_mib": 95.5
-  },
-  "12": {
-   "seconds": 0.2,
-   "peak_mib": 95.5
-  },
-  "13": {
-   "seconds": 0.4,
-   "peak_mib": 95.5
-  },
-  "14": {
-   "seconds": 0.3,
-   "peak_mib": 97.1
-  },
-  "15": {
-   "seconds": 0.3,
-   "peak_mib": 102.8
-  },
-  "16": {
-   "seconds": 0.3,
-   "peak_mib": 102.8
-  },
-  "17": {
-   "seconds": 0.2,
-   "peak_mib": 102.8
-  },
-  "18": {
-   "seconds": 0.4,
-   "peak_mib": 102.8
-  },
-  "19": {
-   "seconds": 0.3,
-   "peak_mib": 102.8
-  },
-  "20": {
-   "seconds": 0.4,
-   "peak_mib": 104.2
-  },
-  "21": {
-   "seconds": 0.3,
-   "peak_mib": 104.2
-  },
-  "22": {
-   "seconds": 0.3,
-   "peak_mib": 104.2
-  },
-  "23": {
-   "seconds": 0.4,
-   "peak_mib": 104.2
-  },
-  "24": {
-   "seconds": 0.3,
-   "peak_mib": 104.2
-  },
-  "25": {
-   "seconds": 0.4,
-   "peak_mib": 106.0
-  },
-  "26": {
-   "seconds": 0.3,
-   "peak_mib": 106.0
-  },
-  "27": {
-   "seconds": 0.2,
-   "peak_mib": 106.0
-  },
-  "28": {
-   "seconds": 0.4,
-   "peak_mib": 106.0
-  },
-  "29": {
-   "seconds": 0.3,
-   "peak_mib": 106.0
-  },
-  "30": {
-   "seconds": 0.3,
-   "peak_mib": 106.5
-  }
- },
- "message": "",
+ "budget_minutes": 1.0,
+ "weights": {},
+ "message": "[0.0s; 5.0 MiB] INSTANCE Aff11_T5 order=55 class_size=11 subgroup_components=2\n[0.0s; 7.6 MiB] RUN backend=fast group=Aff11_T5 k=0 target_n=30 mode=p31 components=2 completed_through=30 max_threads=8 compute_budget=8 sector_limit=8 internal_limit=8 memory_budget_GiB=23.5 checkpoint_dir=/home/ubuntu/hh-ckpt/both-affine-11-5-k0\n[0.0s; 7.6 MiB] SAVED /home/ubuntu/hh-ckpt/both-affine-11-5-k0/results_Aff11_T5_k0_p31_both/betti.csv and sequences.txt\n[0.0s; 7.6 MiB] Positive counts are finite-field upper bounds for rational Betti numbers; zero counts certify rational vanishing.",
  "checkpoints": {}
 }

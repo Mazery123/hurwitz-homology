@@ -1,0 +1,53 @@
+[
+ {
+  "field": "F31",
+  "spaces": [
+   "whole"
+  ],
+  "k": 4,
+  "target_n": 20,
+  "completed_n": null,
+  "state": "cancelled",
+  "started": "2026-11-29T05:43:06Z",
+  "updated": "2026-11-29T05:44:20Z",
+  "elapsed_s": 74.0,
+  "peak_mib": null,
+  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46230343173",
+  "attempt": 3,
+  "by": "github-actions[bot]"
+ },
+ {
+  "field": "F31",
+  "spaces": [
+   "whole"
+  ],
+  "k": 4,
+  "target_n": 20,
+  "completed_n": null,
+  "state": "finished",
+  "started": "2026-11-29T05:40:43Z",
+  "updated": "2026-11-29T05:43:11Z",
+  "elapsed_s": 148.0,
+  "peak_mib": null,
+  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46230174018",
+  "attempt": 2,
+  "by": "github-actions[bot]"
+ },
+ {
+  "field": "F31",
+  "spaces": [
+   "whole"
+  ],
+  "k": 4,
+  "target_n": 20,
+  "completed_n": null,
+  "state": "finished",
+  "started": "2026-11-29T05:38:28Z",
+  "updated": "2026-11-29T05:40:46Z",
+  "elapsed_s": 138.0,
+  "peak_mib": null,
+  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46230018541",
+  "attempt": 1,
+  "by": null
+ }
+]

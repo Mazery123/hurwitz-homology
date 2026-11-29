@@ -1,0 +1,70 @@
+[
+ {
+  "field": "F31",
+  "spaces": [
+   "whole"
+  ],
+  "k": 5,
+  "target_n": 30,
+  "completed_n": null,
+  "state": "finished",
+  "started": "2026-11-29T06:06:52Z",
+  "updated": "2026-11-29T06:08:29Z",
+  "elapsed_s": 97.0,
+  "peak_mib": null,
+  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46232027556",
+  "attempt": 1,
+  "by": "Mazery123"
+ },
+ {
+  "field": "Q",
+  "spaces": [
+   "full"
+  ],
+  "k": 3,
+  "target_n": 14,
+  "completed_n": null,
+  "state": "finished",
+  "started": "2026-11-29T06:01:35Z",
+  "updated": "2026-11-29T06:03:00Z",
+  "elapsed_s": 85.0,
+  "peak_mib": null,
+  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46231634803",
+  "attempt": 1,
+  "by": null
+ },
+ {
+  "field": "F31",
+  "spaces": [
+   "whole"
+  ],
+  "k": 2,
+  "target_n": 12,
+  "completed_n": null,
+  "state": "finished",
+  "started": "2026-11-29T05:52:47Z",
+  "updated": "2026-11-29T05:54:07Z",
+  "elapsed_s": 80.0,
+  "peak_mib": null,
+  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46231022848",
+  "attempt": 1,
+  "by": "devin-ai-integration[bot]"
+ },
+ {
+  "field": "F31",
+  "spaces": [
+   "whole"
+  ],
+  "k": 3,
+  "target_n": 10,
+  "completed_n": null,
+  "state": "finished",
+  "started": "2026-11-29T05:37:02Z",
+  "updated": "2026-11-29T05:38:18Z",
+  "elapsed_s": 76.0,
+  "peak_mib": null,
+  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46229919962",
+  "attempt": 1,
+  "by": null
+ }
+]

@@ -1,41 +1,27 @@
 {
  "id": "gdih-3-3-3",
  "rack": "gdih-3-3-3",
- "space": "whole",
+ "spaces": [
+  "whole",
+  "full"
+ ],
  "field": "F31",
- "state": "saved",
- "k": 2,
+ "state": "failed",
+ "k": 0,
  "target_n": 30,
- "completed_n": 4,
- "current_n": 5,
+ "completed_n": 0,
+ "current_n": null,
  "sectors": null,
- "elapsed_s": 30.8,
- "mem_mib": 734.9,
- "peak_mib": 734.9,
- "started": "2026-11-29T06:01:00Z",
- "updated": "2026-11-29T06:01:31Z",
+ "elapsed_s": 0.1,
+ "mem_mib": 10.5,
+ "peak_mib": 10.5,
+ "started": "2026-11-29T06:18:34Z",
+ "updated": "2026-11-29T06:18:34Z",
  "run_url": "",
  "attempt": 1,
  "auto_resume": false,
- "budget_minutes": 0.5,
- "weights": {
-  "1": {
-   "seconds": 0.0,
-   "peak_mib": 15.6
-  },
-  "2": {
-   "seconds": 0.7,
-   "peak_mib": 22.3
-  },
-  "3": {
-   "seconds": 0.1,
-   "peak_mib": 22.3
-  },
-  "4": {
-   "seconds": 19.3,
-   "peak_mib": 446.6
-  }
- },
- "message": "time budget of 0.5 min reached; checkpoint saved",
+ "budget_minutes": 1.0,
+ "weights": {},
+ "message": "[0.0s; 5.2 MiB] INSTANCE GDih3x3x3 order=54 class_size=27 subgroup_components=28\n[0.1s; 10.5 MiB] RUN backend=fast group=GDih3x3x3 k=0 target_n=30 mode=p31 components=28 completed_through=30 max_threads=8 compute_budget=8 sector_limit=8 internal_limit=8 memory_budget_GiB=23.5 checkpoint_dir=/home/ubuntu/hh-ckpt/both-gdih-3-3-3-k0\n[0.1s; 10.5 MiB] SAVED /home/ubuntu/hh-ckpt/both-gdih-3-3-3-k0/results_GDih3x3x3_k0_p31_both/betti.csv and sequences.txt\n[0.1s; 10.5 MiB] Positive counts are finite-field upper bounds for rational Betti numbers; zero counts certify rational vanishing.",
  "checkpoints": {}
 }

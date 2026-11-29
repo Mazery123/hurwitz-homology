@@ -1,0 +1,19 @@
+[
+ {
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:19:47Z",
+  "updated": "2026-11-29T06:19:49Z",
+  "elapsed_s": 2.2,
+  "peak_mib": 13.8,
+  "run_url": "",
+  "attempt": 1
+ }
+]

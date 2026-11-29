@@ -748,5 +748,13 @@
   "completed_n": 30,
   "current_n": 30,
   "updated": "2026-11-29T05:50:42Z"
+ },
+ "sym-3--chur-q": {
+  "state": "running",
+  "k": 3,
+  "target_n": 14,
+  "completed_n": 0,
+  "current_n": null,
+  "updated": "2026-11-29T06:02:48Z"
  }
 }

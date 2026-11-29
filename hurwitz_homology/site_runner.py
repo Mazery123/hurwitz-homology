@@ -1,0 +1,222 @@
+"""Run one native computation for the GitHub Pages site, streaming progress.
+
+Used by ``.github/workflows/compute.yml``.  It runs the native solver on a rack from
+``racks.json`` (or any rack spec), parses the solver's progress lines and keeps two
+JSON files up to date in a checkout of the ``data`` branch:
+
+* ``tables/<id>.json``  -- Betti numbers over F_31 (``rows[n] = [b_0, ..., b_j]``),
+* ``status/<id>.json``  -- state of the current run (weight, sectors, memory, time).
+
+With ``--push`` the files are committed and pushed every ``--interval`` seconds.  When
+``--budget-minutes`` elapses the solver is stopped with SIGTERM; completed weights and
+sectors stay in ``--checkpoint-dir`` so a later run resumes from them.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Dict, List, Optional
+
+from . import native
+from .racks import rack_from_spec
+
+LINE = re.compile(r"^\[(?P<t>[0-9.]+)s; (?P<mem>[0-9.]+) (?P<unit>[KMG]i?B)\] (?P<kind>[A-Z_]+) ?(?P<rest>.*)$")
+UNITS = {"KiB": 1 / 1024, "MiB": 1.0, "GiB": 1024.0, "KB": 1 / 1024, "MB": 1.0, "GB": 1024.0}
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def rack_id(spec: str) -> str:
+    return "custom-" + hashlib.sha1(spec.strip().encode()).hexdigest()[:10]
+
+
+def load_json(path: Path, default):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def save_json(path: Path, value) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(value, indent=1) + "\n")
+    tmp.replace(path)
+
+
+def resolve(data: Path, rack: str) -> Dict:
+    """Entry of ``racks.json`` for an id, spec or native instance name (added if new)."""
+    racks = load_json(data / "racks.json", [])
+    for e in racks:
+        if rack in (e["id"], e.get("spec"), e.get("instance")):
+            return e
+    r = rack_from_spec(rack)
+    entry = {"id": rack_id(rack), "spec": rack.strip(), "name": r.name, "size": len(r),
+             "group_order": r.group_order, "components": r.num_colors,
+             "speed": native.speed_class(r) if native.have_native() else "none",
+             "family": "custom"}
+    racks.append(entry)
+    save_json(data / "racks.json", racks)
+    return entry
+
+
+def native_args(entry: Dict, checkpoint_dir: Path) -> List[str]:
+    if entry.get("instance"):
+        return ["--instance", entry["instance"]]
+    r = rack_from_spec(entry["spec"])
+    args = native.catalog_args(entry["spec"])
+    if args is None:
+        path = checkpoint_dir / "rack.txt"
+        native.write_rack_file(r, str(path))
+        args = ["--instance", "file:" + str(path.resolve())]
+    return args
+
+
+def merge_rows(table: Dict, n: int, row: List[int]) -> None:
+    rows = table.setdefault("rows", {})
+    old = rows.get(str(n), [])
+    if len(row) >= len(old):
+        rows[str(n)] = row
+
+
+def git_push(data: Path, message: str) -> None:
+    def git(*a, check=True):
+        return subprocess.run(["git", "-C", str(data), *a], check=check,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    git("add", "-A")
+    if git("diff", "--cached", "--quiet", check=False).returncode == 0:
+        return
+    git("commit", "-q", "-m", message)
+    for _ in range(5):
+        if git("push", "-q", check=False).returncode == 0:
+            return
+        git("pull", "-q", "--rebase", "-X", "theirs", check=False)
+    print("warning: could not push progress", file=sys.stderr)
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--rack", required=True, help="racks.json id, rack spec or native instance")
+    p.add_argument("--k", type=int, required=True, help="maximum homological degree j")
+    p.add_argument("--n", type=int, required=True, help="target weight")
+    p.add_argument("--data", type=Path, required=True, help="checkout of the data branch")
+    p.add_argument("--checkpoint-dir", type=Path, required=True)
+    p.add_argument("--budget-minutes", type=float, default=330.0)
+    p.add_argument("--interval", type=float, default=60.0, help="seconds between pushes")
+    p.add_argument("--workers", type=int, default=None)
+    p.add_argument("--memory-gb", type=float, default=None)
+    p.add_argument("--push", action="store_true")
+    p.add_argument("--run-url", default="")
+    p.add_argument("--auto-resume", action="store_true")
+    p.add_argument("--attempt", type=int, default=1)
+    a = p.parse_args(argv)
+
+    data, ckpt = a.data, a.checkpoint_dir
+    ckpt.mkdir(parents=True, exist_ok=True)
+    (ckpt / "run.lock").unlink(missing_ok=True)
+    entry = resolve(data, a.rack)
+    rid = entry["id"]
+    table_path, status_path = data / "tables" / f"{rid}.json", data / "status" / f"{rid}.json"
+    table = load_json(table_path, {"id": rid, "prime": 31, "rows": {}})
+    status = {"id": rid, "state": "running", "k": a.k, "target_n": a.n, "completed_n": 0,
+              "current_n": None, "sectors": None, "elapsed_s": 0, "mem_mib": 0, "peak_mib": 0,
+              "started": now(), "updated": now(), "run_url": a.run_url, "attempt": a.attempt,
+              "auto_resume": a.auto_resume, "budget_minutes": a.budget_minutes,
+              "weights": {}, "message": ""}
+    prev = load_json(status_path, {})
+    status["checkpoints"] = prev.get("checkpoints", {})
+
+    def flush(force: bool = False, state: Optional[str] = None) -> None:
+        nonlocal last_push
+        if state:
+            status["state"] = state
+        status["updated"] = now()
+        status["elapsed_s"] = round(time.time() - t0, 1)
+        table["updated"] = status["updated"]
+        save_json(table_path, table)
+        save_json(status_path, status)
+        if a.push and (force or time.time() - last_push >= a.interval):
+            git_push(data, f"{rid}: {status['state']} n={status['completed_n']}/{a.n} k={a.k}")
+            last_push = time.time()
+
+    t0, last_push = time.time(), 0.0
+    if speed := entry.get("speed"):
+        if speed == "none":
+            status["message"] = "rack is too large for the native solver"
+            flush(True, "failed")
+            return 1
+    exe = native._binary("hurwitz-fp31")
+    if exe is None:
+        status["message"] = "native solver not built"
+        flush(True, "failed")
+        return 1
+    cmd = [str(exe), *native_args(entry, ckpt), "--k", str(a.k), "--n", str(a.n),
+           "--space", "whole", "--workers", str(a.workers or os.cpu_count() or 1),
+           "--memory-gb", str(a.memory_gb or native._memory_gb()),
+           "--checkpoint-dir", str(ckpt), "--no-combined", "--progress", "compact"]
+    print(" ".join(cmd), flush=True)
+    flush(True)
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    deadline = t0 + 60 * a.budget_minutes
+    stopped = False
+    tail: List[str] = []
+    for line in proc.stdout:
+        line = line.rstrip()
+        print(line, flush=True)
+        tail = (tail + [line])[-20:]
+        if not stopped and time.time() > deadline:
+            proc.send_signal(signal.SIGTERM)
+            stopped = True
+            status["message"] = f"time budget of {a.budget_minutes:g} min reached; checkpoint saved"
+        m = LINE.match(line)
+        if not m:
+            continue
+        mem = float(m["mem"]) * UNITS.get(m["unit"], 1.0)
+        status["mem_mib"] = round(mem, 1)
+        status["peak_mib"] = max(status["peak_mib"], round(mem, 1))
+        kind, rest = m["kind"], m["rest"]
+        kv = dict(re.findall(r"(\w+)=(\S+)", rest))
+        if kind == "N_BEGIN":
+            status["current_n"] = int(kv["n"].split("/")[0])
+            status["completed_n"] = int(kv.get("completed_weights", "0/0").split("/")[0])
+            status["sectors"] = None
+        elif kind == "CHECKPOINT" and "sectors_saved" in kv:
+            status["sectors"] = kv["sectors_saved"]
+        elif kind == "RESULT":
+            n = int(kv["n"].split("/")[0])
+            row = [int(x) for x in kv["whole"].strip("[]").split(",") if x != ""]
+            row = row[:min(a.k, n - 1) + 1]
+            merge_rows(table, n, row)
+            status["completed_n"] = max(status["completed_n"], n)
+            status["weights"][str(n)] = {"seconds": float(kv.get("weight_elapsed", "0s").rstrip("s")),
+                                         "peak_mib": status["peak_mib"]}
+            flush(force=time.time() - last_push > 15)
+            continue
+        flush()
+    code = proc.wait()
+    if code == 0 and status["completed_n"] >= a.n:
+        status["message"] = ""
+        flush(True, "done")
+        return 0
+    if stopped or code == 130:
+        flush(True, "saved")
+        return 0
+    status["message"] = "\n".join(tail[-5:])
+    flush(True, "failed")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

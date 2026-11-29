@@ -74,74 +74,36 @@ def test_shuffle_associative():
 
 def test_prime_independence_small():
     r = rack_from_spec("sym:3")
-    assert (hurwitz_betti_numbers(r, 5, prime=101).rows
-            == hurwitz_betti_numbers(r, 5, prime=32003).rows)
+    assert (hurwitz_betti_numbers(r, 5, prime=101, workers=2).rows
+            == hurwitz_betti_numbers(r, 5, prime=31, workers=2).rows)
 
 
-@pytest.mark.skipif(not __import__("hurwitz_homology.resolution").resolution.have_cpp(),
-                    reason="C++ backend not built")
-@pytest.mark.parametrize("spec,n,j", [("sym:3", 10, 3), ("sym:3", 6, None), ("a4", 5, None),
-                                      ("dihedral:5", 4, None), ("gdih:3,3", 3, None),
-                                      ("sym:4", 4, 2), ("trivial:2", 5, None)])
-def test_cpp_matches_python(spec, n, j):
-    r = rack_from_spec(spec)
-    assert (hurwitz_betti_numbers(r, n, j, backend="cpp").rows
-            == hurwitz_betti_numbers(r, n, j, backend="python").rows)
-
-
-@pytest.mark.skipif(not __import__("hurwitz_homology.native").native.have_native(),
-                    reason="native solver not built")
-@pytest.mark.parametrize("spec,n,j,prime", [("sym:3", 12, 3, 31), ("sym:3", 7, None, 31),
-                                            ("sym:4", 5, 2, 31), ("dihedral:5", 5, None, 31),
-                                            ("dihedral:4", 5, None, 31), ("gdih:3,3", 4, None, 31),
-                                            ("a4", 6, None, 31), ("affine:5:2", 5, None, 31),
-                                            ("affine:7:3", 4, None, 31), ("sym:3", 8, 4, 101),
-                                            ("a4", 5, None, 32003)])
-def test_native_matches_cpp(spec, n, j, prime):
-    r = rack_from_spec(spec)
-    native = hurwitz_betti_numbers(r, n, j, prime=prime, backend="native", workers=2)
-    ref = hurwitz_betti_numbers(r, n, j, prime=prime, backend="cpp" if
-                                __import__("hurwitz_homology").have_cpp() else "python")
-    assert native.rows == ref.rows
-
-
-def test_auto_backend_selection():
-    from hurwitz_homology.resolution import select_backend
-    from hurwitz_homology.native import have_native
-    expected = ("native",) if have_native() else ("cpp", "python")
-    assert select_backend(rack_from_spec("trivial:2")) in expected
-    assert select_backend(rack_from_spec("sym:3")) in expected
-    assert select_backend(rack_from_spec("sym:3"), prime=31, backend="python") == "python"
-
-
-@pytest.mark.skipif(not __import__("hurwitz_homology.native").native.have_native(),
-                    reason="native solver not built")
-@pytest.mark.parametrize("spec,n,j", [
-    ("trivial:2", 6, None),
-    ("trivial:3", 4, None),
-    ("sym:3", 9, 3),
-    ("sym:4", 5, 2),
-    ("affine:9:2", 4, None),
-    ("perm:4:(0,1,2,3);(0,1):(0,1,2,3)", 5, None),
-    ("perm:5:(0,1,2);(2,3,4):(0,1,2)", 4, 1),
-    ("perm:4:(0,1);(1,2);(2,3):(0,1);(0,1,2,3)", 4, None),
-    ("table:0 2 1;2 1 0;1 0 2", 6, None),
+@pytest.mark.parametrize("spec,n", [
+    ("trivial:3", 4),
+    ("affine:5:3", 4),
+    ("perm:4:(0,1,2,3);(0,1):(0,1,2,3)", 4),
+    ("perm:4:(0,1);(1,2);(2,3):(0,1);(0,1,2,3)", 3),
+    ("table:0 2 1;2 1 0;1 0 2", 4),
 ])
-def test_native_rack_file_matches_cpp(spec, n, j):
+def test_rack_file_against_bar_complex(spec, n):
     r = rack_from_spec(spec)
-    r.spec = None  # bypass the tuned instances: exercise --instance file:
-    native = hurwitz_betti_numbers(r, n, j, backend="native", workers=2)
-    ref = hurwitz_betti_numbers(
-        r, n, j, backend="cpp" if __import__("hurwitz_homology").have_cpp() else "python")
-    assert native.rows == ref.rows
+    t = hurwitz_betti_numbers(r, n, workers=2)
+    for m in range(1, n + 1):
+        assert t.rows[m] == bar_complex_betti(r, m)
+
+
+@pytest.mark.parametrize("spec,n,j", [("sym:3", 10, 3), ("sym:4", 5, 2), ("gdih:3,3", 4, None)])
+def test_rack_file_matches_tuned_instance(spec, n, j):
+    tuned = hurwitz_betti_numbers(rack_from_spec(spec), n, j, workers=2)
+    r = rack_from_spec(spec)
+    r.spec = None  # force --instance file:
+    assert hurwitz_betti_numbers(r, n, j, workers=2).rows == tuned.rows
 
 
 def test_table_rack():
     from hurwitz_homology.racks import rack_from_table
-    d3 = rack_from_spec("table:0 2 1;2 1 0;1 0 2")
-    assert hurwitz_betti_numbers(d3, 5, backend="cpp" if __import__("hurwitz_homology").have_cpp()
-                                 else "python").rows == \
-        hurwitz_betti_numbers(rack_from_spec("dihedral:3"), 5, backend="python").rows
+    assert (hurwitz_betti_numbers(rack_from_spec("table:0 2 1;2 1 0;1 0 2"), 5).rows
+            == hurwitz_betti_numbers(rack_from_spec("dihedral:3"), 5).rows)
     with pytest.raises(ValueError):
         rack_from_table([[0, 0], [1, 1]])          # trivial rack: not faithful
     with pytest.raises(ValueError):
@@ -151,9 +113,7 @@ def test_table_rack():
 
 
 def test_speed_class():
-    from hurwitz_homology.native import have_native, speed_class
-    if not have_native():
-        return
+    from hurwitz_homology.native import speed_class
     assert speed_class(rack_from_spec("sym:4")) == "tuned"
     assert speed_class(rack_from_spec("affine:5:2")) == "tuned"
     assert speed_class(rack_from_spec("affine:23:5")) == "native"

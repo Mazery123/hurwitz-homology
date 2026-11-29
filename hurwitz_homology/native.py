@@ -190,7 +190,8 @@ def native_betti_numbers(rack: Rack, max_weight: int, max_degree: int,
         raise ValueError(f"native backend does not support rack {rack.name!r}")
     exe = _binary("hurwitz-fp31" if prime == 31 else "hurwitz-fp")
     if exe is None:
-        raise RuntimeError("native solver not built (run `make -C native` or reinstall)")
+        raise RuntimeError("native solver not built: install GMP and make, then reinstall "
+                           "(or run `make -C native` and set HURWITZ_NATIVE_DIR=native/build)")
     tmp = None
     if checkpoint_dir is None:
         tmp = checkpoint_dir = tempfile.mkdtemp(prefix="hurwitz-native-")

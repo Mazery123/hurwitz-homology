@@ -14,5 +14,5 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: sudo apt-get update && sudo apt-get install -y libgmp-dev
       - run: pip install -e .[test]
-      - run: python -c "import hurwitz_homology as h; assert h.have_cpp() and h.have_native()"
+      - run: python -c "import hurwitz_homology as h; assert h.have_native()"
       - run: pytest -q

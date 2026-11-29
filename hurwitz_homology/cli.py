@@ -23,7 +23,7 @@ def _ints(text: Optional[str]) -> Optional[List[int]]:
 def cmd_betti(args) -> None:
     rack = rack_from_spec(args.rack)
     table = hurwitz_betti_numbers(rack, args.max_weight, args.max_degree, args.prime,
-                                  verbose=args.verbose, backend=args.backend,
+                                  verbose=args.verbose,
                                   workers=args.workers, memory_gb=args.memory_gb,
                                   checkpoint_dir=args.checkpoint_dir)
     print(table.format())
@@ -41,7 +41,7 @@ def cmd_staircase(args) -> None:
             sys.exit("give --rack or --from-json")
         rack = rack_from_spec(args.rack)
         table = hurwitz_betti_numbers(rack, args.max_weight, args.max_degree, args.prime,
-                                      verbose=args.verbose, backend=args.backend,
+                                      verbose=args.verbose,
                                       workers=args.workers, memory_gb=args.memory_gb,
                                       checkpoint_dir=args.checkpoint_dir)
         print(table.format())
@@ -83,15 +83,12 @@ def main(argv: Optional[List[str]] = None) -> None:
                        help="only compute H_j for j <= this (defect strip; much faster)")
         p.add_argument("--prime", "-p", type=int, default=DEFAULT_PRIME)
         p.add_argument("--verbose", "-v", action="store_true")
-        p.add_argument("--backend", choices=["auto", "native", "cpp", "python"], default="auto",
-                       help="solver backend (default: native if built and the rack is "
-                            "supported, else cpp, else python)")
         p.add_argument("--workers", type=int, default=None,
-                       help="native backend threads (default: all cores)")
+                       help="solver threads (default: all cores)")
         p.add_argument("--memory-gb", type=float, default=None,
-                       help="native backend memory budget (default: 75%% of RAM)")
+                       help="solver memory budget (default: 75%% of RAM)")
         p.add_argument("--checkpoint-dir", default=None,
-                       help="native backend: keep state here and resume on rerun")
+                       help="keep solver state here and resume on rerun")
 
     p = sub.add_parser("betti", help="Betti numbers dim H_j(Hur^c_n; F_p)")
     common(p, True)

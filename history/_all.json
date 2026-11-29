@@ -1,5 +1,113 @@
 [
  {
+  "rack": "trivial-3",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T14:52:48Z",
+  "updated": "2026-11-29T14:53:18Z",
+  "elapsed_s": 30.2,
+  "peak_mib": 37.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "trivial-2",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T14:52:28Z",
+  "updated": "2026-11-29T14:52:47Z",
+  "elapsed_s": 19.8,
+  "peak_mib": 19.4,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-23-5",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 4,
+  "state": "saved",
+  "started": "2026-11-29T14:51:23Z",
+  "updated": "2026-11-29T14:52:27Z",
+  "elapsed_s": 64.3,
+  "peak_mib": 514.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-7-5",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T14:51:18Z",
+  "updated": "2026-11-29T14:51:23Z",
+  "elapsed_s": 4.3,
+  "peak_mib": 25.8,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-5-3",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T14:51:14Z",
+  "updated": "2026-11-29T14:51:18Z",
+  "elapsed_s": 4.0,
+  "peak_mib": 15.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-43-6",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 3,
+  "state": "saved",
+  "started": "2026-11-29T14:50:11Z",
+  "updated": "2026-11-29T14:51:14Z",
+  "elapsed_s": 62.5,
+  "peak_mib": 808.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
   "rack": "dihedral-6",
   "field": "F31",
   "spaces": [
@@ -14,6 +122,132 @@
   "elapsed_s": 8.6,
   "peak_mib": 211.5,
   "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46274948485",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-37-10",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 4,
+  "state": "saved",
+  "started": "2026-11-29T14:49:09Z",
+  "updated": "2026-11-29T14:50:11Z",
+  "elapsed_s": 62.3,
+  "peak_mib": 828.7,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-37-6",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 3,
+  "state": "saved",
+  "started": "2026-11-29T14:48:07Z",
+  "updated": "2026-11-29T14:49:08Z",
+  "elapsed_s": 61.8,
+  "peak_mib": 2042.7,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-31-15",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 4,
+  "state": "saved",
+  "started": "2026-11-29T14:46:56Z",
+  "updated": "2026-11-29T14:48:06Z",
+  "elapsed_s": 70.3,
+  "peak_mib": 8826.4,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-31-5",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 4,
+  "state": "saved",
+  "started": "2026-11-29T14:45:50Z",
+  "updated": "2026-11-29T14:46:55Z",
+  "elapsed_s": 65.4,
+  "peak_mib": 2636.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-31-2",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 3,
+  "state": "saved",
+  "started": "2026-11-29T14:44:49Z",
+  "updated": "2026-11-29T14:45:50Z",
+  "elapsed_s": 60.7,
+  "peak_mib": 1669.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-29-12",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 4,
+  "state": "saved",
+  "started": "2026-11-29T14:43:43Z",
+  "updated": "2026-11-29T14:44:49Z",
+  "elapsed_s": 66.0,
+  "peak_mib": 1741.8,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-29-7",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 2,
+  "target_n": 30,
+  "completed_n": 4,
+  "state": "saved",
+  "started": "2026-11-29T14:42:34Z",
+  "updated": "2026-11-29T14:43:42Z",
+  "elapsed_s": 68.9,
+  "peak_mib": 1672.5,
+  "run_url": "",
   "attempt": 1
  },
  {

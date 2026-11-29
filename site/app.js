@@ -46,15 +46,15 @@ function renderTable(table, status) {
     h += `<tr><th>j=${j}</th>`;
     for (let n = 1; n <= maxN; n++) {
       const r = rows[n], v = r ? r[j] : undefined;
-      if (j > n - 1) h += `<td class="na"></td>`;
+      if (j > n - 1) h += `<td class="z na">0</td>`;
       else if (v === undefined) h += `<td class="na">?</td>`;
-      else h += `<td class="${v === 0 ? "z" : ""}${n === fresh ? " fresh" : ""}">${v === 0 ? "·" : v}</td>`;
+      else h += `<td class="${v === 0 ? "z" : ""}${n === fresh ? " fresh" : ""}">${v}</td>`;
     }
     h += "</tr>";
   }
   h += `<tr><th>n</th>${Array.from({length: maxN}, (_, i) => `<th>${i + 1}</th>`).join("")}</tr>`;
   $("#betti").innerHTML = h;
-  $("#tupdated").textContent = table.updated ? `updated ${new Date(table.updated).toLocaleString()} · rows are j (bottom = H_0), columns are n · "·" = 0` : "";
+  $("#tupdated").textContent = table.updated ? `updated ${new Date(table.updated).toLocaleString()} · rows are j (bottom = H_0), columns are n` : "";
 }
 
 function renderStatus(st) {

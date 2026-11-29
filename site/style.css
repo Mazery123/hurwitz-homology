@@ -31,5 +31,5 @@ h2{margin:0 0 4px;font-size:18px}
 .tablewrap{overflow-x:auto;margin-top:10px}
 #betti{border-collapse:collapse;font-family:ui-monospace,monospace;font-size:12px}
 #betti th,#betti td{padding:2px 6px;text-align:right;border:1px solid #eef0f4;min-width:30px}
-#betti th{background:#f5f7fa;color:var(--mut);font-weight:500}#betti td.z{color:#c3c8d2}#betti td.na{background:#fafafa}
+#betti th{background:#f5f7fa;color:var(--mut);font-weight:500}#betti td.z{color:#9aa1ad}#betti td.na{background:#fafafa}
 #betti td.fresh{background:#fff6d6}

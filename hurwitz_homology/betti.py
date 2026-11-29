@@ -68,7 +68,7 @@ class BettiTable:
             cells_j = []
             for n in ns:
                 v = cells[(n, j)]
-                cells_j.append(("." if v == 0 else str(v)).rjust(width))
+                cells_j.append(str(v).rjust(width))
             lines.append(f"j={j:<3d}|" + "".join(cells_j))
         lines.append("------" + "-" * (width * len(ns)))
         lines.append("   n= " + "".join(str(n).rjust(width) for n in ns))

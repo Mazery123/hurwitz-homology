@@ -176,10 +176,10 @@
  "a4": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:31Z"
  },
@@ -190,10 +190,10 @@
  "affine-11-2": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:36Z"
  },
@@ -204,10 +204,10 @@
  "affine-11-3": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:36Z"
  },
@@ -218,10 +218,10 @@
  "affine-11-5": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:36Z"
  },
@@ -232,10 +232,10 @@
  "affine-11-7": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:37Z"
  },
@@ -246,10 +246,10 @@
  "affine-13-2": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:37Z"
  },
@@ -260,10 +260,10 @@
  "affine-13-3": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:38Z"
  },
@@ -274,10 +274,10 @@
  "affine-13-4": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:38Z"
  },
@@ -288,10 +288,10 @@
  "affine-13-5": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:38Z"
  },
@@ -302,10 +302,10 @@
  "affine-13-6": {
   "max_n": 30,
   "max_j": 1,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:39Z"
  },
@@ -316,10 +316,10 @@
  "affine-17-2": {
   "max_n": 30,
   "max_j": 1,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:39Z"
  },
@@ -330,10 +330,10 @@
  "affine-17-3": {
   "max_n": 30,
   "max_j": 1,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:40Z"
  },
@@ -344,10 +344,10 @@
  "affine-17-4": {
   "max_n": 30,
   "max_j": 1,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:40Z"
  },
@@ -358,10 +358,10 @@
  "affine-19-2": {
   "max_n": 30,
   "max_j": 1,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:41Z"
  },
@@ -372,10 +372,10 @@
  "affine-19-4": {
   "max_n": 30,
   "max_j": 1,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:41Z"
  },
@@ -386,10 +386,10 @@
  "affine-19-7": {
   "max_n": 30,
   "max_j": 1,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:42Z"
  },
@@ -400,10 +400,10 @@
  "affine-19-8": {
   "max_n": 30,
   "max_j": 1,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:42Z"
  },
@@ -428,10 +428,10 @@
  "affine-29-12": {
   "max_n": 30,
   "max_j": 1,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:43Z"
  },
@@ -442,10 +442,10 @@
  "affine-29-7": {
   "max_n": 30,
   "max_j": 1,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:43Z"
  },
@@ -456,10 +456,10 @@
  "affine-31-15": {
   "max_n": 30,
   "max_j": 1,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:45Z"
  },
@@ -470,10 +470,10 @@
  "affine-31-2": {
   "max_n": 30,
   "max_j": 1,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:44Z"
  },
@@ -484,10 +484,10 @@
  "affine-31-5": {
   "max_n": 30,
   "max_j": 1,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:44Z"
  },
@@ -512,10 +512,10 @@
  "affine-37-6": {
   "max_n": 30,
   "max_j": 1,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:45Z"
  },
@@ -540,10 +540,10 @@
  "affine-5-2": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:34Z"
  },
@@ -568,10 +568,10 @@
  "affine-7-2": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:35Z"
  },
@@ -582,10 +582,10 @@
  "affine-7-3": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:35Z"
  },
@@ -610,10 +610,10 @@
  "dihedral-11": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:30Z"
  },
@@ -624,10 +624,10 @@
  "dihedral-13": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:30Z"
  },
@@ -638,10 +638,10 @@
  "dihedral-25": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:30Z"
  },
@@ -666,10 +666,10 @@
  "dihedral-4": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:28Z"
  },
@@ -680,10 +680,10 @@
  "dihedral-5": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:28Z"
  },
@@ -694,10 +694,10 @@
  "dihedral-6": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:29Z"
  },
@@ -708,10 +708,10 @@
  "dihedral-7": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:29Z"
  },
@@ -722,10 +722,10 @@
  "dihedral-8": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:29Z"
  },
@@ -736,10 +736,10 @@
  "dihedral-9": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:29Z"
  },
@@ -754,20 +754,20 @@
  "gdih-3-3-3": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:34Z"
  },
  "gdih-3-3": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:31Z"
  },
@@ -778,10 +778,10 @@
  "gdih-3-5": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:32Z"
  },
@@ -792,10 +792,10 @@
  "gdih-3-7": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:32Z"
  },
@@ -806,10 +806,10 @@
  "gdih-5-5": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:33Z"
  },
@@ -820,10 +820,10 @@
  "gdih-5-7": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:33Z"
  },
@@ -834,10 +834,10 @@
  "gdih-7-7": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:18:34Z"
  },
@@ -896,7 +896,7 @@
   "updated": "2026-11-29T05:52:19Z"
  },
  "sym-3--chur-q": {
-  "max_n": 14,
+  "max_n": 30,
   "max_j": 3,
   "state": "done",
   "k": 3,
@@ -910,50 +910,78 @@
   "max_j": 0
  },
  "sym-3--q": {
-  "max_n": 3,
+  "max_n": 30,
   "max_j": 0,
-  "state": "running",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 3,
-  "current_n": 4,
-  "updated": "2026-11-29T06:20:20Z"
+  "completed_n": 30,
+  "current_n": 30,
+  "updated": "2026-11-29T06:20:23Z"
  },
  "sym-3": {
   "max_n": 30,
   "max_j": 5,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:17:21Z"
+ },
+ "sym-4--chur-q": {
+  "max_n": 30,
+  "max_j": 0
  },
  "sym-4--chur": {
   "max_n": 30,
   "max_j": 0
  },
+ "sym-4--q": {
+  "max_n": 30,
+  "max_j": 0,
+  "state": "done",
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "current_n": 30,
+  "updated": "2026-11-29T06:20:34Z"
+ },
  "sym-4": {
   "max_n": 30,
   "max_j": 4,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:17:22Z"
+ },
+ "sym-5--chur-q": {
+  "max_n": 28,
+  "max_j": 0
  },
  "sym-5--chur": {
   "max_n": 30,
   "max_j": 0
  },
+ "sym-5--q": {
+  "max_n": 28,
+  "max_j": 0,
+  "state": "running",
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 28,
+  "current_n": 28,
+  "updated": "2026-11-29T06:21:07Z"
+ },
  "sym-5": {
   "max_n": 30,
   "max_j": 4,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:17:22Z"
  },
@@ -964,10 +992,10 @@
  "sym-6": {
   "max_n": 30,
   "max_j": 2,
-  "state": "failed",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 0,
+  "completed_n": 30,
   "current_n": null,
   "updated": "2026-11-29T06:17:23Z"
  },

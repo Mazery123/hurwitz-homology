@@ -6,10 +6,10 @@
   "full"
  ],
  "field": "F31",
- "state": "failed",
+ "state": "done",
  "k": 0,
  "target_n": 30,
- "completed_n": 0,
+ "completed_n": 30,
  "current_n": null,
  "sectors": null,
  "elapsed_s": 0.1,
@@ -22,6 +22,6 @@
  "auto_resume": false,
  "budget_minutes": 1.0,
  "weights": {},
- "message": "[0.0s; 7.2 MiB] RUN backend=fast group=D4 k=0 target_n=30 mode=p31 components=2 completed_through=30 max_threads=8 compute_budget=8 sector_limit=8 internal_limit=8 memory_budget_GiB=23.5 checkpoint_dir=/home/ubuntu/hh-ckpt/both-dihedral-4-k0\n[0.0s; 7.2 MiB] SAVED /home/ubuntu/hh-ckpt/both-dihedral-4-k0/results_D4_k0_p31_both/betti.csv and sequences.txt\n[0.0s; 7.2 MiB] Positive counts are finite-field upper bounds for rational Betti numbers; zero counts certify rational vanishing.",
+ "message": "",
  "checkpoints": {}
 }

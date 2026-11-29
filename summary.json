@@ -1978,5 +1978,13 @@
   "completed_n": 11,
   "current_n": 12,
   "updated": "2026-11-29T14:53:22Z"
+ },
+ "custom-c7974b2b0b": {
+  "state": "running",
+  "k": 3,
+  "target_n": 8,
+  "completed_n": 0,
+  "current_n": null,
+  "updated": "2026-11-29T15:03:17Z"
  }
 }

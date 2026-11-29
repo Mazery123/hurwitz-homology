@@ -1,0 +1,26 @@
+{
+ "id": "custom-c7974b2b0b",
+ "rack": "custom-c7974b2b0b",
+ "spaces": [
+  "whole"
+ ],
+ "field": "F31",
+ "state": "running",
+ "k": 3,
+ "target_n": 8,
+ "completed_n": 0,
+ "current_n": null,
+ "sectors": null,
+ "elapsed_s": 0.0,
+ "mem_mib": 0,
+ "peak_mib": 0,
+ "started": "2026-11-29T15:03:17Z",
+ "updated": "2026-11-29T15:03:17Z",
+ "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46276090643",
+ "attempt": 1,
+ "auto_resume": false,
+ "budget_minutes": 330.0,
+ "weights": {},
+ "message": "",
+ "checkpoints": {}
+}

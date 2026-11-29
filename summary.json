@@ -715,9 +715,23 @@
   "current_n": null,
   "updated": "2026-11-29T06:18:43Z"
  },
+ "affine-31-15--chur-q": {
+  "max_n": 22,
+  "max_j": 0
+ },
  "affine-31-15--chur": {
   "max_n": 30,
   "max_j": 0
+ },
+ "affine-31-15--q": {
+  "max_n": 22,
+  "max_j": 0,
+  "state": "running",
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 22,
+  "current_n": 23,
+  "updated": "2026-11-29T06:34:11Z"
  },
  "affine-31-15": {
   "max_n": 30,
@@ -1640,13 +1654,5 @@
   "completed_n": 30,
   "current_n": 30,
   "updated": "2026-11-29T06:19:16Z"
- },
- "affine-31-15--q": {
-  "state": "running",
-  "k": 0,
-  "target_n": 30,
-  "completed_n": 0,
-  "current_n": 1,
-  "updated": "2026-11-29T06:33:55Z"
  }
 }

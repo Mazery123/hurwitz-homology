@@ -9,19 +9,108 @@
  "state": "running",
  "k": 0,
  "target_n": 30,
- "completed_n": 0,
- "current_n": 1,
- "sectors": "1/31",
- "elapsed_s": 0.4,
- "mem_mib": 14.7,
- "peak_mib": 14.7,
+ "completed_n": 22,
+ "current_n": 23,
+ "sectors": null,
+ "elapsed_s": 15.9,
+ "mem_mib": 24.1,
+ "peak_mib": 24.1,
  "started": "2026-11-29T06:33:55Z",
- "updated": "2026-11-29T06:33:55Z",
+ "updated": "2026-11-29T06:34:11Z",
  "run_url": "",
  "attempt": 1,
  "auto_resume": false,
  "budget_minutes": 1.0,
- "weights": {},
+ "weights": {
+  "1": {
+   "seconds": 0.0,
+   "peak_mib": 23.3
+  },
+  "2": {
+   "seconds": 0.0,
+   "peak_mib": 23.3
+  },
+  "3": {
+   "seconds": 0.2,
+   "peak_mib": 23.4
+  },
+  "4": {
+   "seconds": 0.2,
+   "peak_mib": 24.1
+  },
+  "5": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "6": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "7": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "8": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "9": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "10": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "11": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "12": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "13": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "14": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "15": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "16": {
+   "seconds": 0.6,
+   "peak_mib": 24.1
+  },
+  "17": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "18": {
+   "seconds": 1.3,
+   "peak_mib": 24.1
+  },
+  "19": {
+   "seconds": 1.2,
+   "peak_mib": 24.1
+  },
+  "20": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "21": {
+   "seconds": 1.1,
+   "peak_mib": 24.1
+  },
+  "22": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  }
+ },
  "message": "",
  "checkpoints": {}
 }

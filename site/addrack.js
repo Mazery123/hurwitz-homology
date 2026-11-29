@@ -65,12 +65,26 @@
     "C_m wr S_k": [["m", "k"], ([m, k]) => { need(m >= 2 && k >= 2, "m, k >= 2"); const d = m * k;
       return [d, [cyc(range(m)), fromMap(d, x => x < m ? x + m : x < 2 * m ? x - m : x),
                   ...(k > 2 ? [fromMap(d, x => ((Math.floor(x / m) + 1) % k) * m + x % m)] : [])].join(";")]; }],
+    "C_n ⋊_a C_m": [["n", "a"], ([n, a]) => { need(n >= 2 && gcd(a, n) === 1 && a % n !== 1, "need gcd(a, n) = 1 and a ≠ 1 mod n");
+      let m = 1; for (let x = a % n; x !== 1; x = x * a % n) m++;
+      return [n, `${fromMap(n, x => (x + 1) % n)};${fromMap(n, x => x * a % n)}`, `C_${n} ⋊ C_${m} (x ↦ ${a}x)`]; }],
+    "F_p^k ⋊ (matrices A)": [["p", "k", "A"], ([p, k, A]) => {
+      need(isPrime(p) && k >= 1 && p ** k <= 255, "p prime, p^k <= 255");
+      const mats = String(A).split("|").map(m => m.trim().split(";").map(r => r.trim().split(/[\s,]+/).map(v => ((+v % p) + p) % p)));
+      need(mats.every(m => m.length === k && m.every(r => r.length === k && r.every(Number.isInteger))), `A: k x k matrices, rows split by ';', matrices by '|'`);
+      const vec = x => range(k).map(i => Math.floor(x / p ** i) % p), num = v => v.reduce((s, c, i) => s + c * p ** i, 0);
+      const gens = range(k).map(j => fromMap(p ** k, x => num(vec(x).map((c, i) => (c + (i === j)) % p))));
+      gens.push(...mats.map(m => fromMap(p ** k, x => { const v = vec(x); return num(m.map(r => r.reduce((s, c, j) => s + c * v[j], 0) % p)); })));
+      return [p ** k, gens.join(";")]; }],
     "M11 (Mathieu)": [[], () => [11, "(0,1,2,3,4,5,6,7,8,9,10);(2,6,10,7)(3,9,4,5)"]],
   };
-  const FDEFAULT = {n: 4, p: 5, m: 2, k: 3};
+  const FDEFAULT = {n: 4, p: 5, m: 2, k: 3, a: 2, A: "2 0;0 2"};
+  const gcd = (x, y) => y ? gcd(y, x % y) : Math.abs(x);
   function showFamilyParams() {
     const [params] = FAMILIES[$("#ar-fam").value];
-    $("#ar-fparams").innerHTML = params.map(q => `${q} <input data-q="${q}" type="number" min="1" value="${FDEFAULT[q]}">`).join(" ");
+    const fam = $("#ar-fam").value, dflt = q => fam.startsWith("F_p") && q === "k" ? 2 : fam.startsWith("F_p") && q === "p" ? 3 : FDEFAULT[q];
+    $("#ar-fparams").innerHTML = params.map(q => q === "A" ? `A <input data-q="A" value="${dflt(q)}" style="width:12em" title="k x k matrices mod p: rows split by ';', matrices by '|'">`
+      : `${q} <input data-q="${q}" type="number" min="1" value="${dflt(q)}">`).join(" ");
   }
   let timer = null;
   const later = f => { clearTimeout(timer); timer = setTimeout(f, 300); };
@@ -79,10 +93,10 @@
   }
   function buildFamily() {
     const fam = $("#ar-fam").value, [params, build] = FAMILIES[fam];
-    const vals = params.map(q => +document.querySelector(`#ar-fparams input[data-q="${q}"]`).value);
+    const vals = params.map(q => { const v = document.querySelector(`#ar-fparams input[data-q="${q}"]`).value; return q === "A" ? v : +v; });
     try {
-      const [deg, gens] = build(vals);
-      loadGroup(fam.replace(/(?<![A-Za-z])([nmkp])(?![A-Za-z])/g, v => vals[params.indexOf(v)] ?? v), deg, gens);
+      const [deg, gens, name] = build(vals);
+      loadGroup(name || fam.replace(/(?<![A-Za-z])([nmkpa])(?![A-Za-z])/g, v => vals[params.indexOf(v)] ?? v), deg, gens);
     } catch (e) { $("#ar-gmsg").textContent = e.message; }
   }
   let smallGroups = null;
@@ -97,7 +111,7 @@
       (q && !hits.length ? `<tr><td class="meta">no match</td></tr>` : "");
   }
 
-  let classes = [], groupOrder = 0;
+  let classes = [], groupOrder = 0, library = null;
   function computeClasses() {
     const msg = $("#ar-gmsg"); msg.textContent = ""; $("#ar-classes").innerHTML = ""; classes = [];
     try {
@@ -123,11 +137,55 @@
       classes.sort((a, b) => a.order - b.order || a.size - b.size);
       groupOrder = queue.length;
       msg.textContent = `|G| = ${queue.length}, ${classes.length} non-trivial classes; tick one or more to build the rack`;
-      $("#ar-classes").innerHTML = "<tr><th></th><th>representative</th><th>order</th><th>size</th></tr>" + classes.map((c, i) =>
-        `<tr><td><input type="checkbox" data-i="${i}"></td><td><code>${cycles(c.rep)}</code></td><td>${c.order}</td><td>${c.size}</td></tr>`).join("");
+      $("#ar-classes").innerHTML = "<tr><th></th><th>representative</th><th>order</th><th>size</th><th>names</th></tr>" + classes.map((c, i) =>
+        `<tr><td><input type="checkbox" data-i="${i}"></td><td><code>${cycles(c.rep)}</code></td><td>${c.order}</td><td>${c.size}</td>` +
+        `<td class="cname" data-i="${i}">${esc(classLabel(c.rep, deg))}</td></tr>`).join("");
+      nameClasses(deg, $("#ar-gens").value.split(";").map(s => s.trim()).filter(Boolean).join(";"));
       $("#ar-classes").onchange = updateGroupSpec;
     } catch (e) { msg.textContent = e.message; }
     updateGroupSpec();
+  }
+  // Descriptive name of a class from its representative (family-aware for D_n and AGL(1,p)).
+  function classLabel(rep, deg) {
+    const g = $("#ar-gname").textContent;
+    if (g.startsWith("D_")) {
+      const sh = rep[0];
+      return rep.every((v, i) => v === (i + sh) % deg) ? `rotations by ±${Math.min(sh, deg - sh)}` : "reflections";
+    }
+    if (g.startsWith("AGL(1,") || /^C_\d+ ⋊/.test(g)) {
+      const m = (rep[1] - rep[0] + deg) % deg, size = classes.find(c => c.rep === rep)?.size;
+      return m === 1 ? "translations" : `x ↦ ${m}x + b` + (size === deg ? `, ≅ Aff(Z/${deg}, ${m}) (affine:${deg}:${m})` : "");
+    }
+    const lens = []; const seen = [];
+    for (let s = 0; s < deg; s++) { if (seen[s]) continue; let l = 0; for (let x = s; !seen[x]; x = rep[x]) { seen[x] = 1; l++; } if (l > 1) lens.push(l); }
+    lens.sort((a, b) => b - a);
+    if (lens.every(l => l === 2)) return lens.length === 1 ? "transpositions" : lens.length === 2 ? "double transpositions" : `products of ${lens.length} disjoint transpositions`;
+    if (lens.length === 1) return `${lens[0]}-cycles`;
+    return `cycle type ${lens.join("·")}`;
+  }
+  async function ensureLibrary() {
+    if (!library) library = await fetch("quandles.json").then(r => r.json()).catch(() => []);
+    return library;
+  }
+  // Append names of isomorphic catalogue racks and library quandles to each class row.
+  async function nameClasses(deg, gens) {
+    const lib = await ensureLibrary(), snapshot = classes;
+    const list = typeof racks !== "undefined" ? racks : [];
+    for (let i = 0; i < snapshot.length; i++) {
+      await new Promise(r => setTimeout(r, 0));
+      if (classes !== snapshot) return;
+      const c = snapshot[i];
+      if (c.size > 400) continue;
+      const t = specTable(`perm:${deg}:${gens}:${cycles(c.rep)}`), names = [];
+      for (const r of list) if (!r.same_as && r.size === t.length && r.rack_table &&
+                               findIso(t, r.rack_table.split(";").map(row => row.split(" ").map(Number)))) names.push(r.name, ...(r.also || []));
+      if (t.length <= 47) for (const q of lib) if (q.o === t.length && findIso(t, q.t.split(";").map(row => row.split(" ").map(Number))))
+        names.push(`SmallQuandle(${q.o},${q.i})`, ...(q.a || []));
+      const cell = document.querySelector(`#ar-classes .cname[data-i="${i}"]`);
+      if (!cell) return;
+      const own = cell.textContent, extra = [...new Set(names.filter(n => !n.startsWith("table rack") && !own.includes(n)))];
+      if (cell && extra.length) cell.innerHTML = `${esc(own)}<br><span class="meta">≅ ${extra.map(esc).join(", ")}</span>`;
+    }
   }
   function updateGroupSpec() {
     const picked = [...document.querySelectorAll("#ar-classes input:checked")].map(el => classes[+el.dataset.i]);
@@ -231,17 +289,26 @@
   }
   window.RackTools = {specTable, findIso};
 
-  let library = null;
+  const qnames = q => [...(q.a || []), ...(q.aff ? [`affine over ${q.aff}`] : []),
+                       ...(q.inn ? [q.c ? `not faithful: covers a class of ${q.c} elements of ${q.inn}`
+                                        : `class of ${q.o} elements of order ${q.r} in ${q.inn}`] : [])];
   async function loadLibrary() {
-    if (!library) {
+    if (!$("#ar-lorder").options.length) {
       $("#ar-lib").innerHTML = "<tr><td>loading…</td></tr>";
-      library = await fetch("quandles.json").then(r => r.json()).catch(() => []);
+      await ensureLibrary();
       const orders = [...new Set(library.map(q => q.o))].sort((a, b) => a - b);
-      $("#ar-lorder").innerHTML = orders.map(o => `<option>${o}</option>`).join("");
+      $("#ar-lorder").innerHTML = `<option value="">all</option>` + orders.map(o => `<option>${o}</option>`).join("");
+      $("#ar-lorder").value = "3";
     }
-    const o = +$("#ar-lorder").value;
-    $("#ar-lib").innerHTML = "<tr><th>quandle</th><th>|X|</th><th>|Inn|</th><th></th></tr>" + library.filter(q => q.o === o).map(q =>
-      `<tr><td>SmallQuandle(${q.o}, ${q.i})</td><td>${q.o}</td><td>${q.g || ""}</td><td><button type="button" data-t="${q.t}">open</button></td></tr>`).join("");
+    const o = +$("#ar-lorder").value, q = $("#ar-lq").value.trim().toLowerCase().replace(/\s/g, "");
+    const hits = library.filter(x => (!o || x.o === o) &&
+      (!q || [`smallquandle(${x.o},${x.i})`, ...qnames(x)].some(n => n.toLowerCase().replace(/\s/g, "").includes(q))));
+    $("#ar-lib").innerHTML = "<tr><th>quandle</th><th>|X|</th><th>names</th><th>|Inn|</th><th></th></tr>" + hits.slice(0, 300).map(x =>
+      `<tr><td>SmallQuandle(${x.o}, ${x.i})</td><td>${x.o}</td><td>${qnames(x).map(esc).join("<br>")}</td><td>${x.g || ""}</td>` +
+      `<td>${x.c ? `<button type="button" disabled title="not faithful (x -> right translation by x is not injective), so it is not a conjugation rack and the solver cannot run it">open</button>`
+                 : `<button type="button" data-t="${x.t}">open</button>`}</td></tr>`).join("") +
+      (hits.length > 300 ? `<tr><td colspan="5" class="meta">${hits.length - 300} more; refine the search</td></tr>` : "") +
+      (!hits.length ? `<tr><td colspan="5" class="meta">no match</td></tr>` : "");
   }
 
   function show(tab) {
@@ -266,6 +333,7 @@
       const g = smallGroups[+tr.dataset.j]; loadGroup(`SmallGroup(${g.o},${g.i}) = ${g.d}`, g.n, g.g); };
     $("#ar-gopen").onclick = () => { if ($("#ar-gspec").value) open($("#ar-gspec").value); };
     $("#ar-lorder").onchange = loadLibrary;
+    $("#ar-lq").oninput = () => later(loadLibrary);
     $("#ar-lib").onclick = e => { const b = e.target.closest("button[data-t]"); if (b) open("table:" + b.dataset.t); };
     $("#ar-topen").onclick = () => { try { open(checkTable($("#ar-tabletext").value)); } catch (e) { $("#ar-tmsg").textContent = e.message; } };
     $("#ar-sopen").onclick = () => { if ($("#ar-spec").value.trim()) open($("#ar-spec").value); };

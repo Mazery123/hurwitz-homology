@@ -10,15 +10,15 @@ It has three parts:
 |---|---|---|
 | Betti numbers | `resolution.py` | $`\dim H_j(\mathrm{Hur}^c_n;\mathbb F_p)`$ for a finite rack $`c`$, using a minimal free resolution over the quantum shuffle algebra |
 | Staircases | `stability.py` | which $`(N,I)`$ staircases (Definition 1.1) a computed table certifies, the slope $`(I+1)/(N+1)`$ (Theorem 1.2), and the exponent bound $`1-s/2`$ |
-| $`S_d`$ constants | `stability.py` | the recurrence of §7.4 for $`N(d,I)`$, $`a_d`$ and $`c_d = 1-\tfrac1{2a_d}`$ |
+| $`S_d`$ constants | `stability.py` | the recurrence of §7.4 for $`N(d,I)`$, $`a_d`$ and $`c_d = 1-\frac{1}{2a_d}`$ |
 
 ## Method
 
 Let $`V = k[c]`$ with the signed braiding $`x\otimes y \mapsto -\,y\otimes x^y`$ (where $`x^y = y^{-1}xy`$), and let $`A = \bigoplus_r V^{\otimes r}`$ be the quantum shuffle algebra. The paper uses
 ```math
-\dim_k H_j(\mathrm{Hur}^c_n;k) = \dim_k \operatorname{Tor}^A_{n-j,\,n}(k,k).
+\dim_k H_j(\mathrm{Hur}^c_n;k) = \dim_k \mathrm{Tor}^A_{n-j,\,n}(k,k).
 ```
-The code builds a minimal free resolution $`P_p = \bigoplus_w A(-w)\otimes E_{p,w}`$ of $`k`$, one weight at a time. Minimality gives $`\operatorname{Tor}^A_{p,w}(k,k)\cong E_{p,w}`$, so
+The code builds a minimal free resolution $`P_p = \bigoplus_w A(-w)\otimes E_{p,w}`$ of $`k`$, one weight at a time. Minimality gives $`\mathrm{Tor}^A_{p,w}(k,k)\cong E_{p,w}`$, so
 ```math
 b_j(n) = \dim E_{n-j,\,n}.
 ```

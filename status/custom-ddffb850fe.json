@@ -1,0 +1,27 @@
+{
+ "id": "custom-ddffb850fe",
+ "rack": "custom-ddffb850fe",
+ "spaces": [
+  "whole",
+  "full"
+ ],
+ "field": "F31",
+ "state": "running",
+ "k": 3,
+ "target_n": 8,
+ "completed_n": 0,
+ "current_n": null,
+ "sectors": null,
+ "elapsed_s": 0.1,
+ "mem_mib": 0,
+ "peak_mib": 0,
+ "started": "2026-11-29T15:03:35Z",
+ "updated": "2026-11-29T15:03:35Z",
+ "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46276093484",
+ "attempt": 1,
+ "auto_resume": false,
+ "budget_minutes": 330.0,
+ "weights": {},
+ "message": "pass 1/2: Hur",
+ "checkpoints": {}
+}

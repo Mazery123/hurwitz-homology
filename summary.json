@@ -1986,5 +1986,13 @@
   "completed_n": 0,
   "current_n": null,
   "updated": "2026-11-29T15:03:17Z"
+ },
+ "custom-ddffb850fe": {
+  "state": "running",
+  "k": 3,
+  "target_n": 8,
+  "completed_n": 0,
+  "current_n": null,
+  "updated": "2026-11-29T15:03:35Z"
  }
 }

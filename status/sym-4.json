@@ -9,14 +9,14 @@
  "state": "running",
  "k": 4,
  "target_n": 22,
- "completed_n": 16,
- "current_n": 16,
+ "completed_n": 19,
+ "current_n": 19,
  "sectors": "4/4",
- "elapsed_s": 42.4,
- "mem_mib": 283.9,
+ "elapsed_s": 67.7,
+ "mem_mib": 306.2,
  "peak_mib": 571.5,
  "started": "2026-11-29T06:32:09Z",
- "updated": "2026-11-29T06:32:51Z",
+ "updated": "2026-11-29T06:33:16Z",
  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46233803226",
  "attempt": 1,
  "auto_resume": false,
@@ -84,6 +84,18 @@
   },
   "16": {
    "seconds": 9.6,
+   "peak_mib": 571.5
+  },
+  "17": {
+   "seconds": 7.9,
+   "peak_mib": 571.5
+  },
+  "18": {
+   "seconds": 7.6,
+   "peak_mib": 571.5
+  },
+  "19": {
+   "seconds": 9.8,
    "peak_mib": 571.5
   }
  },

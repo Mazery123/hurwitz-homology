@@ -10,9 +10,23 @@ const vkey = (id, v = variant) => {
 };
 const churOK = r => r.speed === "tuned" || !!r.instance || (r.components || 1) === 1;
 
+// raw.githubusercontent caches branch names for ~5 min, so read files at the branch's current commit.
+// The ref is polled with If-None-Match; GitHub does not count 304 replies against the API rate limit.
+let dataSha = DATA_REF, refEtag = null, refAt = 0;
+async function dataRef() {
+  if (Date.now() - refAt < 10000) return dataSha;
+  refAt = Date.now();
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/git/ref/heads/${DATA_REF}`,
+                          {headers: refEtag ? {"If-None-Match": refEtag} : {}, cache: "no-store"});
+    if (r.status === 200) { refEtag = r.headers.get("ETag"); dataSha = (await r.json()).object.sha; }
+  } catch (e) {}
+  return dataSha;
+}
+
 async function getJSON(path, fallback) {
   try {
-    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${DATA_REF}/${path}?t=${Date.now()}`, {cache: "no-store"});
+    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${await dataRef()}/${path}`, {cache: "no-store"});
     return r.ok ? await r.json() : fallback;
   } catch (e) { return fallback; }
 }
@@ -111,6 +125,8 @@ async function refreshDetail() {
   }
   renderTable(table, st);
   const active = current.pending || (st && (st.state === "running" || st.state === "queued"));
+  if (current.active && !active) summary = await getJSON("summary.json", summary);
+  current.active = !!active;
   clearTimeout(pollTimer);
   if (active) pollTimer = setTimeout(refreshDetail, 20000);
   if (st) { summary[skey] = Object.assign(summary[skey] || {}, {state: st.state}); renderList(); }

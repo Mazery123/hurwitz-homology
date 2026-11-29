@@ -922,12 +922,12 @@
  "sym-3": {
   "max_n": 30,
   "max_j": 5,
-  "state": "done",
-  "k": 0,
+  "state": "running",
+  "k": 6,
   "target_n": 30,
-  "completed_n": 30,
+  "completed_n": 0,
   "current_n": null,
-  "updated": "2026-11-29T06:17:21Z"
+  "updated": "2026-11-29T06:22:02Z"
  },
  "sym-4--chur-q": {
   "max_n": 30,
@@ -972,7 +972,7 @@
   "k": 0,
   "target_n": 30,
   "completed_n": 28,
-  "current_n": 28,
+  "current_n": 29,
   "updated": "2026-11-29T06:21:07Z"
  },
  "sym-5": {

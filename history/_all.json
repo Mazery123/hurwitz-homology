@@ -1,5 +1,419 @@
 [
  {
+  "rack": "affine-29-7",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 24,
+  "state": "saved",
+  "started": "2026-11-29T07:21:20Z",
+  "updated": "2026-11-29T07:22:20Z",
+  "elapsed_s": 60.2,
+  "peak_mib": 395.7,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-19-8",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:20:26Z",
+  "updated": "2026-11-29T07:21:19Z",
+  "elapsed_s": 53.3,
+  "peak_mib": 1071.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-19-7",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:20:05Z",
+  "updated": "2026-11-29T07:20:26Z",
+  "elapsed_s": 20.8,
+  "peak_mib": 100.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-19-4",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:19:43Z",
+  "updated": "2026-11-29T07:20:05Z",
+  "elapsed_s": 21.7,
+  "peak_mib": 97.7,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-19-2",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:19:22Z",
+  "updated": "2026-11-29T07:19:43Z",
+  "elapsed_s": 20.9,
+  "peak_mib": 95.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-17-4",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:19:02Z",
+  "updated": "2026-11-29T07:19:21Z",
+  "elapsed_s": 19.7,
+  "peak_mib": 133.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-17-3",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:18:42Z",
+  "updated": "2026-11-29T07:19:01Z",
+  "elapsed_s": 19.3,
+  "peak_mib": 74.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-17-2",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:18:22Z",
+  "updated": "2026-11-29T07:18:42Z",
+  "elapsed_s": 19.4,
+  "peak_mib": 74.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-13-6",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:18:06Z",
+  "updated": "2026-11-29T07:18:22Z",
+  "elapsed_s": 16.3,
+  "peak_mib": 41.5,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-13-5",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:17:50Z",
+  "updated": "2026-11-29T07:18:05Z",
+  "elapsed_s": 15.1,
+  "peak_mib": 52.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-13-4",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:17:33Z",
+  "updated": "2026-11-29T07:17:50Z",
+  "elapsed_s": 17.2,
+  "peak_mib": 156.8,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-13-3",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:17:16Z",
+  "updated": "2026-11-29T07:17:32Z",
+  "elapsed_s": 16.5,
+  "peak_mib": 40.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-13-2",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:16:59Z",
+  "updated": "2026-11-29T07:17:15Z",
+  "elapsed_s": 15.8,
+  "peak_mib": 40.8,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-11-7",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:16:45Z",
+  "updated": "2026-11-29T07:16:59Z",
+  "elapsed_s": 13.9,
+  "peak_mib": 31.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-11-5",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:16:31Z",
+  "updated": "2026-11-29T07:16:45Z",
+  "elapsed_s": 14.1,
+  "peak_mib": 30.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-11-3",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:16:17Z",
+  "updated": "2026-11-29T07:16:30Z",
+  "elapsed_s": 13.9,
+  "peak_mib": 30.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-11-2",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:16:02Z",
+  "updated": "2026-11-29T07:16:16Z",
+  "elapsed_s": 13.9,
+  "peak_mib": 30.4,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-7-3",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:15:51Z",
+  "updated": "2026-11-29T07:16:02Z",
+  "elapsed_s": 11.0,
+  "peak_mib": 21.9,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-7-2",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:15:40Z",
+  "updated": "2026-11-29T07:15:51Z",
+  "elapsed_s": 11.0,
+  "peak_mib": 20.4,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-5-2",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T07:15:30Z",
+  "updated": "2026-11-29T07:15:39Z",
+  "elapsed_s": 9.3,
+  "peak_mib": 18.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-3-3-3",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 4,
+  "state": "saved",
+  "started": "2026-11-29T07:14:25Z",
+  "updated": "2026-11-29T07:15:30Z",
+  "elapsed_s": 64.4,
+  "peak_mib": 1161.9,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-7-7",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 3,
+  "state": "saved",
+  "started": "2026-11-29T07:13:25Z",
+  "updated": "2026-11-29T07:14:25Z",
+  "elapsed_s": 60.2,
+  "peak_mib": 1767.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-5-7",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 3,
+  "state": "saved",
+  "started": "2026-11-29T07:12:19Z",
+  "updated": "2026-11-29T07:13:24Z",
+  "elapsed_s": 64.8,
+  "peak_mib": 1630.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
   "rack": "gdih-5-5",
   "field": "Q",
   "spaces": [

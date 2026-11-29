@@ -367,6 +367,6 @@
     $("#ar-lq").oninput = () => later(loadLibrary);
     $("#ar-lib").onclick = e => { const b = e.target.closest("button[data-t]"); if (b) open("table:" + b.dataset.t); };
     $("#ar-topen").onclick = () => { try { open(checkTable($("#ar-tabletext").value)); } catch (e) { $("#ar-tmsg").textContent = e.message; } };
-    $("#ar-sopen").onclick = () => { if ($("#ar-spec").value.trim()) open($("#ar-spec").value); };
+    $("#ar-sopen").onclick = () => { if ($("#ar-specinput").value.trim()) open($("#ar-specinput").value); };
   });
 })();

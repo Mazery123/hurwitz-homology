@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css?v=__V__">
 </head>
 <body>
+<a class="skip-link" href="#list">Skip to racks</a>
 <header>
   <div id="usagebar" title="Public (non-collaborator) job minutes started in the last 24 hours, against the shared daily cap">
     <span id="usagetext">compute usage: loading…</span><span class="ubar"><span id="usagefill"></span></span><span id="usagejobs"></span>
@@ -15,15 +16,17 @@
   <p class="lede">Betti numbers of Hurwitz spaces for finite racks, computed with the native solver from
     <a href="https://github.com/Mazery123/hurwitz-homology">hurwitz-homology</a>.
     Values over F<sub>31</sub> are upper bounds for rational Betti numbers; a zero certifies rational vanishing.</p>
-  <p class="lede">Request run opens a pre-filled GitHub issue; submit it (any GitHub account) to start the job. Public runs are capped at 60 min per job, 2 h per person per week and 24 h per day in total.
-    The job posts progress and the final table on the issue; comment <code>/resume</code> to continue from a saved checkpoint.</p>
+  <nav class="quickstart" aria-label="Getting started"><a href="#list"><b>1</b> Choose a rack</a><span><b>2</b> Explore its Betti table</span><span><b>3</b> Request more results on GitHub</span></nav>
+  <details class="help"><summary>How do computations work?</summary><p class="lede">Request run opens a pre-filled GitHub issue; submit it (any GitHub account) to start the job. Public runs are capped at 60 min per job, 2 h per person per week and 24 h per day in total.
+    The job posts progress and the final table on the issue; comment <code>/resume</code> to continue from a saved checkpoint. Browsing existing results needs no account.</p></details>
 </header>
-<details id="jobs" open>
-  <summary>Jobs <span id="jobcount"></span></summary>
+<details id="jobs">
+  <summary>Computation activity <span id="jobcount"></span></summary>
   <span class="tabs" id="jobtabs"><button type="button" class="tab on" data-jt="live">Queued &amp; running</button><button type="button" class="tab" data-jt="hist">Job history</button></span>
   <div id="jt-live">
-  <table id="livejobs"><thead><tr><th>state</th><th>rack</th><th>field</th><th>j</th><th>n</th><th>job</th><th>by</th><th>time</th><th></th></tr></thead><tbody></tbody></table>
-  <p class="muted" id="jobnote"></p>
+  <div class="scroll"><table id="livejobs"><thead><tr><th>state</th><th>rack</th><th>field</th><th>j</th><th>n</th><th>job</th><th>by</th><th>time</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="muted" id="jobnote" role="status">Loading jobs…</p>
+  <div class="job-actions"><button type="button" id="retryjobs" class="secondary">Refresh jobs</button> <a href="https://github.com/Mazery123/hurwitz-homology/actions/workflows/compute.yml" target="_blank" rel="noopener">View jobs on GitHub ↗</a></div>
   </div>
   <div id="jt-hist" hidden>
   <div class="scroll"><table id="alljobs"><thead><tr><th>finished</th><th>rack</th><th>field</th><th>tables</th><th>j</th><th>n</th><th>state</th><th>time taken</th><th>peak mem</th><th>log</th></tr></thead><tbody></tbody></table></div>
@@ -31,21 +34,26 @@
   </div>
 </details>
 <main>
-  <section id="list">
+  <section id="list" aria-labelledby="list-title" tabindex="-1">
+    <h2 id="list-title">Explore racks</h2>
+    <p class="meta">Choose a rack to view results or request a computation.</p>
     <div class="tools">
-      <input id="filter" type="search" placeholder="search racks: name, spec, alias (e.g. D3, A5, affine:13)">
-      <label><input type="checkbox" id="fastonly"> fast only</label>
+      <input id="filter" type="search" aria-label="Search racks by name, specification, or alias" placeholder="Search racks, e.g. D3, A5, affine:13">
+      <label><input type="checkbox" id="fastonly"> Fast only</label>
       <button id="addbtn" type="button">+ Add rack</button>
     </div>
-    <div id="famchips"></div>
+    <div id="famchips" aria-label="Filter by rack family"></div>
+    <div class="list-status"><span id="rackcount" class="meta" role="status">Loading racks…</span><button id="clearfilters" class="secondary" type="button" hidden>Clear filters</button></div>
+    <div class="scroll">
     <table id="racks">
       <thead><tr><th>rack</th><th>|X|</th><th>|G|</th><th>speed</th><th>computed</th><th>run</th></tr></thead>
       <tbody></tbody>
-    </table>
+    </table></div>
     <p class="legend"><span class="badge tuned">fast</span> hand-tuned native instance with extra symmetry reductions;
       <span class="badge native">generic</span> native solver on a rack file (inner-conjugation sectors only, slower).</p>
   </section>
   <section id="detail" hidden>
+    <a class="backlink" href="#list">← Browse racks</a>
     <h2 id="dtitle"></h2>
     <div class="variants">
       <span class="seg"><label><input type="radio" name="vfield" value="F31" checked> F<sub>31</sub></label><label><input type="radio" name="vfield" value="Q"> Q</label></span>
@@ -63,25 +71,27 @@
     <form id="runform">
       <label>max degree j <input id="rk" type="number" min="0" max="40" value="4"></label>
       <label>target n <input id="rn" type="number" min="1" max="200" value="20"></label>
-      <label>budget (min) <input id="rb" type="number" min="5" max="340" value="330"></label>
+      <label>Time budget (min) <input id="rb" type="number" min="5" max="340" value="60" aria-describedby="runhelp"></label>
       <label title="when the budget runs out, start another job that resumes from the checkpoint"><input id="ra" type="checkbox"> auto-resume</label>
       <button id="rgo" type="submit" title="opens a pre-filled GitHub issue; anyone with a GitHub account can submit it">Request run</button>
       <button id="ract" type="button" class="secondary" title="collaborators only: start the run from the Actions tab (no issue, no emails, no quota)">Start directly (collaborators)</button>
-      <span id="rmsg" class="meta"></span>
+      <span id="rmsg" class="meta" role="status"></span>
     </form>
-    <p class="meta">By default a job saves its checkpoint and stops when the budget runs out; running again with the same j resumes it.</p>
+    <p class="meta" id="runhelp">Opens GitHub in a new tab; submit the issue to start. Public runs allow up to 60 minutes. Progress is saved when time runs out; request the same j again to resume.</p>
     <p id="mgbar" class="meta" hidden>n = <select id="mgn"></select> · rows are multidegrees (n<sub>1</sub>,…,n<sub>k</sub>) (letters from each component, in the order of the rack's components), columns are j</p>
-    <div class="tablewrap"><table id="betti"></table></div>
+    <h3>Betti numbers</h3>
+    <p class="meta">For Hur and CHur, columns are n and rows are homology degree j. For multidegrees, columns are j. A ? means not computed yet; 0 means zero. Wide tables scroll horizontally.</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Betti numbers, scroll horizontally for more columns"><table id="betti"></table></div>
     <p class="meta" id="tupdated"></p>
     <details id="history" open><summary>Previous jobs <span id="hcount" class="meta"></span></summary>
       <table><thead><tr><th>finished</th><th>field</th><th>tables</th><th>j</th><th>n</th><th>state</th><th>time taken</th><th>peak mem</th><th>log</th></tr></thead><tbody></tbody></table>
     </details>
   </section>
 </main>
-<dialog id="addrack">
-  <div class="dhead"><b>Add a rack</b>
+<dialog id="addrack" aria-labelledby="addrack-title">
+  <div class="dhead"><b id="addrack-title">Add a rack</b>
     <span class="tabs"><button type="button" class="tab" data-tab="group">Group + classes</button><button type="button" class="tab" data-tab="library">Quandle library</button><button type="button" class="tab" data-tab="table">Rack table</button><button type="button" class="tab" data-tab="spec">Spec</button></span>
-    <button type="button" id="ar-close" class="secondary">✕</button></div>
+    <button type="button" id="ar-close" class="secondary" aria-label="Close add rack">✕</button></div>
   <div class="pane" id="ar-group">
     <p class="meta">A union of conjugacy classes of a permutation group (points 0-based, generators separated by ';').</p>
     <p class="row"><b>Family</b> <select id="ar-fam"></select> <span id="ar-fparams"></span></p>
@@ -105,7 +115,7 @@
   </div>
   <div class="pane" id="ar-spec" hidden>
     <p class="meta">Any CLI spec, e.g. <code>perm:4:(0,1);(1,2,3):(0,1)</code>, <code>affine:23:5</code>, <code>trivial:5</code>, <code>table:0 2 1;2 1 0;1 0 2</code>.</p>
-    <input id="ar-spec" style="width:30em"> <button type="button" id="ar-sopen">Open</button>
+    <input id="ar-specinput" aria-label="Rack specification" style="width:30em"> <button type="button" id="ar-sopen">Open</button>
   </div>
   <p class="meta">Racks isomorphic to a listed one use its tables. A run on a new rack adds it under Community.</p>
 </dialog>

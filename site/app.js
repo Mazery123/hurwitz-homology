@@ -47,22 +47,29 @@ let famFilter = "all";
 const famsOf = r => (r.families || [r.family]).map(f => f === "custom" ? "community" : f);
 function renderChips() {
   const fams = ["all", ...new Set(racks.filter(r => !r.same_as).flatMap(famsOf))];
-  $("#famchips").innerHTML = fams.map(f => `<button type="button" class="chip${f === famFilter ? " on" : ""}" data-f="${esc(f)}">${esc(f)}</button>`).join("");
+  $("#famchips").innerHTML = fams.map(f => `<button type="button" class="chip${f === famFilter ? " on" : ""}" aria-pressed="${f === famFilter}" data-f="${esc(f)}">${esc(f)}</button>`).join("");
 }
 function renderList() {
-  const q = $("#filter").value.toLowerCase(), fast = $("#fastonly").checked;
+  const q = $("#filter").value.trim().toLowerCase(), fast = $("#fastonly").checked;
   renderChips();
-  $("#racks tbody").innerHTML = racks.filter(r => !r.same_as &&
+  const visible = racks.filter(r => !r.same_as &&
       (!fast || r.speed === "tuned") && (famFilter === "all" || famsOf(r).includes(famFilter)) &&
-      [r.id, r.name, r.spec || r.instance, r.family, ...(r.also || [])].join(" ").toLowerCase().includes(q))
-    .map(r => {
+      [r.id, r.name, r.spec || r.instance, r.family, ...(r.also || [])].join(" ").toLowerCase().includes(q));
+  $("#rackcount").textContent = `${visible.length} of ${racks.filter(r => !r.same_as).length} racks`;
+  $("#clearfilters").hidden = !q && !fast && famFilter === "all";
+  $("#racks tbody").innerHTML = visible.map(r => {
       const s = summary[vkey(r.id)] || {};
-      const comp = s.max_n ? `n≤${s.max_n}, j≤${s.max_j}` : "";
+      const comp = s.max_n ? `n≤${s.max_n}, j≤${s.max_j}` : "Not yet";
       return `<tr data-id="${esc(r.id)}" class="${current && current.id === r.id ? "sel" : ""}">
-        <td>${esc(r.name)}<br><span class="spec">${esc(r.spec || r.instance)}</span>${r.also ? `<br><span class="also">≅ ${esc(r.also.join(", "))}</span>` : ""}</td>
+        <td><button type="button" class="rack-link"${current && current.id === r.id ? ' aria-current="true"' : ''}>${esc(r.name)}</button><br><span class="spec">${esc(r.spec || r.instance)}</span>${r.also ? `<br><span class="also">≅ ${esc(r.also.join(", "))}</span>` : ""}</td>
         <td class="num">${r.size}</td><td class="num">${r.group_order}</td><td>${speedBadge(r.speed)}</td>
         <td class="num">${comp}</td><td>${stateBadge(s.state)}</td></tr>`;
-    }).join("");
+    }).join("") || `<tr><td colspan="6" class="empty-state">${racks.length ? "No racks match these filters. Try a shorter search or clear filters." : "The rack catalogue could not be loaded. Check your connection and reload the page."}</td></tr>`;
+}
+
+function resetFilters() {
+  $("#filter").value = ""; $("#fastonly").checked = false; famFilter = "all";
+  renderList(); $("#filter").focus();
 }
 
 function renderMulti(table) {
@@ -172,7 +179,8 @@ function openRack(r) {
   current = r; location.hash = encodeURIComponent(vkey(r.id));
   $("#detail").hidden = false;
   $("#dtitle").textContent = `${r.name} · H_j(${VLABEL(variant.space, variant.field)})`;
-  $("#dmeta").innerHTML = `<code>${esc(r.spec || r.instance)}</code> · |X|=${r.size ?? "?"} · |G|=${r.group_order ?? "?"}` +
+  $("#dmeta").innerHTML = `<code>${esc(r.spec || r.instance)}</code>` + (r.size != null ? ` · |X|=${r.size}` : "") +
+    (r.group_order != null ? ` · |G|=${r.group_order}` : "") +
     (r.components ? ` · ${r.components} component${r.components > 1 ? "s" : ""}` : "") + ` · ${speedBadge(r.speed || "native")}`;
   $("#rmsg").textContent = "";
   renderAliases(r); histSha = null;
@@ -234,6 +242,7 @@ async function openCustom(spec) {
   const id = "custom-" + (await sha1hex(spec)).slice(0, 10), extra = {};
   if (t) {
     const m = t.length, comp = Array(m).fill(-1);
+    extra.size = m;
     let nc = 0;
     for (let s0 = 0; s0 < m; s0++) if (comp[s0] < 0) {
       const st = [s0]; comp[s0] = nc;
@@ -303,7 +312,7 @@ async function refreshJobs() {
     if (!r.ok) throw new Error(r.status);
     runs = (await r.json()).workflow_runs.filter(x => x.status !== "completed");
   } catch (e) {
-    $("#jobnote").textContent = "could not load jobs from GitHub (rate limit?); retrying";
+    $("#jobnote").textContent = "Live jobs are temporarily unavailable. GitHub may be rate limiting requests. Existing results are still available; refresh jobs or view them on GitHub.";
     return;
   }
   const now = Date.now();
@@ -332,7 +341,15 @@ function setVariant(v) {
 
 async function init() {
   $("#filter").oninput = renderList; $("#fastonly").onchange = renderList;
-  $("#racks tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr) openRack(racks.find(r => r.id === tr.dataset.id)); };
+  $("#clearfilters").onclick = resetFilters;
+  $("#retryjobs").onclick = refreshJobs;
+  $("#racks tbody").onclick = e => {
+    const tr = e.target.closest("tr[data-id]");
+    if (tr) {
+      openRack(racks.find(r => r.id === tr.dataset.id));
+      if (matchMedia("(max-width: 1000px)").matches) $("#detail").scrollIntoView({block: "start"});
+    }
+  };
   $("#famchips").onclick = e => { const b = e.target.closest(".chip"); if (b) { famFilter = b.dataset.f; renderList(); } };
   $("#runform").onsubmit = dispatch;
   $("#ract").onclick = runViaActions;

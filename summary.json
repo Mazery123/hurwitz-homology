@@ -5,7 +5,7 @@
  },
  "A5-2A--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "A5-2A--q": {
   "max_n": 30,
@@ -20,12 +20,12 @@
  "A5-2A": {
   "max_n": 30,
   "max_j": 1,
-  "state": "done",
-  "k": 0,
+  "state": "failed",
+  "k": 1,
   "target_n": 30,
-  "completed_n": 30,
+  "completed_n": 29,
   "current_n": 30,
-  "updated": "2026-11-29T06:19:32Z"
+  "updated": "2026-11-29T07:00:23Z"
  },
  "A5-3A--chur-q": {
   "max_n": 30,
@@ -33,7 +33,7 @@
  },
  "A5-3A--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "A5-3A--q": {
   "max_n": 30,
@@ -49,11 +49,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:19:40Z"
+  "updated": "2026-11-29T07:00:54Z"
  },
  "A5-5A--chur-q": {
   "max_n": 30,
@@ -61,7 +61,7 @@
  },
  "A5-5A--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "A5-5A--q": {
   "max_n": 30,
@@ -77,11 +77,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:19:45Z"
+  "updated": "2026-11-29T07:01:05Z"
  },
  "A5-5B": {
   "max_n": 30,
@@ -99,7 +99,7 @@
  },
  "Aff8-Ta--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "Aff8-Ta--q": {
   "max_n": 30,
@@ -115,11 +115,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:19:47Z"
+  "updated": "2026-11-29T07:01:11Z"
  },
  "Aff9-J6--chur-q": {
   "max_n": 30,
@@ -127,7 +127,7 @@
  },
  "Aff9-J6--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "Aff9-J6--q": {
   "max_n": 30,
@@ -143,11 +143,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:20:01Z"
+  "updated": "2026-11-29T07:01:38Z"
  },
  "Aff9-T1i--chur-q": {
   "max_n": 30,
@@ -155,7 +155,7 @@
  },
  "Aff9-T1i--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "Aff9-T1i--q": {
   "max_n": 30,
@@ -171,11 +171,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:19:52Z"
+  "updated": "2026-11-29T07:01:21Z"
  },
  "Aff9-T2--chur-q": {
   "max_n": 30,
@@ -183,7 +183,7 @@
  },
  "Aff9-T2--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "Aff9-T2--q": {
   "max_n": 30,
@@ -199,11 +199,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:19:54Z"
+  "updated": "2026-11-29T07:01:27Z"
  },
  "Aff9-T5--chur-q": {
   "max_n": 30,
@@ -211,7 +211,7 @@
  },
  "Aff9-T5--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "Aff9-T5--q": {
   "max_n": 30,
@@ -227,11 +227,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:19:57Z"
+  "updated": "2026-11-29T07:01:32Z"
  },
  "Aff9-Ti--chur-q": {
   "max_n": 30,
@@ -239,7 +239,7 @@
  },
  "Aff9-Ti--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "Aff9-Ti--q": {
   "max_n": 30,
@@ -255,11 +255,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:19:49Z"
+  "updated": "2026-11-29T07:01:17Z"
  },
  "SL2-3-U": {
   "max_n": 30,
@@ -287,7 +287,7 @@
  },
  "SL2-7-U--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "SL2-7-U--q": {
   "max_n": 11,
@@ -302,12 +302,12 @@
  "SL2-7-U": {
   "max_n": 30,
   "max_j": 1,
-  "state": "done",
-  "k": 0,
+  "state": "running",
+  "k": 1,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T06:20:19Z"
+  "completed_n": 25,
+  "current_n": 26,
+  "updated": "2026-11-29T07:02:37Z"
  },
  "a4--chur-q": {
   "max_n": 30,
@@ -498,12 +498,12 @@
  "affine-13-3": {
   "max_n": 30,
   "max_j": 2,
-  "state": "running",
+  "state": "done",
   "k": 1,
   "target_n": 30,
-  "completed_n": 2,
-  "current_n": 3,
-  "updated": "2026-11-29T06:52:32Z"
+  "completed_n": 30,
+  "current_n": 30,
+  "updated": "2026-11-29T06:52:42Z"
  },
  "affine-13-4--chur-q": {
   "max_n": 30,
@@ -511,7 +511,7 @@
  },
  "affine-13-4--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-13-4--q": {
   "max_n": 30,
@@ -527,11 +527,11 @@
   "max_n": 30,
   "max_j": 2,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:38Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:52:47Z"
  },
  "affine-13-5--chur-q": {
   "max_n": 30,
@@ -539,7 +539,7 @@
  },
  "affine-13-5--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-13-5--q": {
   "max_n": 30,
@@ -555,11 +555,11 @@
   "max_n": 30,
   "max_j": 2,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:38Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:52:52Z"
  },
  "affine-13-6--chur-q": {
   "max_n": 30,
@@ -567,7 +567,7 @@
  },
  "affine-13-6--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-13-6--q": {
   "max_n": 30,
@@ -583,11 +583,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:39Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:52:56Z"
  },
  "affine-17-2--chur-q": {
   "max_n": 30,
@@ -595,7 +595,7 @@
  },
  "affine-17-2--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-17-2--q": {
   "max_n": 30,
@@ -611,11 +611,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:39Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:53:01Z"
  },
  "affine-17-3--chur-q": {
   "max_n": 30,
@@ -623,7 +623,7 @@
  },
  "affine-17-3--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-17-3--q": {
   "max_n": 30,
@@ -639,11 +639,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:40Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:53:05Z"
  },
  "affine-17-4--chur-q": {
   "max_n": 30,
@@ -651,7 +651,7 @@
  },
  "affine-17-4--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-17-4--q": {
   "max_n": 30,
@@ -667,11 +667,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:40Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:53:11Z"
  },
  "affine-19-2--chur-q": {
   "max_n": 30,
@@ -679,7 +679,7 @@
  },
  "affine-19-2--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-19-2--q": {
   "max_n": 30,
@@ -695,11 +695,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:41Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:53:17Z"
  },
  "affine-19-4--chur-q": {
   "max_n": 30,
@@ -707,7 +707,7 @@
  },
  "affine-19-4--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-19-4--q": {
   "max_n": 30,
@@ -723,11 +723,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:41Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:53:23Z"
  },
  "affine-19-7--chur-q": {
   "max_n": 30,
@@ -735,7 +735,7 @@
  },
  "affine-19-7--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-19-7--q": {
   "max_n": 30,
@@ -751,11 +751,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:42Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:53:30Z"
  },
  "affine-19-8--chur-q": {
   "max_n": 30,
@@ -763,7 +763,7 @@
  },
  "affine-19-8--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-19-8--q": {
   "max_n": 30,
@@ -779,11 +779,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:42Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:53:41Z"
  },
  "affine-23-5--chur-q": {
   "max_n": 30,
@@ -791,7 +791,7 @@
  },
  "affine-23-5--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-23-5--q": {
   "max_n": 30,
@@ -807,11 +807,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:18:58Z"
+  "updated": "2026-11-29T06:58:50Z"
  },
  "affine-29-12--chur-q": {
   "max_n": 30,
@@ -819,7 +819,7 @@
  },
  "affine-29-12--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-29-12--q": {
   "max_n": 30,
@@ -835,11 +835,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:43Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:54:13Z"
  },
  "affine-29-7--chur-q": {
   "max_n": 30,
@@ -847,7 +847,7 @@
  },
  "affine-29-7--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-29-7--q": {
   "max_n": 30,
@@ -863,11 +863,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:43Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:53:55Z"
  },
  "affine-31-15--chur-q": {
   "max_n": 30,
@@ -875,7 +875,7 @@
  },
  "affine-31-15--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-31-15--q": {
   "max_n": 30,
@@ -891,11 +891,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:45Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:55:32Z"
  },
  "affine-31-2--chur-q": {
   "max_n": 30,
@@ -903,7 +903,7 @@
  },
  "affine-31-2--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-31-2--q": {
   "max_n": 30,
@@ -919,11 +919,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:44Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:54:41Z"
  },
  "affine-31-5--chur-q": {
   "max_n": 30,
@@ -931,7 +931,7 @@
  },
  "affine-31-5--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-31-5--q": {
   "max_n": 30,
@@ -947,11 +947,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:44Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:55:18Z"
  },
  "affine-37-10--chur-q": {
   "max_n": 6,
@@ -959,7 +959,7 @@
  },
  "affine-37-10--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-37-10--q": {
   "max_n": 6,
@@ -974,12 +974,12 @@
  "affine-37-10": {
   "max_n": 30,
   "max_j": 1,
-  "state": "done",
-  "k": 0,
+  "state": "saved",
+  "k": 1,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T06:18:47Z"
+  "completed_n": 26,
+  "current_n": 27,
+  "updated": "2026-11-29T06:57:32Z"
  },
  "affine-37-6--chur-q": {
   "max_n": 30,
@@ -987,7 +987,7 @@
  },
  "affine-37-6--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-37-6--q": {
   "max_n": 30,
@@ -1003,11 +1003,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
-  "current_n": null,
-  "updated": "2026-11-29T06:18:45Z"
+  "current_n": 30,
+  "updated": "2026-11-29T06:56:32Z"
  },
  "affine-43-6--chur-q": {
   "max_n": 1,
@@ -1015,7 +1015,7 @@
  },
  "affine-43-6--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-43-6--q": {
   "max_n": 1,
@@ -1030,12 +1030,12 @@
  "affine-43-6": {
   "max_n": 30,
   "max_j": 1,
-  "state": "done",
-  "k": 0,
+  "state": "saved",
+  "k": 1,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T06:18:51Z"
+  "completed_n": 17,
+  "current_n": 18,
+  "updated": "2026-11-29T06:58:33Z"
  },
  "affine-5-2--chur-q": {
   "max_n": 30,
@@ -1071,7 +1071,7 @@
  },
  "affine-5-3--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-5-3--q": {
   "max_n": 11,
@@ -1087,11 +1087,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:18:53Z"
+  "updated": "2026-11-29T06:58:37Z"
  },
  "affine-7-2--chur-q": {
   "max_n": 30,
@@ -1155,7 +1155,7 @@
  },
  "affine-7-5--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "affine-7-5--q": {
   "max_n": 2,
@@ -1171,11 +1171,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:18:55Z"
+  "updated": "2026-11-29T06:58:41Z"
  },
  "dihedral-11--chur-q": {
   "max_n": 30,
@@ -1653,11 +1653,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:19:24Z"
+  "updated": "2026-11-29T06:59:46Z"
  },
  "perm-4-0-1-2-3-0-1-0-1-2-3--chur-q": {
   "max_n": 30,
@@ -1665,7 +1665,7 @@
  },
  "perm-4-0-1-2-3-0-1-0-1-2-3--chur": {
   "max_n": 30,
-  "max_j": 0
+  "max_j": 1
  },
  "perm-4-0-1-2-3-0-1-0-1-2-3--q": {
   "max_n": 30,
@@ -1681,11 +1681,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:19:19Z"
+  "updated": "2026-11-29T06:59:35Z"
  },
  "perm-5-0-1-0-1-2-3-4-0-1-2-3": {
   "max_n": 30,
@@ -1901,11 +1901,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:19:05Z"
+  "updated": "2026-11-29T06:59:02Z"
  },
  "trivial-3--q": {
   "max_n": 30,
@@ -1921,11 +1921,11 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:19:11Z"
+  "updated": "2026-11-29T06:59:15Z"
  },
  "trivial-4--q": {
   "max_n": 30,
@@ -1941,10 +1941,10 @@
   "max_n": 30,
   "max_j": 1,
   "state": "done",
-  "k": 0,
+  "k": 1,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T06:19:16Z"
+  "updated": "2026-11-29T06:59:27Z"
  }
 }

@@ -263,7 +263,7 @@
 
   // Rack table x^y = y^-1 x y of a perm: or table: spec (null for other specs).
   function specTable(spec) {
-    if (spec.startsWith("table:")) return spec.slice(6).split(";").map(r => r.trim().split(/\s+/).map(Number));
+    if (spec.startsWith("table:")) return spec.slice(6).split(";").map(r => r.trim().split(/[\s,]+/).map(Number));
     if (!spec.startsWith("perm:")) return null;
     const [, d, g, r] = spec.split(":"), deg = +d;
     const gens = g.split(";").filter(Boolean).map(x => parsePerm(x, deg));
@@ -367,6 +367,6 @@
     $("#ar-lq").oninput = () => later(loadLibrary);
     $("#ar-lib").onclick = e => { const b = e.target.closest("button[data-t]"); if (b) open("table:" + b.dataset.t); };
     $("#ar-topen").onclick = () => { try { open(checkTable($("#ar-tabletext").value)); } catch (e) { $("#ar-tmsg").textContent = e.message; } };
-    $("#ar-sopen").onclick = () => { if ($("#ar-spec").value.trim()) open($("#ar-spec").value); };
+    $("#ar-sopen").onclick = () => { if ($("#ar-specinput").value.trim()) open($("#ar-specinput").value); };
   });
 })();

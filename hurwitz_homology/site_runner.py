@@ -252,7 +252,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         status["peak_mib"] = max(status["peak_mib"], round(mem, 1))
         kind, rest = m["kind"], m["rest"]
         kv = dict(re.findall(r"(\w+)=(\S+)", rest))
-        if kind == "N_BEGIN":
+        if kind == "RUN" and "completed_through" in kv:
+            status["completed_n"] = max(status["completed_n"], min(int(kv["completed_through"]), a.n))
+        elif kind == "N_BEGIN":
             status["current_n"] = int(kv["n"].split("/")[0])
             status["completed_n"] = int(kv.get("completed_weights", "0/0").split("/")[0])
             status["sectors"] = None

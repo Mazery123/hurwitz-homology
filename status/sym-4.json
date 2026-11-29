@@ -1,16 +1,16 @@
 {
  "id": "sym-4",
- "state": "running",
+ "state": "saved",
  "k": 4,
  "target_n": 20,
  "completed_n": 12,
- "current_n": 12,
- "sectors": "4/4",
- "elapsed_s": 56.4,
- "mem_mib": 476.5,
+ "current_n": 13,
+ "sectors": null,
+ "elapsed_s": 60.4,
+ "mem_mib": 821.5,
  "peak_mib": 867.5,
  "started": "2026-11-29T05:42:00Z",
- "updated": "2026-11-29T05:42:57Z",
+ "updated": "2026-11-29T05:43:01Z",
  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46230174018",
  "attempt": 2,
  "auto_resume": true,
@@ -33,6 +33,6 @@
    "peak_mib": 867.5
   }
  },
- "message": "",
+ "message": "time budget of 1 min reached; checkpoint saved",
  "checkpoints": {}
 }

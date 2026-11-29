@@ -1184,12 +1184,12 @@
  "custom-fa0c32c4ea": {
   "max_n": 4,
   "max_j": 3,
-  "state": "running",
+  "state": "cancelled",
   "k": 4,
   "target_n": 20,
   "completed_n": 4,
   "current_n": 5,
-  "updated": "2026-11-29T14:32:38Z"
+  "updated": "2026-11-29T14:34:28Z"
  },
  "dihedral-11--chur-q": {
   "max_n": 30,
@@ -1763,7 +1763,7 @@
   "target_n": 35,
   "completed_n": 11,
   "current_n": 12,
-  "updated": "2026-11-29T14:34:33Z"
+  "updated": "2026-11-29T14:33:23Z"
  },
  "sym-4--chur-q": {
   "max_n": 30,

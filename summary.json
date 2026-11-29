@@ -10,13 +10,13 @@
   "updated": "2026-11-29T05:38:10Z"
  },
  "sym-4": {
-  "max_n": 10,
+  "max_n": 12,
   "max_j": 4,
   "state": "running",
   "k": 4,
   "target_n": 20,
-  "completed_n": 10,
-  "current_n": 10,
-  "updated": "2026-11-29T05:42:25Z"
+  "completed_n": 12,
+  "current_n": 12,
+  "updated": "2026-11-29T05:42:57Z"
  }
 }

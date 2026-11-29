@@ -1,0 +1,72 @@
+{
+ "id": "affine-5-3--q",
+ "rack": "affine-5-3",
+ "spaces": [
+  "whole",
+  "full"
+ ],
+ "field": "Q",
+ "state": "running",
+ "k": 0,
+ "target_n": 30,
+ "completed_n": 11,
+ "current_n": 12,
+ "sectors": "4/5",
+ "elapsed_s": 3.3,
+ "mem_mib": 16.2,
+ "peak_mib": 16.2,
+ "started": "2026-11-29T06:34:53Z",
+ "updated": "2026-11-29T06:34:56Z",
+ "run_url": "",
+ "attempt": 1,
+ "auto_resume": false,
+ "budget_minutes": 1.0,
+ "weights": {
+  "1": {
+   "seconds": 0.0,
+   "peak_mib": 11.5
+  },
+  "2": {
+   "seconds": 0.0,
+   "peak_mib": 14.0
+  },
+  "3": {
+   "seconds": 0.0,
+   "peak_mib": 15.1
+  },
+  "4": {
+   "seconds": 0.0,
+   "peak_mib": 16.2
+  },
+  "5": {
+   "seconds": 0.0,
+   "peak_mib": 16.2
+  },
+  "6": {
+   "seconds": 0.0,
+   "peak_mib": 16.2
+  },
+  "7": {
+   "seconds": 0.0,
+   "peak_mib": 16.2
+  },
+  "8": {
+   "seconds": 0.0,
+   "peak_mib": 16.2
+  },
+  "9": {
+   "seconds": 0.0,
+   "peak_mib": 16.2
+  },
+  "10": {
+   "seconds": 0.0,
+   "peak_mib": 16.2
+  },
+  "11": {
+   "seconds": 0.0,
+   "peak_mib": 16.2
+  }
+ },
+ "message": "",
+ "checkpoints": {}
+}

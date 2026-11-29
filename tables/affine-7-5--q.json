@@ -1,0 +1,15 @@
+{
+ "id": "affine-7-5--q",
+ "rack": "affine-7-5",
+ "space": "whole",
+ "field": "Q",
+ "rows": {
+  "1": [
+   7
+  ],
+  "2": [
+   21
+  ]
+ },
+ "updated": "2026-11-29T06:34:57Z"
+}

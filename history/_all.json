@@ -1,5 +1,361 @@
 [
  {
+  "rack": "sym-4",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:41:47Z",
+  "updated": "2026-11-29T06:42:09Z",
+  "elapsed_s": 22.1,
+  "peak_mib": 17.7,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-3",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:41:38Z",
+  "updated": "2026-11-29T06:41:47Z",
+  "elapsed_s": 8.3,
+  "peak_mib": 12.5,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "SL2-7-U",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 11,
+  "state": "saved",
+  "started": "2026-11-29T06:40:22Z",
+  "updated": "2026-11-29T06:41:38Z",
+  "elapsed_s": 75.8,
+  "peak_mib": 26.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "Aff9-J6",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:40:08Z",
+  "updated": "2026-11-29T06:40:22Z",
+  "elapsed_s": 13.9,
+  "peak_mib": 21.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "Aff9-T5",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:39:54Z",
+  "updated": "2026-11-29T06:40:08Z",
+  "elapsed_s": 14.1,
+  "peak_mib": 21.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "Aff9-T2",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:39:39Z",
+  "updated": "2026-11-29T06:39:53Z",
+  "elapsed_s": 13.9,
+  "peak_mib": 20.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "Aff9-T1i",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:39:28Z",
+  "updated": "2026-11-29T06:39:39Z",
+  "elapsed_s": 11.3,
+  "peak_mib": 20.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "Aff9-Ti",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:39:16Z",
+  "updated": "2026-11-29T06:39:27Z",
+  "elapsed_s": 11.7,
+  "peak_mib": 18.5,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "Aff8-Ta",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:39:04Z",
+  "updated": "2026-11-29T06:39:15Z",
+  "elapsed_s": 11.4,
+  "peak_mib": 18.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "A5-5A",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:38:18Z",
+  "updated": "2026-11-29T06:39:04Z",
+  "elapsed_s": 45.4,
+  "peak_mib": 17.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "A5-3A",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:37:25Z",
+  "updated": "2026-11-29T06:38:18Z",
+  "elapsed_s": 52.6,
+  "peak_mib": 39.5,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "A5-2A",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:36:31Z",
+  "updated": "2026-11-29T06:37:25Z",
+  "elapsed_s": 53.9,
+  "peak_mib": 33.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "perm-4-0-1-1-2-2-3-0-1-0-1-2-3",
+  "field": "Q",
+  "spaces": [
+   "whole"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:36:01Z",
+  "updated": "2026-11-29T06:36:31Z",
+  "elapsed_s": 29.3,
+  "peak_mib": 23.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "perm-4-0-1-2-3-0-1-0-1-2-3",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:35:49Z",
+  "updated": "2026-11-29T06:36:01Z",
+  "elapsed_s": 12.6,
+  "peak_mib": 18.7,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "trivial-4",
+  "field": "Q",
+  "spaces": [
+   "whole"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:35:39Z",
+  "updated": "2026-11-29T06:35:48Z",
+  "elapsed_s": 9.0,
+  "peak_mib": 34.9,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "trivial-3",
+  "field": "Q",
+  "spaces": [
+   "whole"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:35:27Z",
+  "updated": "2026-11-29T06:35:39Z",
+  "elapsed_s": 11.6,
+  "peak_mib": 18.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "trivial-2",
+  "field": "Q",
+  "spaces": [
+   "whole"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:35:16Z",
+  "updated": "2026-11-29T06:35:27Z",
+  "elapsed_s": 11.2,
+  "peak_mib": 18.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-23-5",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:34:57Z",
+  "updated": "2026-11-29T06:35:15Z",
+  "elapsed_s": 17.9,
+  "peak_mib": 25.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-37-6",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:34:20Z",
+  "updated": "2026-11-29T06:34:44Z",
+  "elapsed_s": 24.3,
+  "peak_mib": 37.5,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-31-15",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:33:55Z",
+  "updated": "2026-11-29T06:34:19Z",
+  "elapsed_s": 24.4,
+  "peak_mib": 24.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
   "rack": "affine-31-5",
   "field": "Q",
   "spaces": [

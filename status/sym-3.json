@@ -7,140 +7,140 @@
  ],
  "field": "F31",
  "state": "done",
- "k": 7,
+ "k": 1,
  "target_n": 30,
  "completed_n": 30,
  "current_n": 30,
  "sectors": "2/2",
- "elapsed_s": 43.6,
- "mem_mib": 107.7,
- "peak_mib": 690.7,
- "started": "2026-11-29T06:34:45Z",
- "updated": "2026-11-29T06:35:28Z",
- "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46234010579",
+ "elapsed_s": 8.3,
+ "mem_mib": 12.5,
+ "peak_mib": 12.5,
+ "started": "2026-11-29T06:41:38Z",
+ "updated": "2026-11-29T06:41:47Z",
+ "run_url": "",
  "attempt": 1,
  "auto_resume": false,
- "budget_minutes": 330.0,
+ "budget_minutes": 1.0,
  "weights": {
   "1": {
    "seconds": 0.0,
-   "peak_mib": 7.4
+   "peak_mib": 6.7
   },
   "2": {
    "seconds": 0.0,
-   "peak_mib": 9.1
+   "peak_mib": 7.9
   },
   "3": {
    "seconds": 0.0,
-   "peak_mib": 9.1
+   "peak_mib": 7.9
   },
   "4": {
    "seconds": 0.0,
-   "peak_mib": 9.2
+   "peak_mib": 8.1
   },
   "5": {
    "seconds": 0.0,
-   "peak_mib": 9.3
+   "peak_mib": 8.1
   },
   "6": {
-   "seconds": 0.1,
-   "peak_mib": 11.3
+   "seconds": 0.0,
+   "peak_mib": 8.2
   },
   "7": {
    "seconds": 0.0,
-   "peak_mib": 12.6
+   "peak_mib": 8.2
   },
   "8": {
-   "seconds": 0.3,
-   "peak_mib": 30.3
+   "seconds": 0.0,
+   "peak_mib": 9.3
   },
   "9": {
-   "seconds": 0.6,
-   "peak_mib": 69.2
+   "seconds": 0.0,
+   "peak_mib": 9.3
   },
   "10": {
-   "seconds": 15.2,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 10.3
   },
   "11": {
-   "seconds": 3.8,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 10.3
   },
   "12": {
-   "seconds": 5.3,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 10.3
   },
   "13": {
-   "seconds": 1.7,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 10.3
   },
   "14": {
-   "seconds": 3.5,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 10.3
   },
   "15": {
-   "seconds": 1.1,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 10.3
   },
   "16": {
-   "seconds": 2.1,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 10.4
   },
   "17": {
-   "seconds": 0.6,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 10.4
   },
   "18": {
-   "seconds": 1.6,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 10.4
   },
   "19": {
-   "seconds": 0.6,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 10.4
   },
   "20": {
-   "seconds": 1.0,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 10.4
   },
   "21": {
-   "seconds": 0.4,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 10.4
   },
   "22": {
-   "seconds": 0.9,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 11.5
   },
   "23": {
-   "seconds": 0.3,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 11.5
   },
   "24": {
-   "seconds": 0.7,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 11.5
   },
   "25": {
-   "seconds": 0.3,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 11.5
   },
   "26": {
-   "seconds": 0.6,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 11.5
   },
   "27": {
-   "seconds": 0.3,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 11.5
   },
   "28": {
-   "seconds": 0.5,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 12.5
   },
   "29": {
-   "seconds": 0.2,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 12.5
   },
   "30": {
-   "seconds": 0.5,
-   "peak_mib": 690.7
+   "seconds": 0.0,
+   "peak_mib": 12.5
   }
  },
  "message": "",

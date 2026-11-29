@@ -1,0 +1,32 @@
+{
+ "id": "affine-43-6--q",
+ "rack": "affine-43-6",
+ "spaces": [
+  "whole",
+  "full"
+ ],
+ "field": "Q",
+ "state": "running",
+ "k": 0,
+ "target_n": 30,
+ "completed_n": 1,
+ "current_n": 2,
+ "sectors": "22/43",
+ "elapsed_s": 1.5,
+ "mem_mib": 22.2,
+ "peak_mib": 22.2,
+ "started": "2026-11-29T06:34:51Z",
+ "updated": "2026-11-29T06:34:52Z",
+ "run_url": "",
+ "attempt": 1,
+ "auto_resume": false,
+ "budget_minutes": 1.0,
+ "weights": {
+  "1": {
+   "seconds": 0.0,
+   "peak_mib": 22.1
+  }
+ },
+ "message": "",
+ "checkpoints": {}
+}

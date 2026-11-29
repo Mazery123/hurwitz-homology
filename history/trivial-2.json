@@ -1,0 +1,18 @@
+[
+ {
+  "field": "Q",
+  "spaces": [
+   "whole"
+  ],
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:35:16Z",
+  "updated": "2026-11-29T06:35:27Z",
+  "elapsed_s": 11.2,
+  "peak_mib": 18.1,
+  "run_url": "",
+  "attempt": 1
+ }
+]

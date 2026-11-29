@@ -5,6 +5,23 @@
    "whole",
    "full"
   ],
+  "k": 1,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-29T06:41:47Z",
+  "updated": "2026-11-29T06:42:09Z",
+  "elapsed_s": 22.1,
+  "peak_mib": 17.7,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
   "k": 4,
   "target_n": 22,
   "completed_n": 22,

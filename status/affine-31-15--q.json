@@ -6,17 +6,17 @@
   "full"
  ],
  "field": "Q",
- "state": "running",
+ "state": "done",
  "k": 0,
  "target_n": 30,
- "completed_n": 22,
- "current_n": 23,
- "sectors": null,
- "elapsed_s": 15.9,
+ "completed_n": 30,
+ "current_n": 30,
+ "sectors": "31/31",
+ "elapsed_s": 24.4,
  "mem_mib": 24.1,
  "peak_mib": 24.1,
  "started": "2026-11-29T06:33:55Z",
- "updated": "2026-11-29T06:34:11Z",
+ "updated": "2026-11-29T06:34:19Z",
  "run_url": "",
  "attempt": 1,
  "auto_resume": false,
@@ -107,6 +107,38 @@
    "peak_mib": 24.1
   },
   "22": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "23": {
+   "seconds": 1.1,
+   "peak_mib": 24.1
+  },
+  "24": {
+   "seconds": 1.1,
+   "peak_mib": 24.1
+  },
+  "25": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "26": {
+   "seconds": 1.1,
+   "peak_mib": 24.1
+  },
+  "27": {
+   "seconds": 0.1,
+   "peak_mib": 24.1
+  },
+  "28": {
+   "seconds": 1.1,
+   "peak_mib": 24.1
+  },
+  "29": {
+   "seconds": 1.0,
+   "peak_mib": 24.1
+  },
+  "30": {
    "seconds": 0.1,
    "peak_mib": 24.1
   }

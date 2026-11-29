@@ -1,0 +1,40 @@
+{
+ "id": "sym-8",
+ "rack": "sym-8",
+ "spaces": [
+  "whole",
+  "full"
+ ],
+ "field": "F31",
+ "state": "running",
+ "k": 2,
+ "target_n": 8,
+ "completed_n": 6,
+ "current_n": 7,
+ "sectors": "68/68",
+ "elapsed_s": 285.6,
+ "mem_mib": 1397.1,
+ "peak_mib": 1397.1,
+ "started": "2026-11-29T06:36:10Z",
+ "updated": "2026-11-29T06:40:55Z",
+ "run_url": "",
+ "attempt": 1,
+ "auto_resume": false,
+ "budget_minutes": 6.0,
+ "weights": {
+  "4": {
+   "seconds": 15.8,
+   "peak_mib": 261.6
+  },
+  "5": {
+   "seconds": 38.2,
+   "peak_mib": 603.0
+  },
+  "6": {
+   "seconds": 145.2,
+   "peak_mib": 1144.8
+  }
+ },
+ "message": "",
+ "checkpoints": {}
+}

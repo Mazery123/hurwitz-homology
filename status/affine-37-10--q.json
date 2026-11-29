@@ -1,0 +1,52 @@
+{
+ "id": "affine-37-10--q",
+ "rack": "affine-37-10",
+ "spaces": [
+  "whole",
+  "full"
+ ],
+ "field": "Q",
+ "state": "running",
+ "k": 0,
+ "target_n": 30,
+ "completed_n": 6,
+ "current_n": 7,
+ "sectors": "30/37",
+ "elapsed_s": 6.0,
+ "mem_mib": 23.1,
+ "peak_mib": 23.1,
+ "started": "2026-11-29T06:34:44Z",
+ "updated": "2026-11-29T06:34:50Z",
+ "run_url": "",
+ "attempt": 1,
+ "auto_resume": false,
+ "budget_minutes": 1.0,
+ "weights": {
+  "1": {
+   "seconds": 0.0,
+   "peak_mib": 22.1
+  },
+  "2": {
+   "seconds": 0.1,
+   "peak_mib": 22.1
+  },
+  "3": {
+   "seconds": 0.3,
+   "peak_mib": 22.1
+  },
+  "4": {
+   "seconds": 0.1,
+   "peak_mib": 23.1
+  },
+  "5": {
+   "seconds": 0.1,
+   "peak_mib": 23.1
+  },
+  "6": {
+   "seconds": 0.1,
+   "peak_mib": 23.1
+  }
+ },
+ "message": "",
+ "checkpoints": {}
+}

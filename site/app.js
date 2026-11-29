@@ -119,6 +119,7 @@ function renderStatus(st) {
 
 async function refreshDetail() {
   if (!current) return;
+  loadHistory(current);
   const key = vkey(current.id), skey = vkey(current.id, {space: "whole", field: variant.field});
   const unsupported = variant.space === "full" && !churOK(current);
   const [table, st] = await Promise.all([getJSON(`tables/${key}.json`, {rows: {}}), getJSON(`status/${skey}.json`, null)]);
@@ -147,7 +148,32 @@ function openRack(r) {
   $("#dmeta").innerHTML = `<code>${esc(r.spec || r.instance)}</code> · |X|=${r.size ?? "?"} · |G|=${r.group_order ?? "?"}` +
     (r.components ? ` · ${r.components} component${r.components > 1 ? "s" : ""}` : "") + ` · ${speedBadge(r.speed || "native")}`;
   $("#rmsg").textContent = "";
+  renderAliases(r); histSha = null;
   renderList(); refreshDetail();
+}
+
+function renderAliases(r) {
+  const al = racks.filter(x => x.same_as === r.id), box = $("#aliases");
+  box.hidden = !al.length;
+  if (!al.length) return;
+  box.querySelector("summary").textContent = `${al.length} isomorphic alias${al.length > 1 ? "es" : ""}: ${al.map(x => x.name).join(", ")}`;
+  box.querySelector("table").innerHTML = al.map(x => `<tr><td>${esc(x.name)}</td><td><code>${esc(x.spec || x.instance)}</code></td><td>${esc(x.family)}</td></tr>`).join("");
+}
+
+const dur = s => s == null ? "" : s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${String(Math.round(s % 3600 / 60)).padStart(2, "0")} min`;
+let histSha = null;
+async function loadHistory(r) {
+  const sha = await dataRef();
+  if (sha === histSha) return;
+  histSha = sha;
+  const h = await getJSON(`history/${r.id}.json`, []);
+  if (current !== r) return;
+  $("#hcount").textContent = h.length ? `(${h.length})` : "(none yet)";
+  $("#history tbody").innerHTML = h.map(x => `<tr><td>${esc(new Date(x.updated).toLocaleString())}</td><td>${esc(x.field || "F31")}</td>` +
+    `<td>${(x.spaces || ["whole"]).map(s => s === "full" ? "CHur" : "Hur").join("+")}</td><td>≤${x.k}</td>` +
+    `<td>${x.completed_n != null ? `${x.completed_n}/${x.target_n}` : `≤${x.target_n}`}</td><td>${esc(x.state)}</td>` +
+    `<td>${dur(x.elapsed_s)}</td><td>${x.peak_mib ? `${Math.round(x.peak_mib)} MiB` : ""}</td>` +
+    `<td>${x.run_url ? `<a href="${esc(x.run_url)}" target="_blank" rel="noopener">log</a>` : "local"}${x.by ? ` · @${esc(x.by)}` : ""}</td></tr>`).join("");
 }
 
 async function openCustom(spec) {

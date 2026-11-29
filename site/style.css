@@ -58,3 +58,7 @@ button.secondary{background:#fff;color:var(--acc)}
 #famchips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
 .chip{background:#fff;color:var(--acc);border:1px solid var(--acc);border-radius:12px;padding:1px 9px;font-size:12px}
 .chip.on{background:var(--acc);color:#fff}
+#aliases,#history{margin:8px 0;font-size:13px}
+#aliases summary,#history summary{cursor:pointer;color:var(--acc)}
+#aliases table,#history table{border-collapse:collapse;margin-top:4px}
+#aliases td,#history td,#history th{padding:2px 8px;border-bottom:1px solid #f0f1f4;text-align:left}

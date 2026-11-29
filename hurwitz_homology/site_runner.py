@@ -140,6 +140,16 @@ def git_push(data: Path, message: str) -> None:
     print("warning: could not push progress", file=sys.stderr)
 
 
+def record_job(data: Path, rack_id: str, status: Dict) -> None:
+    """Append a finished job to ``history/<rack>.json`` (newest first, capped at 200)."""
+    path = data / "history" / f"{rack_id}.json"
+    hist = load_json(path, [])
+    hist.insert(0, {k: status.get(k) for k in ("field", "spaces", "k", "target_n", "completed_n", "state", "started",
+                                               "updated", "elapsed_s", "peak_mib", "run_url", "attempt")})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    save_json(path, hist[:200])
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--rack", required=True, help="racks.json id, rack spec or native instance")
@@ -194,6 +204,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             table["updated"] = status["updated"]
             save_json(path, table)
         save_json(status_path, status)
+        if state in ("done", "saved", "failed"):
+            record_job(data, entry["id"], status)
         write_summary(data)
         if a.push and (force or time.time() - last_push >= a.interval):
             git_push(data, f"{rid}: {status['state']} n={status['completed_n']}/{a.n} k={a.k}")

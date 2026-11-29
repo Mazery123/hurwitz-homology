@@ -43,6 +43,7 @@
       <span class="meta">a run computes Hur and CHur together over the chosen field</span>
     </div>
     <p id="dmeta" class="meta"></p>
+    <details id="aliases" hidden><summary></summary><table></table></details>
     <div id="progress" hidden>
       <div class="pstate"><span id="pbadge" class="state"></span> <span id="ptext"></span> <a id="plink" target="_blank">job log</a></div>
       <div class="bar"><div id="pbar"></div></div>
@@ -61,6 +62,9 @@
     <p class="meta">By default a job saves its checkpoint and stops when the budget runs out; running again with the same j resumes it.</p>
     <div class="tablewrap"><table id="betti"></table></div>
     <p class="meta" id="tupdated"></p>
+    <details id="history" open><summary>Previous jobs <span id="hcount" class="meta"></span></summary>
+      <table><thead><tr><th>finished</th><th>field</th><th>tables</th><th>j</th><th>n</th><th>state</th><th>time taken</th><th>peak mem</th><th>log</th></tr></thead><tbody></tbody></table>
+    </details>
   </section>
 </main>
 <dialog id="addrack">

@@ -6,17 +6,17 @@
   "full"
  ],
  "field": "Q",
- "state": "running",
+ "state": "done",
  "k": 0,
  "target_n": 30,
- "completed_n": 16,
- "current_n": 17,
- "sectors": "1/19",
- "elapsed_s": 8.0,
+ "completed_n": 30,
+ "current_n": 30,
+ "sectors": "19/19",
+ "elapsed_s": 18.7,
  "mem_mib": 25.0,
  "peak_mib": 26.1,
  "started": "2026-11-29T06:32:15Z",
- "updated": "2026-11-29T06:32:23Z",
+ "updated": "2026-11-29T06:32:34Z",
  "run_url": "",
  "attempt": 1,
  "auto_resume": false,
@@ -84,6 +84,62 @@
   },
   "16": {
    "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "17": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "18": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "19": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "20": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "21": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "22": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "23": {
+   "seconds": 0.4,
+   "peak_mib": 26.1
+  },
+  "24": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "25": {
+   "seconds": 1.1,
+   "peak_mib": 26.1
+  },
+  "26": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "27": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "28": {
+   "seconds": 1.1,
+   "peak_mib": 26.1
+  },
+  "29": {
+   "seconds": 0.0,
+   "peak_mib": 26.1
+  },
+  "30": {
+   "seconds": 1.2,
    "peak_mib": 26.1
   }
  },

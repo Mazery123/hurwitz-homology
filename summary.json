@@ -618,7 +618,7 @@
   "updated": "2026-11-29T06:18:42Z"
  },
  "affine-19-8--chur-q": {
-  "max_n": 16,
+  "max_n": 30,
   "max_j": 0
  },
  "affine-19-8--chur": {
@@ -626,14 +626,14 @@
   "max_j": 0
  },
  "affine-19-8--q": {
-  "max_n": 16,
+  "max_n": 30,
   "max_j": 0,
-  "state": "running",
+  "state": "done",
   "k": 0,
   "target_n": 30,
-  "completed_n": 16,
-  "current_n": 17,
-  "updated": "2026-11-29T06:32:23Z"
+  "completed_n": 30,
+  "current_n": 30,
+  "updated": "2026-11-29T06:32:34Z"
  },
  "affine-19-8": {
   "max_n": 30,
@@ -659,9 +659,23 @@
   "current_n": 30,
   "updated": "2026-11-29T06:18:58Z"
  },
+ "affine-29-12--chur-q": {
+  "max_n": 30,
+  "max_j": 0
+ },
  "affine-29-12--chur": {
   "max_n": 30,
   "max_j": 0
+ },
+ "affine-29-12--q": {
+  "max_n": 30,
+  "max_j": 0,
+  "state": "done",
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "current_n": 30,
+  "updated": "2026-11-29T06:33:13Z"
  },
  "affine-29-12": {
   "max_n": 30,
@@ -673,9 +687,23 @@
   "current_n": null,
   "updated": "2026-11-29T06:18:43Z"
  },
+ "affine-29-7--chur-q": {
+  "max_n": 30,
+  "max_j": 0
+ },
  "affine-29-7--chur": {
   "max_n": 30,
   "max_j": 0
+ },
+ "affine-29-7--q": {
+  "max_n": 30,
+  "max_j": 0,
+  "state": "done",
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "current_n": 30,
+  "updated": "2026-11-29T06:32:53Z"
  },
  "affine-29-7": {
   "max_n": 30,
@@ -701,9 +729,23 @@
   "current_n": null,
   "updated": "2026-11-29T06:18:45Z"
  },
+ "affine-31-2--chur-q": {
+  "max_n": 30,
+  "max_j": 0
+ },
  "affine-31-2--chur": {
   "max_n": 30,
   "max_j": 0
+ },
+ "affine-31-2--q": {
+  "max_n": 30,
+  "max_j": 0,
+  "state": "done",
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "current_n": 30,
+  "updated": "2026-11-29T06:33:34Z"
  },
  "affine-31-2": {
   "max_n": 30,
@@ -715,9 +757,23 @@
   "current_n": null,
   "updated": "2026-11-29T06:18:44Z"
  },
+ "affine-31-5--chur-q": {
+  "max_n": 30,
+  "max_j": 0
+ },
  "affine-31-5--chur": {
   "max_n": 30,
   "max_j": 0
+ },
+ "affine-31-5--q": {
+  "max_n": 30,
+  "max_j": 0,
+  "state": "done",
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 30,
+  "current_n": 30,
+  "updated": "2026-11-29T06:33:55Z"
  },
  "affine-31-5": {
   "max_n": 30,
@@ -1584,5 +1640,13 @@
   "completed_n": 30,
   "current_n": 30,
   "updated": "2026-11-29T06:19:16Z"
+ },
+ "affine-31-15--q": {
+  "state": "running",
+  "k": 0,
+  "target_n": 30,
+  "completed_n": 0,
+  "current_n": 1,
+  "updated": "2026-11-29T06:33:55Z"
  }
 }

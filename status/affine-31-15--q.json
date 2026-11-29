@@ -1,0 +1,27 @@
+{
+ "id": "affine-31-15--q",
+ "rack": "affine-31-15",
+ "spaces": [
+  "whole",
+  "full"
+ ],
+ "field": "Q",
+ "state": "running",
+ "k": 0,
+ "target_n": 30,
+ "completed_n": 0,
+ "current_n": 1,
+ "sectors": "1/31",
+ "elapsed_s": 0.4,
+ "mem_mib": 14.7,
+ "peak_mib": 14.7,
+ "started": "2026-11-29T06:33:55Z",
+ "updated": "2026-11-29T06:33:55Z",
+ "run_url": "",
+ "attempt": 1,
+ "auto_resume": false,
+ "budget_minutes": 1.0,
+ "weights": {},
+ "message": "",
+ "checkpoints": {}
+}

@@ -7,23 +7,23 @@
  ],
  "field": "F31",
  "state": "saved",
- "k": 2,
+ "k": 3,
  "target_n": 30,
  "completed_n": 3,
  "current_n": 4,
  "sectors": "6/10",
- "elapsed_s": 61.8,
- "mem_mib": 2042.7,
- "peak_mib": 2042.7,
- "started": "2026-11-29T14:48:07Z",
- "updated": "2026-11-29T14:49:08Z",
+ "elapsed_s": 62.1,
+ "mem_mib": 2074.0,
+ "peak_mib": 2074.0,
+ "started": "2026-11-30T05:31:13Z",
+ "updated": "2026-11-30T05:32:15Z",
  "run_url": "",
  "attempt": 1,
  "auto_resume": false,
  "budget_minutes": 1.0,
  "weights": {
   "1": {
-   "seconds": 0.0,
+   "seconds": 0.1,
    "peak_mib": 37.0
   },
   "2": {
@@ -32,7 +32,7 @@
   },
   "3": {
    "seconds": 0.1,
-   "peak_mib": 44.7
+   "peak_mib": 43.2
   }
  },
  "message": "time budget of 1 min reached; checkpoint saved",

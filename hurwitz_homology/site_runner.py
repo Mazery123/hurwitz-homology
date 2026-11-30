@@ -200,6 +200,10 @@ def _merge_file(path: str, ours: str, theirs: str) -> str:
         o += [x for x in t if (x.get("run_url"), x.get("updated")) not in seen]
         o.sort(key=lambda x: x.get("updated") or "", reverse=True)
         return json.dumps(o[:ALL_HISTORY if path.endswith("/_all.json") else 200], indent=1) + "\n"
+    if path.startswith("status/") and isinstance(o, dict) and isinstance(t, dict):
+        final = ("done", "saved", "failed", "cancelled")
+        if (t.get("updated") or "", t.get("state") in final) > (o.get("updated") or "", o.get("state") in final):
+            return theirs
     return ours
 
 
@@ -241,6 +245,9 @@ def record_job(data: Path, rack_id: str, status: Dict) -> None:
     """Append a finished job to ``history/<rack>.json`` (newest first, capped at 200)."""
     path = data / "history" / f"{rack_id}.json"
     hist = load_json(path, [])
+    if status.get("run_url") and any((x.get("run_url"), x.get("attempt"), x.get("state")) ==
+                                     (status["run_url"], status.get("attempt"), status.get("state")) for x in hist):
+        return
     hist.insert(0, {k: status.get(k) for k in ("field", "spaces", "k", "target_n", "completed_n", "state", "started",
                                                "updated", "elapsed_s", "peak_mib", "run_url", "attempt", "by")
                        if status.get(k) is not None})

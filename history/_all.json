@@ -1,5 +1,24 @@
 [
  {
+  "rack": "dihedral-4",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 8,
+  "target_n": 60,
+  "completed_n": 9,
+  "state": "cancelled",
+  "started": "2026-11-30T04:51:31Z",
+  "updated": "2026-11-30T04:53:16Z",
+  "elapsed_s": 104.4,
+  "peak_mib": 3020.6,
+  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46355726461",
+  "attempt": 1,
+  "by": "Mazery123"
+ },
+ {
   "rack": "custom-fa0c32c4ea",
   "field": "F31",
   "spaces": [

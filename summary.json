@@ -343,7 +343,7 @@
  },
  "affine-11-2--chur": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "affine-11-2--q": {
   "max_n": 30,
@@ -357,13 +357,13 @@
  },
  "affine-11-2": {
   "max_n": 30,
-  "max_j": 2,
-  "state": "done",
-  "k": 2,
+  "max_j": 3,
+  "state": "saved",
+  "k": 3,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T14:29:43Z"
+  "completed_n": 5,
+  "current_n": 6,
+  "updated": "2026-11-30T05:09:48Z"
  },
  "affine-11-3--chur-q": {
   "max_n": 30,
@@ -371,7 +371,7 @@
  },
  "affine-11-3--chur": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "affine-11-3--q": {
   "max_n": 30,
@@ -385,13 +385,13 @@
  },
  "affine-11-3": {
   "max_n": 30,
-  "max_j": 2,
-  "state": "done",
-  "k": 2,
+  "max_j": 3,
+  "state": "saved",
+  "k": 3,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T14:30:08Z"
+  "completed_n": 4,
+  "current_n": 5,
+  "updated": "2026-11-30T05:10:48Z"
  },
  "affine-11-5--chur-q": {
   "max_n": 30,
@@ -399,7 +399,7 @@
  },
  "affine-11-5--chur": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "affine-11-5--q": {
   "max_n": 30,
@@ -413,13 +413,13 @@
  },
  "affine-11-5": {
   "max_n": 30,
-  "max_j": 2,
-  "state": "done",
-  "k": 2,
+  "max_j": 3,
+  "state": "saved",
+  "k": 3,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T14:30:34Z"
+  "completed_n": 4,
+  "current_n": 5,
+  "updated": "2026-11-30T05:11:49Z"
  },
  "affine-11-7--chur-q": {
   "max_n": 30,
@@ -427,7 +427,7 @@
  },
  "affine-11-7--chur": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "affine-11-7--q": {
   "max_n": 30,
@@ -441,13 +441,13 @@
  },
  "affine-11-7": {
   "max_n": 30,
-  "max_j": 2,
-  "state": "done",
-  "k": 2,
+  "max_j": 3,
+  "state": "saved",
+  "k": 3,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T14:30:59Z"
+  "completed_n": 5,
+  "current_n": 6,
+  "updated": "2026-11-30T05:12:55Z"
  },
  "affine-13-2--chur-q": {
   "max_n": 30,
@@ -455,7 +455,7 @@
  },
  "affine-13-2--chur": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "affine-13-2--q": {
   "max_n": 30,
@@ -469,13 +469,13 @@
  },
  "affine-13-2": {
   "max_n": 30,
-  "max_j": 2,
+  "max_j": 3,
   "state": "saved",
-  "k": 2,
+  "k": 3,
   "target_n": 30,
-  "completed_n": 24,
-  "current_n": 25,
-  "updated": "2026-11-29T14:32:01Z"
+  "completed_n": 5,
+  "current_n": 6,
+  "updated": "2026-11-30T05:14:01Z"
  },
  "affine-13-3--chur-q": {
   "max_n": 30,
@@ -483,7 +483,7 @@
  },
  "affine-13-3--chur": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "affine-13-3--q": {
   "max_n": 30,
@@ -497,13 +497,13 @@
  },
  "affine-13-3": {
   "max_n": 30,
-  "max_j": 2,
-  "state": "done",
-  "k": 2,
+  "max_j": 3,
+  "state": "saved",
+  "k": 3,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T14:32:50Z"
+  "completed_n": 5,
+  "current_n": 6,
+  "updated": "2026-11-30T05:15:07Z"
  },
  "affine-13-4--chur-q": {
   "max_n": 30,
@@ -511,7 +511,7 @@
  },
  "affine-13-4--chur": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "affine-13-4--q": {
   "max_n": 30,
@@ -525,13 +525,13 @@
  },
  "affine-13-4": {
   "max_n": 30,
-  "max_j": 2,
+  "max_j": 3,
   "state": "saved",
-  "k": 2,
+  "k": 3,
   "target_n": 30,
-  "completed_n": 19,
-  "current_n": 20,
-  "updated": "2026-11-29T14:33:51Z"
+  "completed_n": 5,
+  "current_n": 6,
+  "updated": "2026-11-30T05:16:12Z"
  },
  "affine-13-5--chur-q": {
   "max_n": 30,
@@ -539,7 +539,7 @@
  },
  "affine-13-5--chur": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "affine-13-5--q": {
   "max_n": 30,
@@ -553,13 +553,13 @@
  },
  "affine-13-5": {
   "max_n": 30,
-  "max_j": 2,
-  "state": "done",
-  "k": 2,
+  "max_j": 3,
+  "state": "saved",
+  "k": 3,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T14:34:27Z"
+  "completed_n": 5,
+  "current_n": 6,
+  "updated": "2026-11-30T05:17:13Z"
  },
  "affine-13-6--chur-q": {
   "max_n": 30,
@@ -567,7 +567,7 @@
  },
  "affine-13-6--chur": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "affine-13-6--q": {
   "max_n": 30,
@@ -581,13 +581,13 @@
  },
  "affine-13-6": {
   "max_n": 30,
-  "max_j": 2,
-  "state": "done",
-  "k": 2,
+  "max_j": 3,
+  "state": "running",
+  "k": 3,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T14:35:04Z"
+  "completed_n": 4,
+  "current_n": 5,
+  "updated": "2026-11-30T05:17:14Z"
  },
  "affine-17-2--chur-q": {
   "max_n": 30,
@@ -1043,7 +1043,7 @@
  },
  "affine-5-2--chur": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "affine-5-2--q": {
   "max_n": 30,
@@ -1057,13 +1057,13 @@
  },
  "affine-5-2": {
   "max_n": 30,
-  "max_j": 2,
+  "max_j": 3,
   "state": "done",
-  "k": 2,
+  "k": 3,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T14:29:02Z"
+  "updated": "2026-11-30T05:08:04Z"
  },
  "affine-5-3--chur-q": {
   "max_n": 30,
@@ -1099,7 +1099,7 @@
  },
  "affine-7-2--chur": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "affine-7-2--q": {
   "max_n": 30,
@@ -1113,13 +1113,13 @@
  },
  "affine-7-2": {
   "max_n": 30,
-  "max_j": 2,
+  "max_j": 3,
   "state": "done",
-  "k": 2,
+  "k": 3,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T14:29:07Z"
+  "updated": "2026-11-30T05:08:22Z"
  },
  "affine-7-3--chur-q": {
   "max_n": 30,
@@ -1127,7 +1127,7 @@
  },
  "affine-7-3--chur": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "affine-7-3--q": {
   "max_n": 30,
@@ -1141,13 +1141,13 @@
  },
  "affine-7-3": {
   "max_n": 30,
-  "max_j": 2,
+  "max_j": 3,
   "state": "done",
-  "k": 2,
+  "k": 3,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T14:29:17Z"
+  "updated": "2026-11-30T05:08:44Z"
  },
  "affine-7-5--chur-q": {
   "max_n": 30,
@@ -1525,7 +1525,7 @@
  },
  "gdih-3-3-3--chur": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "gdih-3-3-3--q": {
   "max_n": 15,
@@ -1539,13 +1539,13 @@
  },
  "gdih-3-3-3": {
   "max_n": 30,
-  "max_j": 2,
-  "state": "running",
+  "max_j": 3,
+  "state": "saved",
   "k": 3,
   "target_n": 30,
-  "completed_n": 3,
-  "current_n": 4,
-  "updated": "2026-11-30T05:07:10Z"
+  "completed_n": 4,
+  "current_n": 5,
+  "updated": "2026-11-30T05:08:00Z"
  },
  "gdih-3-3": {
   "max_n": 30,

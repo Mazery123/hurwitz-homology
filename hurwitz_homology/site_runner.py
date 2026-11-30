@@ -242,7 +242,8 @@ def record_job(data: Path, rack_id: str, status: Dict) -> None:
     path = data / "history" / f"{rack_id}.json"
     hist = load_json(path, [])
     hist.insert(0, {k: status.get(k) for k in ("field", "spaces", "k", "target_n", "completed_n", "state", "started",
-                                               "updated", "elapsed_s", "peak_mib", "run_url", "attempt")})
+                                               "updated", "elapsed_s", "peak_mib", "run_url", "attempt", "by")
+                       if status.get(k) is not None})
     path.parent.mkdir(parents=True, exist_ok=True)
     save_json(path, hist[:200])
     allpath = data / "history" / "_all.json"

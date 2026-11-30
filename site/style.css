@@ -75,7 +75,8 @@ button.secondary{background:#fff;color:var(--acc)}
 
 #usagebar { display: flex; align-items: center; gap: .6em; font-size: .85em; color: #555; margin-bottom: .4em; flex-wrap: wrap; }
 #usagebar .ubar { display: inline-block; width: 12em; height: .6em; background: #e6e6e6; border-radius: 3px; overflow: hidden; }
-#usagefill { display: block; height: 100%; width: 0; background: #3b8a3b; transition: width .4s; }
+#usagefill, #usagepriv { display: inline-block; vertical-align: top; height: 100%; width: 0; background: #3b8a3b; transition: width .4s; }
+#usagepriv { background: #7da7e0; }
 #usagefill.warm { background: #d89a1e; } #usagefill.hot { background: #c43c3c; }
 a.cancel { color: #b03030; font-size: .9em; white-space: nowrap; }
 #betti tr.total th,#betti tr.total td{border-top:2px solid #d0d5dd;font-weight:600}#mgn{font:inherit}

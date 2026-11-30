@@ -99,13 +99,23 @@ jobs:
           python - <<'PY'
           import json, os
           from pathlib import Path
-          from hurwitz_homology.site_runner import git_push, write_summary
+          from datetime import datetime, timezone
+          from hurwitz_homology.site_runner import git_push, record_job, write_summary
+          if not os.environ["RID"]:
+              raise SystemExit("no rack id: nothing to record")
           p = Path("data/status") / (os.environ["RID"] + ".json")
           st = json.loads(p.read_text()) if p.exists() else {"id": os.environ["RID"]}
-          if st.get("state") in (None, "running", "queued"):
+          if st.get("state") in (None, "running", "queued") or st.get("run_url") != os.environ["RUN_URL"]:
+              now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+              if st.get("run_url") != os.environ["RUN_URL"]:  # failed before the runner wrote a status
+                  st.update({"run_url": os.environ["RUN_URL"], "attempt": int(os.environ["ATTEMPT"]), "k": int(os.environ["K"]),
+                             "target_n": int(os.environ["N"]), "field": os.environ.get("FIELD", "F31"), "started": now, "elapsed_s": None,
+                             "spaces": ["multi"] if os.environ.get("GRADING") == "multi" else st.get("spaces", ["whole", "full"])})
               st["state"] = "cancelled" if os.environ["JOB_STATUS"] == "cancelled" else "failed"
+              st["updated"] = now
               p.parent.mkdir(parents=True, exist_ok=True)
               p.write_text(json.dumps(st, indent=1) + "\n")
+              record_job(Path("data"), st.get("rack") or os.environ["RID"].split("--")[0], {**st, "by": os.environ.get("REQ_USER", "")})
               write_summary(Path("data"))
               git_push(Path("data"), f"{os.environ['RID']}: {st['state']}")
           PY

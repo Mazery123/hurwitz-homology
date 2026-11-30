@@ -203,7 +203,9 @@ def main(argv=None) -> int:
         print(variant_key(*argv[1:4]))
         return 0
     if argv[:1] == ["usage"]:
+        from .site_runner import write_usage_summary
         record_usage(Path(argv[1]), argv[2], argv[3], argv[4], float(argv[5]), argv[6])
+        write_usage_summary(Path(argv[1]))
         return 0
     if argv[:1] == ["report"]:
         print(report(Path(argv[1]), argv[2]))

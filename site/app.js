@@ -294,12 +294,17 @@ async function refreshUsage() {
   const u = await getJSON("usage/_recent.json", null);
   if (!u) { $("#usagetext").textContent = "compute usage: unavailable"; return; }
   const cap = u.limits?.public_minutes_all_users_24h || 1440, now = Date.now() / 1000;
-  const pub = u.runs.filter(r => !r.privileged && now - r.start <= 86400);
-  const used = pub.reduce((s, r) => s + (r.minutes || 0), 0), all = u.runs.filter(r => now - r.start <= 86400).reduce((s, r) => s + (r.minutes || 0), 0);
-  const pct = Math.min(100, 100 * used / cap);
+  // A running job's file holds its reserved budget; count the time it has actually run so far.
+  const mins = r => r.state === "running" ? Math.min(r.minutes || 0, Math.max(0, (now - r.start) / 60)) : (r.minutes || 0);
+  const day = u.runs.filter(r => now - r.start <= 86400);
+  const pub = day.filter(r => !r.privileged).reduce((s, r) => s + mins(r), 0);
+  const priv = day.filter(r => r.privileged).reduce((s, r) => s + mins(r), 0);
+  const failed = day.filter(r => r.state === "failure" || r.state === "cancelled").length;
+  const pct = Math.min(100, 100 * pub / cap), pctPriv = Math.min(100 - pct, 100 * priv / cap);
   $("#usagefill").style.width = pct + "%";
   $("#usagefill").className = pct >= 90 ? "hot" : pct >= 60 ? "warm" : "";
-  $("#usagetext").textContent = `public compute, last 24 h: ${Math.round(used)} / ${cap} min (${Math.round(pct)}%) · all jobs: ${Math.round(all)} min`;
+  $("#usagepriv").style.width = pctPriv + "%";
+  $("#usagetext").textContent = `GitHub compute, last 24 h: public ${Math.round(pub)} / ${cap} min (${Math.round(pct)}%) · collaborators ${Math.round(priv)} min · ${day.length} job${day.length === 1 ? "" : "s"}${failed ? ` (${failed} failed or cancelled)` : ""}`;
 }
 
 function cancelLinks(run, issue, rack, user) {

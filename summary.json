@@ -311,7 +311,7 @@
  },
  "a4--chur-q": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "a4--chur": {
   "max_n": 30,
@@ -319,13 +319,13 @@
  },
  "a4--q": {
   "max_n": 30,
-  "max_j": 2,
+  "max_j": 3,
   "state": "done",
-  "k": 2,
+  "k": 3,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-29T15:08:36Z"
+  "updated": "2026-11-30T05:51:37Z"
  },
  "a4": {
   "max_n": 30,
@@ -1227,7 +1227,7 @@
  },
  "dihedral-11--chur-q": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "dihedral-11--chur": {
   "max_n": 30,
@@ -1235,13 +1235,13 @@
  },
  "dihedral-11--q": {
   "max_n": 30,
-  "max_j": 2,
-  "state": "done",
-  "k": 2,
+  "max_j": 3,
+  "state": "saved",
+  "k": 3,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T15:06:25Z"
+  "completed_n": 4,
+  "current_n": 5,
+  "updated": "2026-11-30T05:49:23Z"
  },
  "dihedral-11": {
   "max_n": 30,
@@ -1255,7 +1255,7 @@
  },
  "dihedral-13--chur-q": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "dihedral-13--chur": {
   "max_n": 30,
@@ -1263,13 +1263,13 @@
  },
  "dihedral-13--q": {
   "max_n": 30,
-  "max_j": 2,
+  "max_j": 3,
   "state": "saved",
-  "k": 2,
+  "k": 3,
   "target_n": 30,
-  "completed_n": 12,
-  "current_n": 13,
-  "updated": "2026-11-29T15:07:26Z"
+  "completed_n": 4,
+  "current_n": 5,
+  "updated": "2026-11-30T05:50:27Z"
  },
  "dihedral-13": {
   "max_n": 30,
@@ -1293,11 +1293,11 @@
   "max_n": 30,
   "max_j": 2,
   "state": "saved",
-  "k": 2,
+  "k": 3,
   "target_n": 30,
   "completed_n": 3,
   "current_n": 4,
-  "updated": "2026-11-29T15:08:27Z"
+  "updated": "2026-11-30T05:51:28Z"
  },
  "dihedral-25": {
   "max_n": 30,
@@ -1484,12 +1484,12 @@
  "dihedral-9--q": {
   "max_n": 30,
   "max_j": 3,
-  "state": "running",
+  "state": "saved",
   "k": 3,
   "target_n": 30,
-  "completed_n": 4,
-  "current_n": 5,
-  "updated": "2026-11-30T05:47:29Z"
+  "completed_n": 5,
+  "current_n": 6,
+  "updated": "2026-11-30T05:48:21Z"
  },
  "dihedral-9": {
   "max_n": 30,
@@ -1503,7 +1503,7 @@
  },
  "gdih-3-3--chur-q": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "gdih-3-3--chur": {
   "max_n": 30,
@@ -1511,13 +1511,13 @@
  },
  "gdih-3-3--q": {
   "max_n": 30,
-  "max_j": 2,
-  "state": "done",
-  "k": 2,
+  "max_j": 3,
+  "state": "saved",
+  "k": 3,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T15:09:19Z"
+  "completed_n": 5,
+  "current_n": 6,
+  "updated": "2026-11-30T05:52:40Z"
  },
  "gdih-3-3-3--chur-q": {
   "max_n": 15,
@@ -1559,7 +1559,7 @@
  },
  "gdih-3-5--chur-q": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "gdih-3-5--chur": {
   "max_n": 30,
@@ -1567,13 +1567,13 @@
  },
  "gdih-3-5--q": {
   "max_n": 30,
-  "max_j": 2,
+  "max_j": 3,
   "state": "saved",
-  "k": 2,
+  "k": 3,
   "target_n": 30,
   "completed_n": 4,
   "current_n": 5,
-  "updated": "2026-11-29T16:15:10Z"
+  "updated": "2026-11-30T05:53:41Z"
  },
  "gdih-3-5": {
   "max_n": 30,
@@ -1597,11 +1597,11 @@
   "max_n": 30,
   "max_j": 2,
   "state": "saved",
-  "k": 2,
+  "k": 3,
   "target_n": 30,
   "completed_n": 3,
   "current_n": 4,
-  "updated": "2026-11-29T16:16:11Z"
+  "updated": "2026-11-30T05:54:42Z"
  },
  "gdih-3-7": {
   "max_n": 30,
@@ -1615,7 +1615,7 @@
  },
  "gdih-5-5--chur-q": {
   "max_n": 30,
-  "max_j": 2
+  "max_j": 3
  },
  "gdih-5-5--chur": {
   "max_n": 30,
@@ -1623,13 +1623,13 @@
  },
  "gdih-5-5--q": {
   "max_n": 30,
-  "max_j": 2,
+  "max_j": 3,
   "state": "saved",
-  "k": 2,
+  "k": 3,
   "target_n": 30,
   "completed_n": 4,
   "current_n": 5,
-  "updated": "2026-11-29T16:17:14Z"
+  "updated": "2026-11-30T05:55:43Z"
  },
  "gdih-5-5": {
   "max_n": 30,
@@ -1653,11 +1653,11 @@
   "max_n": 30,
   "max_j": 2,
   "state": "saved",
-  "k": 2,
+  "k": 3,
   "target_n": 30,
   "completed_n": 3,
   "current_n": 4,
-  "updated": "2026-11-29T16:18:17Z"
+  "updated": "2026-11-30T05:56:47Z"
  },
  "gdih-5-7": {
   "max_n": 30,
@@ -1680,12 +1680,12 @@
  "gdih-7-7--q": {
   "max_n": 28,
   "max_j": 2,
-  "state": "saved",
-  "k": 2,
+  "state": "running",
+  "k": 3,
   "target_n": 30,
   "completed_n": 3,
   "current_n": 4,
-  "updated": "2026-11-29T16:34:34Z"
+  "updated": "2026-11-30T05:57:36Z"
  },
  "gdih-7-7": {
   "max_n": 30,

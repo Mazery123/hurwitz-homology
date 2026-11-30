@@ -712,12 +712,12 @@
  "affine-19-4--q": {
   "max_n": 30,
   "max_j": 2,
-  "state": "running",
+  "state": "saved",
   "k": 2,
   "target_n": 30,
   "completed_n": 4,
   "current_n": 5,
-  "updated": "2026-11-29T20:55:48Z"
+  "updated": "2026-11-29T20:56:28Z"
  },
  "affine-19-4": {
   "max_n": 30,
@@ -731,7 +731,7 @@
  },
  "affine-19-7--chur-q": {
   "max_n": 30,
-  "max_j": 1
+  "max_j": 2
  },
  "affine-19-7--chur": {
   "max_n": 30,
@@ -739,13 +739,13 @@
  },
  "affine-19-7--q": {
   "max_n": 30,
-  "max_j": 1,
-  "state": "done",
-  "k": 1,
+  "max_j": 2,
+  "state": "saved",
+  "k": 2,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T07:20:26Z"
+  "completed_n": 4,
+  "current_n": 5,
+  "updated": "2026-11-29T20:57:30Z"
  },
  "affine-19-7": {
   "max_n": 30,
@@ -759,7 +759,7 @@
  },
  "affine-19-8--chur-q": {
   "max_n": 30,
-  "max_j": 1
+  "max_j": 2
  },
  "affine-19-8--chur": {
   "max_n": 30,
@@ -767,13 +767,13 @@
  },
  "affine-19-8--q": {
   "max_n": 30,
-  "max_j": 1,
-  "state": "done",
-  "k": 1,
+  "max_j": 2,
+  "state": "running",
+  "k": 2,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-29T07:21:19Z"
+  "completed_n": 4,
+  "current_n": 5,
+  "updated": "2026-11-29T20:57:35Z"
  },
  "affine-19-8": {
   "max_n": 30,

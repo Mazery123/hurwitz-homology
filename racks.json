@@ -1194,5 +1194,16 @@
   "components": 2,
   "speed": "native",
   "family": "custom"
+ },
+ {
+  "id": "custom-96784665d4",
+  "spec": "perm:4:(1,3,2);(0,1):(0,3)(1,2);(0,1);(1,3,2);(0,1,3,2)",
+  "iso": "190f350ce2accaf7",
+  "name": "classes of (0,3)(1,2);(0,1);(1,3,2);(0,1,3,2) in <(1,3,2);(0,1)>",
+  "size": 23,
+  "group_order": 24,
+  "components": 4,
+  "speed": "native",
+  "family": "custom"
  }
 ]

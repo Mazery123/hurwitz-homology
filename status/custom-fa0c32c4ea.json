@@ -6,7 +6,7 @@
   "full"
  ],
  "field": "F31",
- "state": "running",
+ "state": "cancelled",
  "k": 4,
  "target_n": 20,
  "completed_n": 4,
@@ -16,7 +16,7 @@
  "mem_mib": 7448.7,
  "peak_mib": 7448.7,
  "started": "2026-11-29T14:19:53Z",
- "updated": "2026-11-29T14:34:38Z",
+ "updated": "2026-11-29T14:34:48Z",
  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46272131355",
  "attempt": 1,
  "auto_resume": false,

@@ -6,67 +6,143 @@
   "full"
  ],
  "field": "F31",
- "state": "failed",
- "k": 9,
- "target_n": 35,
- "completed_n": 11,
- "current_n": 12,
- "sectors": "1/2",
- "elapsed_s": 8280.1,
- "mem_mib": 10310.0,
- "peak_mib": 10310.0,
- "started": "2026-11-29T14:15:54Z",
- "updated": "2026-11-29T16:33:54Z",
- "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46271743131",
+ "state": "done",
+ "k": 3,
+ "target_n": 30,
+ "completed_n": 30,
+ "current_n": 30,
+ "sectors": "2/2",
+ "elapsed_s": 10.8,
+ "mem_mib": 13.9,
+ "peak_mib": 14.2,
+ "started": "2026-11-30T04:49:38Z",
+ "updated": "2026-11-30T04:49:49Z",
+ "run_url": "",
  "attempt": 1,
  "auto_resume": false,
- "budget_minutes": 330.0,
+ "budget_minutes": 1.0,
  "weights": {
   "1": {
-   "seconds": 0.1,
-   "peak_mib": 14.2
+   "seconds": 0.0,
+   "peak_mib": 6.6
   },
   "2": {
    "seconds": 0.0,
-   "peak_mib": 15.4
+   "peak_mib": 7.9
   },
   "3": {
    "seconds": 0.0,
-   "peak_mib": 15.4
+   "peak_mib": 7.9
   },
   "4": {
-   "seconds": 0.0,
-   "peak_mib": 15.5
+   "seconds": 0.1,
+   "peak_mib": 8.1
   },
   "5": {
    "seconds": 0.0,
-   "peak_mib": 15.5
+   "peak_mib": 8.2
   },
   "6": {
-   "seconds": 0.0,
-   "peak_mib": 16.6
+   "seconds": 0.1,
+   "peak_mib": 10.0
   },
   "7": {
    "seconds": 0.0,
-   "peak_mib": 17.1
+   "peak_mib": 10.1
   },
   "8": {
-   "seconds": 0.3,
-   "peak_mib": 35.6
+   "seconds": 0.0,
+   "peak_mib": 10.7
   },
   "9": {
-   "seconds": 0.5,
-   "peak_mib": 68.6
+   "seconds": 0.0,
+   "peak_mib": 10.7
   },
   "10": {
-   "seconds": 38.4,
-   "peak_mib": 624.0
+   "seconds": 0.0,
+   "peak_mib": 11.9
   },
   "11": {
-   "seconds": 168.3,
-   "peak_mib": 2381.5
+   "seconds": 0.0,
+   "peak_mib": 11.9
+  },
+  "12": {
+   "seconds": 0.0,
+   "peak_mib": 12.9
+  },
+  "13": {
+   "seconds": 0.0,
+   "peak_mib": 12.9
+  },
+  "14": {
+   "seconds": 0.0,
+   "peak_mib": 13.8
+  },
+  "15": {
+   "seconds": 0.0,
+   "peak_mib": 13.8
+  },
+  "16": {
+   "seconds": 0.0,
+   "peak_mib": 13.8
+  },
+  "17": {
+   "seconds": 0.0,
+   "peak_mib": 13.8
+  },
+  "18": {
+   "seconds": 0.0,
+   "peak_mib": 14.1
+  },
+  "19": {
+   "seconds": 0.0,
+   "peak_mib": 14.1
+  },
+  "20": {
+   "seconds": 0.0,
+   "peak_mib": 14.1
+  },
+  "21": {
+   "seconds": 0.0,
+   "peak_mib": 14.1
+  },
+  "22": {
+   "seconds": 0.0,
+   "peak_mib": 14.1
+  },
+  "23": {
+   "seconds": 0.0,
+   "peak_mib": 14.1
+  },
+  "24": {
+   "seconds": 0.0,
+   "peak_mib": 14.1
+  },
+  "25": {
+   "seconds": 0.0,
+   "peak_mib": 14.1
+  },
+  "26": {
+   "seconds": 0.0,
+   "peak_mib": 14.2
+  },
+  "27": {
+   "seconds": 0.0,
+   "peak_mib": 14.2
+  },
+  "28": {
+   "seconds": 0.0,
+   "peak_mib": 14.2
+  },
+  "29": {
+   "seconds": 0.0,
+   "peak_mib": 14.2
+  },
+  "30": {
+   "seconds": 0.0,
+   "peak_mib": 14.2
   }
  },
- "message": "[8268.3s; 10310.0 MiB] PROGRESS n=12/35 component=equivariant sectors_saved=1/2 sector_jobs=1 internal_compute_threads=0 thread_budget=4 CPU=35% weight_elapsed=8060.4s RAM=10.1/11.7 GiB\n  worker=1 sector=0 phase=exact delayed F31 sparse certificate step=ordered pivot commits count=332271/4591 rank=155788 pivot_entries=1053828055 phase_elapsed=137.7s\n[8277.3s; 10310.0 MiB] PARTIAL_SAVED phase=initial boundary outer_rows=332271 panel_rows=0 complete=1 bytes=4216237988 seconds=21.295702 path=/home/runner/work/hurwitz-homology/hurwitz-homology/ckpt/component_3_k9_p31/orbit_work/n12/partial_sector_0/initial_q6_cols218967.panels\n[8277.3s; 10310.0 MiB] STREAM_INITIAL rows=332271 columns=218967 entries=1761484771 reverse_entries=98622866 rank=155788 index_s=19.556840 generate_s=55.237356 reduce_s=7973.196816 seconds=8069.398135\nERROR memory budget reached (max of RSS and macOS footprint when available); resume with fewer threads, a narrower strip, or a larger --memory-gb",
+ "message": "",
  "checkpoints": {}
 }

@@ -6,55 +6,39 @@
   "full"
  ],
  "field": "F31",
- "state": "failed",
- "k": 5,
+ "state": "running",
+ "k": 3,
  "target_n": 30,
- "completed_n": 8,
- "current_n": 9,
+ "completed_n": 4,
+ "current_n": 5,
  "sectors": "1/1",
- "elapsed_s": 1792.9,
- "mem_mib": 12059.8,
- "peak_mib": 12059.8,
- "started": "2026-11-29T17:30:19Z",
- "updated": "2026-11-29T18:00:12Z",
- "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46289815497",
+ "elapsed_s": 3.5,
+ "mem_mib": 15.3,
+ "peak_mib": 15.5,
+ "started": "2026-11-30T04:49:49Z",
+ "updated": "2026-11-30T04:49:53Z",
+ "run_url": "",
  "attempt": 1,
  "auto_resume": false,
- "budget_minutes": 330.0,
+ "budget_minutes": 1.0,
  "weights": {
   "1": {
    "seconds": 0.0,
-   "peak_mib": 17.4
+   "peak_mib": 8.1
   },
   "2": {
    "seconds": 0.0,
-   "peak_mib": 23.8
+   "peak_mib": 12.6
   },
   "3": {
    "seconds": 0.0,
-   "peak_mib": 29.1
+   "peak_mib": 14.0
   },
   "4": {
-   "seconds": 0.0,
-   "peak_mib": 29.1
-  },
-  "5": {
    "seconds": 0.1,
-   "peak_mib": 35.6
-  },
-  "6": {
-   "seconds": 0.8,
-   "peak_mib": 71.2
-  },
-  "7": {
-   "seconds": 38.3,
-   "peak_mib": 883.1
-  },
-  "8": {
-   "seconds": 1575.6,
-   "peak_mib": 6522.0
+   "peak_mib": 15.5
   }
  },
- "message": "  worker=3 sector=5 phase=product-quotient chain differential count=109568/110147 phase_elapsed=169.9s\n  worker=4 sector=10 phase=product-quotient chain differential count=107520/108502 phase_elapsed=170.0s\n[1790.8s; 11996.7 MiB] PARTIAL_SAVING phase=initial boundary rank=38765 pivot_entries=18069187 estimated_bytes=75614380\n[1791.0s; 12059.8 MiB] PARTIAL_SAVED phase=initial boundary outer_rows=172032 panel_rows=8 complete=0 bytes=72502086 seconds=0.132361 path=/home/runner/work/hurwitz-homology/hurwitz-homology/ckpt/component_4_k5_p31/orbit_work/n9/partial_sector_1/initial_q45_cols218528.panels\nERROR memory budget reached (max of RSS and macOS footprint when available); resume with fewer threads, a narrower strip, or a larger --memory-gb",
+ "message": "",
  "checkpoints": {}
 }

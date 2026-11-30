@@ -1,6 +1,7 @@
-# Export non-abelian SmallGroups of order <= MAXORDER (skipping orders with more than MAXCOUNT groups)
-# as small-degree permutation groups.  Run: gap -q scripts/export_smallgroups.g  (writes ./smallgroups.tsv)
+# Export SmallGroups of order <= MAXORDER as small-degree permutation groups: all abelian groups, and the
+# non-abelian ones for orders with at most MAXCOUNT groups.  Run: gap -q scripts/export_smallgroups.g  (writes ./smallgroups.tsv)
 # Each line: order <TAB> index <TAB> StructureDescription <TAB> degree <TAB> generators (0-based cycles, ';'-separated)
+#            [<TAB> primary decomposition, abelian groups only]
 MAXORDER := 200;; MAXCOUNT := 300;;
 OUT := OutputTextFile("smallgroups.tsv", false);;
 SetPrintFormattingStatus(OUT, false);
@@ -15,6 +16,16 @@ Cyc0 := function(p, deg)
   return s;
 end;;
 for n in [2..MAXORDER] do
+  for G in AllSmallGroups(n, IsAbelian, true) do
+    inv := AbelianInvariants(G);; deg := 0;; gens := [];;
+    for q in inv do
+      Add(gens, Concatenation("(", JoinStringsWithSeparator(List([deg..deg + q - 1], String), ","), ")"));
+      deg := deg + q;
+    od;
+    PrintTo(OUT, n, "\t", IdGroup(G)[2], "\t", StructureDescription(G), "\t", deg, "\t",
+          JoinStringsWithSeparator(gens, ";"), "\t",
+          JoinStringsWithSeparator(List(inv, q -> Concatenation("C", String(q))), " x "), "\n");
+  od;
   if NumberSmallGroups(n) <= MAXCOUNT then
     for i in [1..NumberSmallGroups(n)] do
       G := SmallGroup(n, i);

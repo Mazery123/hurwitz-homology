@@ -57,6 +57,9 @@ button.secondary{background:#fff;color:var(--acc)}
 #addrack .scroll.short{max-height:150px}
 #addrack .row{margin:6px 0}
 #ar-sglist tr{cursor:pointer}
+#addrack h4{margin:12px 0 2px;font-size:14px}
+#ar-sglist tr.best{background:#eef3ff}
+#ar-gspec{border:none;background:transparent;color:#7a8190}
 #ar-sglist tr:hover{background:#f3f5fa}
 #ar-fparams input{width:4em}
 #addrack table{border-collapse:collapse;font-size:13px}

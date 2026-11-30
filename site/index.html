@@ -93,23 +93,31 @@
     <span class="tabs"><button type="button" class="tab" data-tab="group">Group + classes</button><button type="button" class="tab" data-tab="library">Quandle library</button><button type="button" class="tab" data-tab="table">Rack table</button><button type="button" class="tab" data-tab="spec">Spec</button></span>
     <button type="button" id="ar-close" class="secondary" aria-label="Close add rack">✕</button></div>
   <div class="pane" id="ar-group">
-    <p class="meta">A union of conjugacy classes of a permutation group (points 0-based, generators separated by ';').</p>
-    <p class="row"><b>Family</b> <select id="ar-fam"></select> <span id="ar-fparams"></span></p>
-    <p class="row"><b>Small group</b> <input id="ar-sgq" placeholder="order or name, e.g. 24, SL(2,3), C3 : C8" style="width:20em">
-      <span class="meta">non-abelian groups of order ≤ 200 (GAP SmallGroups)</span></p>
+    <p class="meta">The rack is a union of conjugacy classes of a group: choose the group, tick classes, open.</p>
+    <h4>1. Group</h4>
+    <p class="row"><input id="ar-gq" placeholder="search, e.g. S5, D7, C3 x C5 x C7, SL(2,3), PSL(2,7), M11, 24" style="width:26em" autocomplete="off">
+      <span class="meta">names, products (x), or an order</span></p>
     <div class="scroll short"><table id="ar-sglist"></table></div>
-    <p class="row"><b>Group</b> <span id="ar-gname" class="meta"></span> degree <input id="ar-deg" type="number" min="2" max="255" value="4" style="width:4em">
-    generators <input id="ar-gens" value="(0,1);(0,1,2,3)" style="width:22em">
+    <p class="row meta">or build from a family: <select id="ar-fam"></select> <span id="ar-fparams"></span></p>
+    <p class="row"><b>Chosen:</b> <span id="ar-gname"></span> <span id="ar-gorder" class="meta"></span>
+      <button type="button" id="ar-times" class="secondary" title="Multiply the chosen group by another one (direct product)">× another group</button>
+      <span id="ar-pending" class="meta"></span></p>
+    <details id="ar-adv"><summary class="meta">permutation generators (advanced)</summary>
+      <p class="row">degree <input id="ar-deg" type="number" min="2" max="255" value="4" style="width:4em">
+      generators <input id="ar-gens" value="(0,1);(0,1,2,3)" style="width:24em"> <span class="meta">points 0..degree−1, ';' between generators</span></p></details>
+    <h4>2. Conjugacy classes</h4>
     <p id="ar-gmsg" class="meta"></p><div class="scroll"><table id="ar-classes"></table></div>
-    <p><input id="ar-gspec" readonly style="width:30em"> <span id="ar-gsize" class="meta"></span> <button type="button" id="ar-gopen" disabled>Open</button></p>
-    <p id="ar-grack" class="meta"></p>
+    <h4>3. Rack</h4>
+    <p id="ar-grack" class="meta">tick at least one class</p>
+    <p><button type="button" id="ar-gopen" disabled>Open</button> <span id="ar-gsize" class="meta"></span>
+      <input id="ar-gspec" readonly style="width:26em" class="meta" title="spec of this rack (usable in the CLI)"></p>
   </div>
   <div class="pane" id="ar-library" hidden>
-    <p class="meta">Connected quandles of order ≤ 47 from Vendramin's RIG library (connected quandles are faithful, so all are supported).</p>
+    <p class="meta">Connected quandles of order ≤ 47 from Vendramin's RIG library. The few non-faithful ones support Hur only.</p>
     <input id="ar-lq" placeholder="search names, e.g. D5, S4, affine, C3 x C3, A5" style="width:22em"> order <select id="ar-lorder"></select><div class="scroll"><table id="ar-lib"></table></div>
   </div>
   <div class="pane" id="ar-table" hidden>
-    <p class="meta">Rows x, columns y, entry x^y, on 0..m-1. Faithful quandles only.</p>
+    <p class="meta">Rows x, columns y, entry x^y, on 0..m-1. Any rack; non-faithful racks support Hur only.</p>
     <textarea id="ar-tabletext" rows="8" cols="50" placeholder="0 2 1&#10;2 1 0&#10;1 0 2"></textarea>
     <p><button type="button" id="ar-topen">Check and open</button> <span id="ar-tmsg" class="meta"></span></p>
   </div>

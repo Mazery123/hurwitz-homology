@@ -88,7 +88,13 @@
   }
   let timer = null;
   const later = f => { clearTimeout(timer); timer = setTimeout(f, 300); };
+  let pending = null;   // first factor of a direct product being built with "× another group"
   function loadGroup(name, deg, gens) {
+    if (pending) {
+      const first = pending; pending = null; $("#ar-pending").textContent = "";
+      if (first.deg + deg > 255) { $("#ar-gmsg").textContent = `the product needs degree ${first.deg + deg} > 255`; return; }
+      [name, deg, gens] = productOf([[first.name, first.deg, first.gens], [name, deg, gens]]);
+    }
     $("#ar-gname").textContent = name; $("#ar-deg").value = deg; $("#ar-gens").value = gens; computeClasses();
   }
   function buildFamily() {
@@ -99,17 +105,76 @@
       loadGroup(name || fam.replace(/(?<![A-Za-z])([nmkpa])(?![A-Za-z])/g, v => vals[params.indexOf(v)] ?? v), deg, gens);
     } catch (e) { $("#ar-gmsg").textContent = e.message; }
   }
-  let smallGroups = null;
-  async function searchSmallGroups() {
-    if (!smallGroups) smallGroups = await fetch("smallgroups.json").then(r => r.json()).catch(() => []);
-    const q = $("#ar-sgq").value.trim(), qn = q.toLowerCase().replace(/\s/g, "");
-    const hits = !q ? [] : /^\d+$/.test(q) ? smallGroups.filter(g => g.o === +q)
-      : smallGroups.filter(g => g.d.toLowerCase().replace(/\s/g, "").includes(qn));
-    $("#ar-sglist").innerHTML = hits.slice(0, 200).map((g, j) =>
-      `<tr data-j="${smallGroups.indexOf(g)}"><td>SmallGroup(${g.o},${g.i})</td><td>${esc(g.d)}</td><td class="meta">degree ${g.n}</td></tr>`).join("") +
-      (hits.length > 200 ? `<tr><td colspan="3" class="meta">${hits.length - 200} more; refine the search</td></tr>` : "") +
-      (q && !hits.length ? `<tr><td class="meta">no match</td></tr>` : "");
+  // Direct product of [name, degree, generators] factors, acting on disjoint blocks of points.
+  function productOf(factors) {
+    let off = 0; const gens = [];
+    for (const [, d, g] of factors) {
+      for (const x of g.split(";").map(t => t.trim()).filter(Boolean))
+        gens.push(x.replace(/\d+/g, v => String(+v + off)));
+      off += d;
+    }
+    const wrap = n => / [x×:.] /.test(n) ? `(${n})` : n;
+    return [factors.map(f => wrap(f[0])).join(" × "), off, gens.filter(x => x !== "()").join(";")];
   }
+  const norm = t => t.toLowerCase().replace(/[\s_]/g, "").replace(/×/g, "x");
+  // One group from a name such as S5, A_6, D7, C12, Q8, AGL(1,7), PSL(2,11), GL(2,3), M11, or a SmallGroups name.
+  function namedGroup(text) {
+    const t = norm(text);
+    let m;
+    const fam = (k, args, label) => { const [deg, gens, name] = FAMILIES[k][1](args); return [label || name, deg, gens]; };
+    try {
+      if ((m = t.match(/^(?:s|sym)\(?(\d+)\)?$/))) return fam("S_n", [+m[1]], `S_${m[1]}`);
+      if ((m = t.match(/^(?:a|alt)\(?(\d+)\)?$/))) return fam("A_n", [+m[1]], `A_${m[1]}`);
+      if ((m = t.match(/^(?:c|z|z\/)(\d+)$/))) return fam("C_n", [+m[1]], `C_${m[1]}`);
+      if ((m = t.match(/^d\(?(\d+)\)?$/))) return fam("D_n (n-gon)", [+m[1]], `D_${m[1]} (${m[1]}-gon)`);
+      if ((m = t.match(/^agl\(1,(\d+)\)$/))) return fam("AGL(1,p)", [+m[1]], `AGL(1,${m[1]})`);
+      if ((m = t.match(/^(psl|pgl|gl|sl)\((\d+),(\d+)\)$/))) {
+        const [, k, n, q] = m, K = k.toUpperCase();
+        if (k.startsWith("p")) { if (n !== "2") return null; return fam(`${K}(2,p)`, [+q], `${K}(2,${q})`); }
+        if (!isPrime(+q) || (+q) ** (+n) - 1 > 255) return null;
+        return fam(`${K}(n,p)`, [+n, +q], `${K}(${n},${q})`);
+      }
+      if (t === "m11") return fam("M11 (Mathieu)", [], "M11");
+      if (t === "m12") return ["M12", 12, "(0,1,2,3,4,5,6,7,8,9,10);(2,6,10,7)(3,9,4,5);(0,11)(1,10)(2,5)(3,7)(4,8)(6,9)"];
+    } catch (e) { return null; }
+    const g = (smallGroups || []).find(g => norm(g.d) === t || (g.a && norm(g.a) === t));
+    return g ? [g.d, g.n, g.g] : null;
+  }
+  // Split "A x B x C" at top level (not inside parentheses).
+  function factorsOf(text) {
+    const out = []; let depth = 0, cur = "";
+    for (const ch of text) {
+      if (ch === "(") depth++; if (ch === ")") depth--;
+      if (!depth && (ch === "×" || ch === "x" || ch === "X") && /\s$|\d$|\)$/.test(cur) ) { out.push(cur); cur = ""; continue; }
+      cur += ch;
+    }
+    out.push(cur);
+    return out.map(f => f.trim()).filter(Boolean);
+  }
+  let smallGroups = null, gHits = [];
+  async function searchGroups() {
+    if (!smallGroups) smallGroups = await fetch("smallgroups.json").then(r => r.json()).catch(() => []);
+    const q = $("#ar-gq").value.trim(), qn = norm(q);
+    gHits = [];
+    if (q) {
+      const fs = factorsOf(q), parsed = fs.map(namedGroup);
+      if (parsed.every(Boolean) && fs.length > 1) {
+        const [name, deg, gens] = productOf(parsed);
+        if (deg <= 255) gHits.push({name, deg, gens, note: "direct product"});
+      } else if (fs.length === 1 && parsed[0] && (/^d\(?\d/.test(qn) || !smallGroups.some(g => norm(g.d) === qn || (g.a && norm(g.a) === qn))))
+        gHits.push({name: parsed[0][0], deg: parsed[0][1], gens: parsed[0][2], note: "family"});
+      for (const h of gHits) try { h.order = groupOrderOf(h.gens.split(";").filter(Boolean).map(x => parsePerm(x, h.deg)), h.deg); } catch (e) {}
+      const sg = /^\d+$/.test(q) ? smallGroups.filter(g => g.o === +q)
+        : smallGroups.filter(g => norm(g.d).includes(qn) || (g.a && norm(g.a).includes(qn)))
+            .sort((x, y) => (norm(y.d) === qn || norm(y.a || "") === qn) - (norm(x.d) === qn || norm(x.a || "") === qn) || x.o - y.o);
+      for (const g of sg) gHits.push({name: g.d, deg: g.n, gens: g.g, note: `SmallGroup(${g.o},${g.i})${g.a && g.a !== g.d ? ` = ${g.a}` : ""}`, order: g.o});
+    }
+    $("#ar-sglist").innerHTML = gHits.slice(0, 200).map((h, j) =>
+      `<tr data-j="${j}"${j ? "" : ` class="best"`}><td>${esc(h.name)}</td><td class="meta">${h.order ? `order ${h.order}` : ""}</td><td class="meta">${esc(h.note)}</td></tr>`).join("") +
+      (gHits.length > 200 ? `<tr><td colspan="3" class="meta">${gHits.length - 200} more; refine the search</td></tr>` : "") +
+      (q && !gHits.length ? `<tr><td class="meta">no match: try a name like S5, D7, C3 x C5, PSL(2,7), or an order ≤ 200</td></tr>` : "");
+  }
+  function pickHit(j) { const h = gHits[j]; if (h) loadGroup(h.name, h.deg, h.gens); }
 
   let classes = [], groupOrder = 0, library = null;
   // |<gens>| by Schreier-Sims (no enumeration); permutations compose as pmul(a, b) = "a then b".
@@ -131,7 +196,7 @@
     return levels.reduce((n, L) => n * L.t.size, 1);
   }
   function computeClasses() {
-    const msg = $("#ar-gmsg"); msg.textContent = ""; $("#ar-classes").innerHTML = ""; classes = [];
+    const msg = $("#ar-gmsg"); msg.textContent = ""; $("#ar-gorder").textContent = ""; $("#ar-classes").innerHTML = ""; classes = [];
     try {
       const deg = +$("#ar-deg").value;
       if (!(deg >= 2 && deg <= 255)) throw new Error("degree must be 2..255");
@@ -168,7 +233,7 @@
         classes.push({rep: x, size: cls.length, order: order(x)});
       }
       classes.sort((a, b) => a.order - b.order || a.size - b.size);
-      groupOrder = total;
+      groupOrder = total; $("#ar-gorder").textContent = `order ${total}`;
       msg.textContent = large
         ? `|G| = ${total}: too large to list every class, so these are the classes (of size ≤ ${CLASS_LIMIT}) of generators, their products, random elements and their powers${skipped ? `; ${skipped} larger classes hidden` : ""}. Tick one or more to build the rack`
         : `|G| = ${total}, ${classes.length} non-trivial classes; tick one or more to build the rack`;
@@ -183,6 +248,8 @@
   // Descriptive name of a class from its representative (family-aware for D_n and AGL(1,p)).
   function classLabel(rep, deg) {
     const g = $("#ar-gname").textContent;
+    if (classes.find(c => c.rep === rep)?.size === 1) return "central element (trivial rack)";
+    if (g.includes("×")) return cycleType(rep, deg);
     if (g.startsWith("D_")) {
       const sh = rep[0];
       return rep.every((v, i) => v === (i + sh) % deg) ? `rotations by ±${Math.min(sh, deg - sh)}` : "reflections";
@@ -191,6 +258,9 @@
       const m = (rep[1] - rep[0] + deg) % deg, size = classes.find(c => c.rep === rep)?.size;
       return m === 1 ? "translations" : `x ↦ ${m}x + b` + (size === deg ? `, ≅ Aff(Z/${deg}, ${m}) (affine:${deg}:${m})` : "");
     }
+    return cycleType(rep, deg);
+  }
+  function cycleType(rep, deg) {
     const lens = []; const seen = [];
     for (let s = 0; s < deg; s++) { if (seen[s]) continue; let l = 0; for (let x = s; !seen[x]; x = rep[x]) { seen[x] = 1; l++; } if (l > 1) lens.push(l); }
     lens.sort((a, b) => b - a);
@@ -228,7 +298,7 @@
     $("#ar-gspec").value = picked.length ? `perm:${$("#ar-deg").value}:${gens}:${picked.map(c => cycles(c.rep)).join(";")}` : "";
     $("#ar-gsize").textContent = picked.length ? `|X| = ${picked.reduce((s, c) => s + c.size, 0)}` : "";
     $("#ar-gopen").disabled = !picked.length;
-    $("#ar-grack").textContent = picked.length ? describeRack($("#ar-gspec").value) : "";
+    $("#ar-grack").textContent = picked.length ? describeRack($("#ar-gspec").value) : "tick at least one class";
   }
   // Summary of a generated rack: components, and the catalogue rack it is isomorphic to (if any).
   function describeRack(spec) {
@@ -243,7 +313,7 @@
       const list = typeof racks !== "undefined" ? racks : [];
       const twin = list.find(r => !r.same_as && r.size === m && r.rack_table &&
         findIso(t, r.rack_table.split(";").map(row => row.split(" ").map(Number))));
-      const head = `rack: ${m} elements, ${nc} component${nc > 1 ? "s" : ""}`;
+      const head = `rack: ${m} element${m > 1 ? "s" : ""}, ${nc} component${nc > 1 ? "s" : ""}`;
       if (twin) return `${head}; isomorphic to catalogue rack ${twin.name}, which Open shows`;
       if (groupOrder > MAX_GROUP) return `${head}; |G| = ${groupOrder} exceeds the solver's maximum of ${MAX_GROUP}, so it opens but cannot be run`;
       return `${head}; new rack, Open shows it and lets you run it`;
@@ -359,9 +429,12 @@
     showFamilyParams();
     $("#ar-fparams").oninput = () => later(buildFamily);
     $("#ar-deg").oninput = $("#ar-gens").oninput = () => { $("#ar-gname").textContent = "custom"; later(computeClasses); };
-    $("#ar-sgq").oninput = searchSmallGroups;
-    $("#ar-sglist").onclick = e => { const tr = e.target.closest("tr[data-j]"); if (!tr) return;
-      const g = smallGroups[+tr.dataset.j]; loadGroup(`SmallGroup(${g.o},${g.i}) = ${g.d}`, g.n, g.g); };
+    $("#ar-gq").oninput = () => later(searchGroups);
+    $("#ar-gq").onkeydown = async e => { if (e.key === "Enter") { await searchGroups(); pickHit(0); } };
+    $("#ar-sglist").onclick = e => { const tr = e.target.closest("tr[data-j]"); if (tr) pickHit(+tr.dataset.j); };
+    $("#ar-times").onclick = () => {
+      pending = {name: $("#ar-gname").textContent, deg: +$("#ar-deg").value, gens: $("#ar-gens").value};
+      $("#ar-pending").textContent = `now choose the second factor: ${pending.name} × ?`; $("#ar-gq").value = ""; $("#ar-gq").focus(); searchGroups(); };
     $("#ar-gopen").onclick = () => { if ($("#ar-gspec").value) open($("#ar-gspec").value); };
     $("#ar-lorder").onchange = loadLibrary;
     $("#ar-lq").oninput = () => later(loadLibrary);

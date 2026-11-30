@@ -1,5 +1,239 @@
 [
  {
+  "rack": "dihedral-8",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 5,
+  "state": "saved",
+  "started": "2026-11-30T05:46:14Z",
+  "updated": "2026-11-30T05:47:16Z",
+  "elapsed_s": 61.7,
+  "peak_mib": 3492.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-7",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-30T05:45:34Z",
+  "updated": "2026-11-30T05:46:14Z",
+  "elapsed_s": 39.5,
+  "peak_mib": 986.8,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-6",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 10,
+  "state": "saved",
+  "started": "2026-11-30T05:44:32Z",
+  "updated": "2026-11-30T05:45:34Z",
+  "elapsed_s": 62.1,
+  "peak_mib": 1728.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-5",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-30T05:44:21Z",
+  "updated": "2026-11-30T05:44:32Z",
+  "elapsed_s": 10.2,
+  "peak_mib": 145.7,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-4",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-30T05:43:39Z",
+  "updated": "2026-11-30T05:44:21Z",
+  "elapsed_s": 42.4,
+  "peak_mib": 723.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-7",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 3,
+  "state": "saved",
+  "started": "2026-11-30T05:42:27Z",
+  "updated": "2026-11-30T05:43:38Z",
+  "elapsed_s": 71.3,
+  "peak_mib": 357.0,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-6",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 5,
+  "state": "saved",
+  "started": "2026-11-30T05:41:26Z",
+  "updated": "2026-11-30T05:42:27Z",
+  "elapsed_s": 60.3,
+  "peak_mib": 1249.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-5",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 6,
+  "state": "saved",
+  "started": "2026-11-30T05:40:20Z",
+  "updated": "2026-11-30T05:41:26Z",
+  "elapsed_s": 66.5,
+  "peak_mib": 3300.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-4",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 21,
+  "state": "saved",
+  "started": "2026-11-30T05:39:19Z",
+  "updated": "2026-11-30T05:40:19Z",
+  "elapsed_s": 60.2,
+  "peak_mib": 805.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "sym-3",
+  "field": "Q",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-30T05:39:11Z",
+  "updated": "2026-11-30T05:39:19Z",
+  "elapsed_s": 7.4,
+  "peak_mib": 19.9,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "perm-4-0-1-1-2-2-3-0-1-0-1-2-3",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 5,
+  "state": "saved",
+  "started": "2026-11-30T05:38:05Z",
+  "updated": "2026-11-30T05:39:07Z",
+  "elapsed_s": 62.4,
+  "peak_mib": 2274.9,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "perm-4-0-1-2-3-0-1-0-1-2-3",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-30T05:37:50Z",
+  "updated": "2026-11-30T05:38:05Z",
+  "elapsed_s": 14.8,
+  "peak_mib": 105.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "trivial-4",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 19,
+  "state": "saved",
+  "started": "2026-11-30T05:36:47Z",
+  "updated": "2026-11-30T05:37:49Z",
+  "elapsed_s": 61.8,
+  "peak_mib": 885.5,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
   "rack": "trivial-3",
   "field": "F31",
   "spaces": [

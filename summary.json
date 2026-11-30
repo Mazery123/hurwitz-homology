@@ -1180,12 +1180,12 @@
  "custom-96784665d4": {
   "max_n": 8,
   "max_j": 2,
-  "state": "running",
+  "state": "saved",
   "k": 2,
   "target_n": 20,
   "completed_n": 8,
   "current_n": 9,
-  "updated": "2026-11-30T05:50:23Z"
+  "updated": "2026-11-30T05:51:04Z"
  },
  "custom-c7974b2b0b": {
   "max_n": 8,

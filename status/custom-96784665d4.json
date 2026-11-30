@@ -6,17 +6,17 @@
   "full"
  ],
  "field": "F31",
- "state": "running",
+ "state": "saved",
  "k": 2,
  "target_n": 20,
  "completed_n": 8,
  "current_n": 9,
  "sectors": "10/20",
- "elapsed_s": 3562.6,
- "mem_mib": 7618.4,
+ "elapsed_s": 3603.3,
+ "mem_mib": 4517.2,
  "peak_mib": 8578.5,
  "started": "2026-11-30T04:51:00Z",
- "updated": "2026-11-30T05:50:23Z",
+ "updated": "2026-11-30T05:51:04Z",
  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46355665130",
  "attempt": 1,
  "auto_resume": false,
@@ -55,6 +55,6 @@
    "peak_mib": 5454.7
   }
  },
- "message": "pass 1/2: Hur",
+ "message": "time budget of 60 min reached; checkpoint saved",
  "checkpoints": {}
 }

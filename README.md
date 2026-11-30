@@ -140,7 +140,12 @@ instances, **generic** for rack-file runs) and any custom rack spec.
   (CHur needs a group containing the rack), no symmetry reduction.
 * **Multidegrees:** for racks with several components, "Hur by (n_1,…,n_k)" splits Hur by the number
   of letters from each component (`--multigrade` on the CLI; issue `grading: multi`; Actions field
-  `mg/F31` or `mg/Q`; data files `<id>--mg.json`, `<id>--mg-q.json`).
+  `mg/F31` or `mg/Q`; data files `<id>--mg.json`, `<id>--mg-q.json`).  Ordinary site runs on
+  non-catalogue racks fill this table too: their Hur pass is the multigraded one (per-n totals are
+  the Hur row), as long as the grading group keeps the dense table and the multidegree table has
+  caught up with the Hur table.  Catalogue racks get Hur and CHur from one tuned pass, so for them
+  multidegrees stay a separate run.  Rack files use every rack automorphism that extends to the
+  grading group as a symmetry (not only inner ones), like the tuned catalogue families.
 * **Limits:** runs requested by anyone other than the owner, members and collaborators are capped
   by `.github/compute-limits.json`: at most 60 min per job, 120 min per person per 7 days, 1440 min
   per day for all such users together, and one active job per person.  Every job records its

@@ -34,3 +34,15 @@ def test_status_merge_prefers_newer_final_state():
     cancelled = json.dumps({"state": "cancelled", "updated": "2026-01-01T00:05:00Z"})
     assert json.loads(_merge_file("status/r.json", running, cancelled))["state"] == "cancelled"
     assert json.loads(_merge_file("status/r.json", cancelled, running))["state"] == "cancelled"
+
+
+def test_multigrade_rides_along_with_hur_only_when_caught_up(tmp_path):
+    from hurwitz_homology.site_runner import multigrade_with_hur, save_json
+    entry = {"id": "dihedral-6", "spec": "dihedral:6", "components": 2}
+    assert multigrade_with_hur(entry, tmp_path, "F31", 12)
+    assert not multigrade_with_hur({**entry, "components": 1, "spec": "dihedral:5"}, tmp_path, "F31", 12)
+    save_json(tmp_path / "tables" / "dihedral-6.json", {"rows": {"10": [1]}})
+    save_json(tmp_path / "tables" / "dihedral-6--mg.json", {"rows": {"5": [1]}})
+    assert not multigrade_with_hur(entry, tmp_path, "F31", 12)
+    save_json(tmp_path / "tables" / "dihedral-6--mg.json", {"rows": {"10": [1]}})
+    assert multigrade_with_hur(entry, tmp_path, "F31", 12)

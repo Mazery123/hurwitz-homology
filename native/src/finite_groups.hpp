@@ -269,6 +269,48 @@ struct Component {
 struct Instance {
  Group ambient;vector<Subgroup>subgroups;vector<Component>components;uint32_t main_component=0;uint64_t digest=1469598103934665603ull;
  void build_large();
+ // Rack files: add the automorphisms of the grading group that permute the letters,
+ // beyond inner conjugation (the tuned catalogue families use their normalizers the
+ // same way). Exhaustive search over images of a generating set of letters; if it or
+ // the result gets too large, only inner symmetries are kept.
+ void add_outer(Component&c,map<Elements,uint32_t>&actions){
+  const auto&L=ambient.letters;const uint32_t N=ambient.order,A=L.size();const size_t inner=c.automorphisms.size();
+  if(A<2||inner>=2048)return;
+  unordered_map<uint32_t,uint32_t>orders;
+  auto ord=[&](uint32_t g){auto it=orders.find(g);if(it!=orders.end())return it->second;uint32_t x=g,k=1;while(x!=0&&k<=N){x=ambient.mul(x,g);k++;}return orders[g]=k;};
+  vector<uint32_t>fixing(A);for(uint32_t a=0;a<A;a++)for(uint32_t b=0;b<A;b++)fixing[a]+=ambient.conjugate(L[b],L[a])==L[a];
+  Elements gens;Elements closure{0};
+  for(uint32_t a=0;a<A&&closure.size()<N;a++)if(!binary_search(closure.begin(),closure.end(),L[a])){gens.push_back(a);Elements e;for(auto x:gens)e.push_back(L[x]);closure=generated(ambient,e);}
+  const size_t r=gens.size();vector<uint32_t>img(r);vector<uint8_t>used(A);uint64_t nodes=0,leaves=0;bool aborted=false;
+  vector<uint32_t>phi(N),queue;vector<uint8_t>hit(N);
+  function<void(size_t)>search=[&](size_t i){
+   if(aborted)return;if(++nodes>2000000){aborted=true;return;}
+   if(i==r){
+    if(++leaves>100000){aborted=true;return;}
+    fill(phi.begin(),phi.end(),UINT32_MAX);fill(hit.begin(),hit.end(),0);phi[0]=0;hit[0]=1;queue.assign(1,0);
+    for(size_t q=0;q<queue.size();q++){auto h=queue[q];for(size_t j=0;j<r;j++){auto x=ambient.mul(h,L[gens[j]]),y=ambient.mul(phi[h],L[img[j]]);
+     if(phi[x]==UINT32_MAX){if(hit[y])return;phi[x]=y;hit[y]=1;queue.push_back(x);}else if(phi[x]!=y)return;}}
+    if(queue.size()!=N)return;
+    Elements sectors(c.members.size()),action;
+    for(uint32_t i2=0;i2<c.members.size();i2++)sectors[i2]=c.parent_to_local[phi[c.members[i2]]];
+    for(auto a:c.letters){auto b=lower_bound(c.letters.begin(),c.letters.end(),sectors[a]);if(b==c.letters.end()||*b!=sectors[a])return;action.push_back(b-c.letters.begin());}
+    if(!actions.count(action)){actions[action]=c.automorphisms.size();c.automorphisms.push_back(move(action));c.sector_automorphisms.push_back(move(sectors));if(c.automorphisms.size()>2048)aborted=true;}
+    return;
+   }
+   auto g=gens[i];
+   for(uint32_t b=0;b<A;b++){
+    if(used[b]||ord(L[b])!=ord(L[g])||fixing[b]!=fixing[g])continue;
+    bool ok=true;for(size_t j=0;j<i&&ok;j++)ok=ord(ambient.mul(L[gens[j]],L[g]))==ord(ambient.mul(L[img[j]],L[b]));
+    if(!ok)continue;used[b]=1;img[i]=b;search(i+1);used[b]=0;if(aborted)return;
+   }
+  };
+  search(0);
+  if(aborted){
+   for(size_t i=inner;i<c.automorphisms.size();i++)actions.erase(c.automorphisms[i]);
+   c.automorphisms.resize(inner);c.sector_automorphisms.resize(inner);return;
+  }
+  if(c.automorphisms.size()>inner){digest^=0x6f75746572ull+c.automorphisms.size();digest*=1099511628211ull;}
+ }
  explicit Instance(const string&name):ambient(build(name)){
   if(ambient.table.empty()){build_large();return;}
   for(auto value:ambient.table){digest^=value;digest*=1099511628211ull;}for(auto value:ambient.letters){digest^=value;digest*=1099511628211ull;}
@@ -306,6 +348,7 @@ struct Instance {
      Elements action;for(auto a:c.letters){auto b=lower_bound(c.letters.begin(),c.letters.end(),sectors[a]);if(b==c.letters.end()||*b!=sectors[a])throw runtime_error("normalizer left selected class intersection");action.push_back(b-c.letters.begin());}
      if(!actions.count(action)){actions[action]=c.automorphisms.size();c.automorphisms.push_back(move(action));c.sector_automorphisms.push_back(move(sectors));}
     }
+    if(ambient.rack_table.empty()&&!ambient.file_letters.empty()&&size==ambient.order)add_outer(c,actions);
     components.push_back(move(c));
    }else id=found->second;
    h.component=id;h.to_component.assign(ambient.order,UINT32_MAX);auto&c=components[id];for(auto a:h.members)h.to_component.set(a,c.parent_to_local[ambient.conjugate(transporter,a)]);c.coefficient+=h.mobius;

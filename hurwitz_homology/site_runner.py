@@ -112,6 +112,11 @@ def multigrade_args(entry: Dict, checkpoint_dir: Path, n: int) -> List[str]:
         m = 0
     if m <= n:
         m = n + 1
+        # Some room so later runs with larger n resume (the sectors reached are the same), while
+        # the grading group, whose table is built up front, grows by at most 2x.
+        cap = min(native.TABLE_GROUP, 2 * native.graded_order(r, n))
+        while m < 64 and native.graded_order(r, m) <= cap:
+            m += 1
     if native.graded_order(r, m - 1) > native.MAX_GROUP:
         raise ValueError(f"grading group |G|*{m}^{r.num_colors} is too large; lower n")
     mfile.write_text(str(m))
@@ -119,6 +124,25 @@ def multigrade_args(entry: Dict, checkpoint_dir: Path, n: int) -> List[str]:
     native.write_rack_file(r, str(path), m - 1)
     comp.write_text(" ".join(map(str, r.color)) + "\n")
     return ["--instance", "file:" + str(path.resolve()), "--multigrade", str(comp.resolve())]
+
+
+def multigrade_with_hur(entry: Dict, data: Path, field: str, n: int) -> bool:
+    """Whether the Hur pass of an ordinary run can also record multidegrees at no extra cost.
+
+    Needs several components, a grading group small enough for the dense table (which keeps
+    the symmetry reduction), and a multidegree table that has caught up with the Hur table
+    (otherwise Hur would restart from n = 1 instead of resuming its checkpoint)."""
+    if entry.get("components", 1) < 2 or not entry.get("spec"):
+        return False
+    try:
+        r = rack_from_spec(entry["spec"])
+    except ValueError:
+        return False
+    if native.graded_order(r, n) > native.TABLE_GROUP:
+        return False
+    top = lambda sp: max(map(int, load_json(data / "tables" / f"{variant_key(entry['id'], sp, field)}.json",
+                                            {}).get("rows", {}) or [0]))
+    return top("multi") >= top("whole")
 
 
 def read_multigrade(checkpoint_dir: Path, k: int) -> Dict[str, Dict[str, List[int]]]:
@@ -293,6 +317,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 1
     if multi:
         spaces = ["multi"]
+    # Generic racks already run Hur and CHur as separate passes, so a multigraded Hur pass costs
+    # about the same; catalogue racks get both from one tuned pass, so multidegrees stay separate.
+    with_mg = (not multi and not churable and "whole" in spaces
+               and multigrade_with_hur(entry, data, a.field, a.n))
     rid = variant_key(entry["id"], spaces[0] if len(spaces) == 1 else "whole", a.field)
     status_path = data / "status" / f"{rid}.json"
     tables = {}
@@ -301,6 +329,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         tables[sp] = (data / "tables" / f"{key}.json",
                       load_json(data / "tables" / f"{key}.json",
                                 {"id": key, "rack": entry["id"], "space": sp, "field": a.field, "rows": {}}))
+    if with_mg:
+        key = variant_key(entry["id"], "multi", a.field)
+        tables["multi"] = (data / "tables" / f"{key}.json",
+                           load_json(data / "tables" / f"{key}.json",
+                                     {"id": key, "rack": entry["id"], "space": "multi", "field": a.field, "rows": {}}))
     status = {"id": rid, "rack": entry["id"], "spaces": spaces, "field": a.field, "state": "running", "k": a.k, "target_n": a.n, "completed_n": 0,
               "current_n": None, "sectors": None, "elapsed_s": 0, "mem_mib": 0, "peak_mib": 0,
               "started": now(), "updated": now(), "run_url": a.run_url, "attempt": a.attempt,
@@ -339,17 +372,23 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1
     # Generic racks with several components grade Hur by G x (component counters) for speed;
     # CHur needs tuples generating G itself, so it runs as a second pass graded by G alone.
+    # passes: (solver space, tables filled, checkpoint dir, plain group grading, multigraded)
     if multi:
-        passes = [("whole", ["multi"], ckpt, False)]
+        passes = [("whole", ["multi"], ckpt, False, True)]
+    elif with_mg:
+        # Hur by multidegree (the per-n totals are the Hur table); CHur on its own afterwards.
+        passes = [("whole", ["whole", "multi"], ckpt / "mg", False, True)]
+        if "full" in spaces:
+            passes.append(("full", ["full"], ckpt / "chur", True, False))
     elif not churable and "full" in spaces:
-        passes = ([("whole", ["whole"], ckpt, False)] if "whole" in spaces else []) + [("full", ["full"], ckpt / "chur", True)]
+        passes = ([("whole", ["whole"], ckpt, False, False)] if "whole" in spaces else []) + [("full", ["full"], ckpt / "chur", True, False)]
     else:
-        passes = [("both" if len(spaces) == 2 else spaces[0], spaces, ckpt, False)]
+        passes = [("both" if len(spaces) == 2 else spaces[0], spaces, ckpt, False, False)]
     deadline = t0 + 60 * a.budget_minutes
     stopped = False
     code = 0
     tail: List[str] = []
-    for index, (solver_space, pass_spaces, pass_dir, plain) in enumerate(passes):
+    for index, (solver_space, pass_spaces, pass_dir, plain, mgp) in enumerate(passes):
         if stopped or code != 0:
             break
         pass_dir.mkdir(parents=True, exist_ok=True)
@@ -357,7 +396,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             status["message"] = f"pass {index + 1}/{len(passes)}: " + ("Hur" if solver_space == "whole" else "CHur")
             status["completed_n"] = 0
         try:
-            inst = multigrade_args(entry, pass_dir, a.n) if multi else native_args(entry, pass_dir, plain)
+            inst = multigrade_args(entry, pass_dir, a.n) if mgp else native_args(entry, pass_dir, plain)
         except ValueError as e:
             status["message"] = str(e)
             flush(True, "failed")
@@ -398,9 +437,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                 for sp, (_, table) in tables.items():
                     if sp not in pass_spaces:
                         continue
-                    row = [int(x) for x in kv["whole" if multi else sp].strip("[]").split(",") if x != ""]
+                    row = [int(x) for x in kv["whole" if mgp else sp].strip("[]").split(",") if x != ""]
                     merge_rows(table, n, row[:min(a.k, n - 1) + 1])
-                    if multi:
+                    if sp == "multi":
                         mg = table.setdefault("multigrade", {})
                         for key, part in read_multigrade(pass_dir, a.k).items():
                             old = mg.get(key)

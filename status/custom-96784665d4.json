@@ -9,14 +9,14 @@
  "state": "running",
  "k": 2,
  "target_n": 20,
- "completed_n": 5,
- "current_n": 6,
- "sectors": "15/20",
- "elapsed_s": 391.4,
- "mem_mib": 1092.0,
- "peak_mib": 1815.0,
+ "completed_n": 6,
+ "current_n": 7,
+ "sectors": null,
+ "elapsed_s": 458.6,
+ "mem_mib": 2661.2,
+ "peak_mib": 2661.2,
  "started": "2026-11-30T04:51:00Z",
- "updated": "2026-11-30T04:57:32Z",
+ "updated": "2026-11-30T04:58:39Z",
  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46355665130",
  "attempt": 1,
  "auto_resume": false,
@@ -41,6 +41,10 @@
   "5": {
    "seconds": 50.0,
    "peak_mib": 675.2
+  },
+  "6": {
+   "seconds": 345.8,
+   "peak_mib": 1815.0
   }
  },
  "message": "pass 1/2: Hur",

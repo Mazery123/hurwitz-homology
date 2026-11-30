@@ -317,10 +317,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 1
     if multi:
         spaces = ["multi"]
-    # Generic racks already run Hur and CHur as separate passes, so a multigraded Hur pass costs
-    # about the same; catalogue racks get both from one tuned pass, so multidegrees stay separate.
-    with_mg = (not multi and not churable and "whole" in spaces
-               and multigrade_with_hur(entry, data, a.field, a.n))
+    with_mg = not multi and "whole" in spaces and multigrade_with_hur(entry, data, a.field, a.n)
     rid = variant_key(entry["id"], spaces[0] if len(spaces) == 1 else "whole", a.field)
     status_path = data / "status" / f"{rid}.json"
     tables = {}
@@ -372,23 +369,27 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1
     # Generic racks with several components grade Hur by G x (component counters) for speed;
     # CHur needs tuples generating G itself, so it runs as a second pass graded by G alone.
-    # passes: (solver space, tables filled, checkpoint dir, plain group grading, multigraded)
+    # passes: (solver space, tables filled, checkpoint dir, plain group grading, multigraded,
+    # CHur without its whole-rack term). CHur = Hur + a Moebius sum over proper subgroups, so
+    # after a Hur pass the CHur pass only computes the (much smaller) subgroup terms.
     if multi:
-        passes = [("whole", ["multi"], ckpt, False, True)]
+        passes = [("whole", ["multi"], ckpt, False, True, False)]
     elif with_mg:
-        # Hur by multidegree (the per-n totals are the Hur table); CHur on its own afterwards.
-        passes = [("whole", ["whole", "multi"], ckpt / "mg", False, True)]
+        # Hur by multidegree (the per-n totals are the Hur table), then the CHur subgroup terms.
+        passes = [("whole", ["whole", "multi"], ckpt / "mg", False, True, False)]
         if "full" in spaces:
-            passes.append(("full", ["full"], ckpt / "chur", True, False))
+            passes.append(("full", ["full"], ckpt, False, False, True) if churable
+                          else ("full", ["full"], ckpt / "chur", True, False, True))
     elif not churable and "full" in spaces:
-        passes = ([("whole", ["whole"], ckpt, False, False)] if "whole" in spaces else []) + [("full", ["full"], ckpt / "chur", True, False)]
+        passes = ([("whole", ["whole"], ckpt, False, False, False)] if "whole" in spaces else []) + \
+                 [("full", ["full"], ckpt / "chur", True, False, "whole" in spaces)]
     else:
-        passes = [("both" if len(spaces) == 2 else spaces[0], spaces, ckpt, False, False)]
+        passes = [("both" if len(spaces) == 2 else spaces[0], spaces, ckpt, False, False, False)]
     deadline = t0 + 60 * a.budget_minutes
     stopped = False
     code = 0
     tail: List[str] = []
-    for index, (solver_space, pass_spaces, pass_dir, plain, mgp) in enumerate(passes):
+    for index, (solver_space, pass_spaces, pass_dir, plain, mgp, proper) in enumerate(passes):
         if stopped or code != 0:
             break
         pass_dir.mkdir(parents=True, exist_ok=True)
@@ -397,6 +398,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             status["completed_n"] = 0
         try:
             inst = multigrade_args(entry, pass_dir, a.n) if mgp else native_args(entry, pass_dir, plain)
+            if proper:
+                inst = inst + ["--full-without-main"]
         except ValueError as e:
             status["message"] = str(e)
             flush(True, "failed")
@@ -438,6 +441,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                     if sp not in pass_spaces:
                         continue
                     row = [int(x) for x in kv["whole" if mgp else sp].strip("[]").split(",") if x != ""]
+                    if proper:
+                        hur = tables["whole"][1]["rows"].get(str(n))
+                        if hur is None or len(hur) < min(a.k, n - 1) + 1:
+                            raise RuntimeError(f"CHur at n={n} needs the Hur row first")
+                        row = [x + y for x, y in zip(row, hur)]
                     merge_rows(table, n, row[:min(a.k, n - 1) + 1])
                     if sp == "multi":
                         mg = table.setdefault("multigrade", {})

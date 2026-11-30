@@ -6,17 +6,17 @@
   "full"
  ],
  "field": "Q",
- "state": "saved",
- "k": 1,
+ "state": "running",
+ "k": 2,
  "target_n": 30,
- "completed_n": 7,
- "current_n": 8,
- "sectors": "10/37",
- "elapsed_s": 60.2,
- "mem_mib": 795.9,
- "peak_mib": 1104.6,
- "started": "2026-11-29T07:27:25Z",
- "updated": "2026-11-29T07:28:25Z",
+ "completed_n": 3,
+ "current_n": 4,
+ "sectors": "1/1",
+ "elapsed_s": 41.8,
+ "mem_mib": 1611.3,
+ "peak_mib": 1611.3,
+ "started": "2026-11-30T04:08:34Z",
+ "updated": "2026-11-30T04:09:15Z",
  "run_url": "",
  "attempt": 1,
  "auto_resume": false,
@@ -24,33 +24,17 @@
  "weights": {
   "1": {
    "seconds": 0.0,
-   "peak_mib": 22.0
+   "peak_mib": 50.6
   },
   "2": {
    "seconds": 0.1,
-   "peak_mib": 23.0
+   "peak_mib": 51.7
   },
   "3": {
    "seconds": 1.6,
-   "peak_mib": 65.6
-  },
-  "4": {
-   "seconds": 25.6,
-   "peak_mib": 464.4
-  },
-  "5": {
-   "seconds": 16.1,
-   "peak_mib": 1104.6
-  },
-  "6": {
-   "seconds": 6.2,
-   "peak_mib": 1104.6
-  },
-  "7": {
-   "seconds": 6.8,
-   "peak_mib": 1104.6
+   "peak_mib": 101.2
   }
  },
- "message": "time budget of 1 min reached; checkpoint saved",
+ "message": "",
  "checkpoints": {}
 }

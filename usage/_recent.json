@@ -1,5 +1,5 @@
 {
- "updated": 1796014620.5133731,
+ "updated": 1796014629.9553072,
  "limits": {
   "public_minutes_per_user_7d": 120,
   "public_minutes_all_users_24h": 1440,
@@ -109,6 +109,20 @@
    "minutes": 31.0,
    "privileged": true,
    "state": "failure"
+  },
+  {
+   "user": "Mazery123",
+   "start": 1796014257.983469,
+   "minutes": 60.0,
+   "privileged": true,
+   "state": "running"
+  },
+  {
+   "user": "Mazery123",
+   "start": 1796014288.8942127,
+   "minutes": 2.0,
+   "privileged": true,
+   "state": "cancelled"
   }
  ]
 }

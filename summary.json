@@ -1177,6 +1177,16 @@
   "current_n": 30,
   "updated": "2026-11-29T14:51:23Z"
  },
+ "custom-96784665d4": {
+  "max_n": 5,
+  "max_j": 2,
+  "state": "running",
+  "k": 2,
+  "target_n": 20,
+  "completed_n": 5,
+  "current_n": 6,
+  "updated": "2026-11-30T04:56:23Z"
+ },
  "custom-c7974b2b0b": {
   "max_n": 8,
   "max_j": 3,
@@ -1319,7 +1329,7 @@
  },
  "dihedral-4--chur": {
   "max_n": 30,
-  "max_j": 3
+  "max_j": 8
  },
  "dihedral-4--q": {
   "max_n": 30,
@@ -1333,7 +1343,7 @@
  },
  "dihedral-4": {
   "max_n": 30,
-  "max_j": 3,
+  "max_j": 8,
   "state": "done",
   "k": 3,
   "target_n": 30,

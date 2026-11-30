@@ -1,5 +1,203 @@
 [
  {
+  "rack": "gdih-7-7",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 3,
+  "state": "saved",
+  "started": "2026-11-30T05:05:51Z",
+  "updated": "2026-11-30T05:06:54Z",
+  "elapsed_s": 62.8,
+  "peak_mib": 2143.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-5-7",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 3,
+  "state": "saved",
+  "started": "2026-11-30T05:04:50Z",
+  "updated": "2026-11-30T05:05:51Z",
+  "elapsed_s": 61.1,
+  "peak_mib": 1191.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-5-5",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 4,
+  "state": "saved",
+  "started": "2026-11-30T05:03:46Z",
+  "updated": "2026-11-30T05:04:49Z",
+  "elapsed_s": 63.0,
+  "peak_mib": 1949.9,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-3-7",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 4,
+  "state": "saved",
+  "started": "2026-11-30T05:02:42Z",
+  "updated": "2026-11-30T05:03:46Z",
+  "elapsed_s": 64.2,
+  "peak_mib": 1887.4,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-3-5",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 4,
+  "state": "saved",
+  "started": "2026-11-30T05:01:39Z",
+  "updated": "2026-11-30T05:02:41Z",
+  "elapsed_s": 62.6,
+  "peak_mib": 932.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "gdih-3-3",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 6,
+  "state": "saved",
+  "started": "2026-11-30T05:00:34Z",
+  "updated": "2026-11-30T05:01:39Z",
+  "elapsed_s": 64.8,
+  "peak_mib": 1333.5,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "a4",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 30,
+  "state": "done",
+  "started": "2026-11-30T05:00:29Z",
+  "updated": "2026-11-30T05:00:33Z",
+  "elapsed_s": 4.4,
+  "peak_mib": 18.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-25",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 3,
+  "state": "saved",
+  "started": "2026-11-30T04:59:27Z",
+  "updated": "2026-11-30T05:00:29Z",
+  "elapsed_s": 62.2,
+  "peak_mib": 1152.7,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-13",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 5,
+  "state": "saved",
+  "started": "2026-11-30T04:58:25Z",
+  "updated": "2026-11-30T04:59:26Z",
+  "elapsed_s": 61.5,
+  "peak_mib": 704.8,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-11",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 5,
+  "state": "saved",
+  "started": "2026-11-30T04:57:18Z",
+  "updated": "2026-11-30T04:58:24Z",
+  "elapsed_s": 66.3,
+  "peak_mib": 1163.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "dihedral-9",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 3,
+  "target_n": 30,
+  "completed_n": 7,
+  "state": "saved",
+  "started": "2026-11-30T04:56:15Z",
+  "updated": "2026-11-30T04:57:18Z",
+  "elapsed_s": 62.2,
+  "peak_mib": 447.9,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
   "rack": "dihedral-8",
   "field": "F31",
   "spaces": [

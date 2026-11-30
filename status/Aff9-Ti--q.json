@@ -6,17 +6,17 @@
   "full"
  ],
  "field": "Q",
- "state": "saved",
- "k": 1,
+ "state": "running",
+ "k": 2,
  "target_n": 30,
- "completed_n": 24,
- "current_n": 25,
- "sectors": "1/9",
- "elapsed_s": 23798.3,
- "mem_mib": 26.6,
- "peak_mib": 26.6,
- "started": "2026-11-29T07:36:37Z",
- "updated": "2026-11-29T14:13:15Z",
+ "completed_n": 6,
+ "current_n": 7,
+ "sectors": "3/9",
+ "elapsed_s": 1672.7,
+ "mem_mib": 172.0,
+ "peak_mib": 172.0,
+ "started": "2026-11-30T04:19:09Z",
+ "updated": "2026-11-30T04:47:02Z",
  "run_url": "",
  "attempt": 1,
  "auto_resume": false,
@@ -24,99 +24,27 @@
  "weights": {
   "1": {
    "seconds": 0.0,
-   "peak_mib": 19.8
+   "peak_mib": 19.9
   },
   "2": {
    "seconds": 0.0,
-   "peak_mib": 20.9
+   "peak_mib": 21.0
   },
   "3": {
    "seconds": 0.0,
-   "peak_mib": 21.1
+   "peak_mib": 21.2
   },
   "4": {
-   "seconds": 0.1,
-   "peak_mib": 21.7
+   "seconds": 0.3,
+   "peak_mib": 33.1
   },
   "5": {
-   "seconds": 0.1,
-   "peak_mib": 24.2
+   "seconds": 1.2,
+   "peak_mib": 114.6
   },
   "6": {
-   "seconds": 0.1,
-   "peak_mib": 25.2
-  },
-  "7": {
-   "seconds": 0.1,
-   "peak_mib": 25.5
-  },
-  "8": {
-   "seconds": 0.1,
-   "peak_mib": 25.5
-  },
-  "9": {
-   "seconds": 0.1,
-   "peak_mib": 25.7
-  },
-  "10": {
-   "seconds": 0.1,
-   "peak_mib": 25.7
-  },
-  "11": {
-   "seconds": 0.1,
-   "peak_mib": 25.7
-  },
-  "12": {
-   "seconds": 0.1,
-   "peak_mib": 25.9
-  },
-  "13": {
-   "seconds": 0.1,
-   "peak_mib": 26.2
-  },
-  "14": {
-   "seconds": 0.1,
-   "peak_mib": 26.2
-  },
-  "15": {
-   "seconds": 0.1,
-   "peak_mib": 26.3
-  },
-  "16": {
-   "seconds": 0.1,
-   "peak_mib": 26.3
-  },
-  "17": {
-   "seconds": 0.1,
-   "peak_mib": 26.3
-  },
-  "18": {
-   "seconds": 0.1,
-   "peak_mib": 26.4
-  },
-  "19": {
-   "seconds": 0.1,
-   "peak_mib": 26.4
-  },
-  "20": {
-   "seconds": 0.1,
-   "peak_mib": 26.4
-  },
-  "21": {
-   "seconds": 0.1,
-   "peak_mib": 26.5
-  },
-  "22": {
-   "seconds": 0.1,
-   "peak_mib": 26.6
-  },
-  "23": {
-   "seconds": 0.2,
-   "peak_mib": 26.6
-  },
-  "24": {
-   "seconds": 0.1,
-   "peak_mib": 26.6
+   "seconds": 1.3,
+   "peak_mib": 154.2
   }
  },
  "message": "time budget of 1 min reached; checkpoint saved",

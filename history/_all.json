@@ -1,5 +1,23 @@
 [
  {
+  "rack": "SL2-7-U",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 4,
+  "target_n": 20,
+  "completed_n": 7,
+  "state": "failed",
+  "started": "2026-12-02T05:01:10Z",
+  "updated": "2026-12-02T05:01:10Z",
+  "peak_mib": 753.6,
+  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/46813821942",
+  "attempt": 1,
+  "by": "Mazery123"
+ },
+ {
   "rack": "a4",
   "field": "F31",
   "spaces": [

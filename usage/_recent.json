@@ -1,5 +1,5 @@
 {
- "updated": 1796187671.8295574,
+ "updated": 1796605360.27844,
  "limits": {
   "public_minutes_per_user_7d": 120,
   "public_minutes_all_users_24h": 1440,
@@ -12,104 +12,6 @@
   ]
  },
  "runs": [
-  {
-   "user": "devin-ai-integration[bot]",
-   "start": 1795931632.9780736,
-   "minutes": 1.0,
-   "privileged": false,
-   "state": "success"
-  },
-  {
-   "user": "",
-   "start": 1795932166.3559678,
-   "minutes": 1.0,
-   "privileged": true,
-   "state": "success"
-  },
-  {
-   "user": "Mazery123",
-   "start": 1795932492.1930726,
-   "minutes": 1.0,
-   "privileged": true,
-   "state": "success"
-  },
-  {
-   "user": "Mazery123",
-   "start": 1795933319.513626,
-   "minutes": 1.0,
-   "privileged": true,
-   "state": "success"
-  },
-  {
-   "user": "Mazery123",
-   "start": 1795933925.8213043,
-   "minutes": 2.0,
-   "privileged": true,
-   "state": "success"
-  },
-  {
-   "user": "Mazery123",
-   "start": 1795934082.542278,
-   "minutes": 1.0,
-   "privileged": true,
-   "state": "success"
-  },
-  {
-   "user": "Mazery123",
-   "start": 1795934632.7981143,
-   "minutes": 7.0,
-   "privileged": true,
-   "state": "success"
-  },
-  {
-   "user": "Mazery123",
-   "start": 1795934761.3441772,
-   "minutes": 9.0,
-   "privileged": true,
-   "state": "success"
-  },
-  {
-   "user": "Mazery123",
-   "start": 1795961751.4988568,
-   "minutes": 140.0,
-   "privileged": true,
-   "state": "failure"
-  },
-  {
-   "user": "Mazery123",
-   "start": 1795961990.860888,
-   "minutes": 15.0,
-   "privileged": true,
-   "state": "cancelled"
-  },
-  {
-   "user": "",
-   "start": 1795963835.3548431,
-   "minutes": 1.0,
-   "privileged": true,
-   "state": "success"
-  },
-  {
-   "user": "",
-   "start": 1795964594.7947717,
-   "minutes": 1.0,
-   "privileged": true,
-   "state": "success"
-  },
-  {
-   "user": "",
-   "start": 1795964612.549834,
-   "minutes": 1.0,
-   "privileged": true,
-   "state": "success"
-  },
-  {
-   "user": "Mazery123",
-   "start": 1795973416.533298,
-   "minutes": 31.0,
-   "privileged": true,
-   "state": "failure"
-  },
   {
    "user": "Mazery123",
    "start": 1796014257.983469,
@@ -130,6 +32,13 @@
    "minutes": 1.0,
    "privileged": true,
    "state": "failure"
+  },
+  {
+   "user": "Mazery123",
+   "start": 1796605360.2778366,
+   "minutes": 60.0,
+   "privileged": true,
+   "state": "running"
   }
  ]
 }

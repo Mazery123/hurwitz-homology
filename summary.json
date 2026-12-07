@@ -343,7 +343,7 @@
  },
  "affine-11-2--chur": {
   "max_n": 30,
-  "max_j": 3
+  "max_j": 4
  },
  "affine-11-2--q": {
   "max_n": 30,
@@ -357,13 +357,13 @@
  },
  "affine-11-2": {
   "max_n": 30,
-  "max_j": 3,
+  "max_j": 4,
   "state": "saved",
-  "k": 3,
+  "k": 4,
   "target_n": 30,
   "completed_n": 5,
   "current_n": 6,
-  "updated": "2026-11-30T05:09:48Z"
+  "updated": "2026-12-07T02:03:15Z"
  },
  "affine-11-3--chur-q": {
   "max_n": 30,
@@ -386,12 +386,12 @@
  "affine-11-3": {
   "max_n": 30,
   "max_j": 3,
-  "state": "saved",
-  "k": 3,
+  "state": "running",
+  "k": 4,
   "target_n": 30,
   "completed_n": 4,
   "current_n": 5,
-  "updated": "2026-11-30T05:10:48Z"
+  "updated": "2026-12-07T02:03:36Z"
  },
  "affine-11-5--chur-q": {
   "max_n": 30,
@@ -1043,7 +1043,7 @@
  },
  "affine-5-2--chur": {
   "max_n": 30,
-  "max_j": 3
+  "max_j": 4
  },
  "affine-5-2--q": {
   "max_n": 30,
@@ -1057,13 +1057,13 @@
  },
  "affine-5-2": {
   "max_n": 30,
-  "max_j": 3,
+  "max_j": 4,
   "state": "done",
-  "k": 3,
+  "k": 4,
   "target_n": 30,
   "completed_n": 30,
   "current_n": 30,
-  "updated": "2026-11-30T05:08:04Z"
+  "updated": "2026-12-07T01:19:31Z"
  },
  "affine-5-3--chur-q": {
   "max_n": 30,
@@ -1099,7 +1099,7 @@
  },
  "affine-7-2--chur": {
   "max_n": 30,
-  "max_j": 3
+  "max_j": 4
  },
  "affine-7-2--q": {
   "max_n": 30,
@@ -1113,13 +1113,13 @@
  },
  "affine-7-2": {
   "max_n": 30,
-  "max_j": 3,
-  "state": "done",
-  "k": 3,
+  "max_j": 4,
+  "state": "saved",
+  "k": 4,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-30T05:08:22Z"
+  "completed_n": 7,
+  "current_n": 8,
+  "updated": "2026-12-07T01:20:33Z"
  },
  "affine-7-3--chur-q": {
   "max_n": 30,
@@ -1127,7 +1127,7 @@
  },
  "affine-7-3--chur": {
   "max_n": 30,
-  "max_j": 3
+  "max_j": 4
  },
  "affine-7-3--q": {
   "max_n": 30,
@@ -1141,13 +1141,13 @@
  },
  "affine-7-3": {
   "max_n": 30,
-  "max_j": 3,
-  "state": "done",
-  "k": 3,
+  "max_j": 4,
+  "state": "saved",
+  "k": 4,
   "target_n": 30,
-  "completed_n": 30,
-  "current_n": 30,
-  "updated": "2026-11-30T05:08:44Z"
+  "completed_n": 7,
+  "current_n": 8,
+  "updated": "2026-12-07T01:21:35Z"
  },
  "affine-7-5--chur-q": {
   "max_n": 30,
@@ -1551,21 +1551,21 @@
   "max_n": 30,
   "max_j": 3,
   "state": "saved",
-  "k": 3,
+  "k": 4,
   "target_n": 30,
   "completed_n": 4,
   "current_n": 5,
-  "updated": "2026-11-30T05:08:00Z"
+  "updated": "2026-12-07T01:19:27Z"
  },
  "gdih-3-3": {
   "max_n": 30,
   "max_j": 4,
-  "state": "running",
+  "state": "saved",
   "k": 4,
   "target_n": 30,
   "completed_n": 5,
   "current_n": 6,
-  "updated": "2026-11-30T07:53:57Z"
+  "updated": "2026-11-30T07:54:48Z"
  },
  "gdih-3-5--chur-q": {
   "max_n": 30,
@@ -1589,11 +1589,11 @@
   "max_n": 30,
   "max_j": 3,
   "state": "saved",
-  "k": 3,
+  "k": 4,
   "target_n": 30,
   "completed_n": 4,
   "current_n": 5,
-  "updated": "2026-11-30T05:02:41Z"
+  "updated": "2026-12-07T01:13:59Z"
  },
  "gdih-3-7--chur-q": {
   "max_n": 30,
@@ -1617,11 +1617,11 @@
   "max_n": 30,
   "max_j": 3,
   "state": "saved",
-  "k": 3,
+  "k": 4,
   "target_n": 30,
   "completed_n": 4,
   "current_n": 5,
-  "updated": "2026-11-30T05:03:46Z"
+  "updated": "2026-12-07T01:15:07Z"
  },
  "gdih-5-5--chur-q": {
   "max_n": 30,
@@ -1645,11 +1645,11 @@
   "max_n": 30,
   "max_j": 3,
   "state": "saved",
-  "k": 3,
+  "k": 4,
   "target_n": 30,
   "completed_n": 4,
   "current_n": 5,
-  "updated": "2026-11-30T05:04:49Z"
+  "updated": "2026-12-07T01:16:11Z"
  },
  "gdih-5-7--chur-q": {
   "max_n": 30,
@@ -1673,11 +1673,11 @@
   "max_n": 30,
   "max_j": 2,
   "state": "saved",
-  "k": 3,
+  "k": 4,
   "target_n": 30,
   "completed_n": 3,
   "current_n": 4,
-  "updated": "2026-11-30T05:05:51Z"
+  "updated": "2026-12-07T01:17:12Z"
  },
  "gdih-7-7--chur-q": {
   "max_n": 28,
@@ -1701,11 +1701,11 @@
   "max_n": 30,
   "max_j": 2,
   "state": "saved",
-  "k": 3,
+  "k": 4,
   "target_n": 30,
   "completed_n": 3,
   "current_n": 4,
-  "updated": "2026-11-30T05:06:54Z"
+  "updated": "2026-12-07T01:18:13Z"
  },
  "perm-4-0-1-1-2-2-3-0-1-0-1-2-3--q": {
   "max_n": 30,

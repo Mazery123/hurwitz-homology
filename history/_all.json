@@ -1,5 +1,59 @@
 [
  {
+  "rack": "affine-17-2",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 4,
+  "target_n": 30,
+  "completed_n": 4,
+  "state": "saved",
+  "started": "2026-12-07T02:12:33Z",
+  "updated": "2026-12-07T02:13:33Z",
+  "elapsed_s": 60.8,
+  "peak_mib": 1505.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-13-6",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 4,
+  "target_n": 30,
+  "completed_n": 5,
+  "state": "saved",
+  "started": "2026-12-07T02:11:24Z",
+  "updated": "2026-12-07T02:12:32Z",
+  "elapsed_s": 68.4,
+  "peak_mib": 4254.1,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-13-5",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 4,
+  "target_n": 30,
+  "completed_n": 5,
+  "state": "saved",
+  "started": "2026-12-07T02:10:13Z",
+  "updated": "2026-12-07T02:11:24Z",
+  "elapsed_s": 71.0,
+  "peak_mib": 4334.8,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
   "rack": "custom-2fb0a0b0c6",
   "field": "F31",
   "spaces": [
@@ -14,6 +68,114 @@
   "elapsed_s": 0.0,
   "peak_mib": 0,
   "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/47733650812",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-13-4",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 4,
+  "target_n": 30,
+  "completed_n": 5,
+  "state": "saved",
+  "started": "2026-12-07T02:09:07Z",
+  "updated": "2026-12-07T02:10:13Z",
+  "elapsed_s": 65.0,
+  "peak_mib": 6976.7,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-13-3",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 4,
+  "target_n": 30,
+  "completed_n": 5,
+  "state": "saved",
+  "started": "2026-12-07T02:08:03Z",
+  "updated": "2026-12-07T02:09:07Z",
+  "elapsed_s": 64.4,
+  "peak_mib": 8263.5,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-13-2",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 4,
+  "target_n": 30,
+  "completed_n": 5,
+  "state": "saved",
+  "started": "2026-12-07T02:06:51Z",
+  "updated": "2026-12-07T02:08:03Z",
+  "elapsed_s": 71.7,
+  "peak_mib": 4288.3,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-11-7",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 4,
+  "target_n": 30,
+  "completed_n": 5,
+  "state": "saved",
+  "started": "2026-12-07T02:05:38Z",
+  "updated": "2026-12-07T02:06:51Z",
+  "elapsed_s": 73.0,
+  "peak_mib": 3799.2,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-11-5",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 4,
+  "target_n": 30,
+  "completed_n": 5,
+  "state": "saved",
+  "started": "2026-12-07T02:04:26Z",
+  "updated": "2026-12-07T02:05:37Z",
+  "elapsed_s": 71.9,
+  "peak_mib": 2664.6,
+  "run_url": "",
+  "attempt": 1
+ },
+ {
+  "rack": "affine-11-3",
+  "field": "F31",
+  "spaces": [
+   "whole",
+   "full"
+  ],
+  "k": 4,
+  "target_n": 30,
+  "completed_n": 5,
+  "state": "saved",
+  "started": "2026-12-07T02:03:15Z",
+  "updated": "2026-12-07T02:04:25Z",
+  "elapsed_s": 70.0,
+  "peak_mib": 2526.5,
+  "run_url": "",
   "attempt": 1
  },
  {

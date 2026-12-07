@@ -1,5 +1,22 @@
 [
  {
+  "rack": "custom-2fb0a0b0c6",
+  "field": "F31",
+  "spaces": [
+   "multi"
+  ],
+  "k": 2,
+  "target_n": 20,
+  "completed_n": 0,
+  "state": "failed",
+  "started": "2026-12-07T02:10:50Z",
+  "updated": "2026-12-07T02:10:50Z",
+  "elapsed_s": 0.0,
+  "peak_mib": 0,
+  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/47733650812",
+  "attempt": 1
+ },
+ {
   "rack": "affine-11-2",
   "field": "F31",
   "spaces": [

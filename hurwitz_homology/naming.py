@@ -244,27 +244,29 @@ def representative(members: Sequence[Perm]) -> Perm:
     return min(members, key=lambda p: [tuple(c) for c in cycles(p)])
 
 
-def component_names(rack: Rack) -> Tuple[str, List[str]]:
-    """Name of <X> and one ``label (plain name) [representative]`` per component, in component order."""
+def component_names(rack: Rack) -> Tuple[str, List[str], List[str]]:
+    """Name of <X>, one ``label (plain name)`` per component and one representative per component
+    in cycle notation, in component order."""
     elems = rack.elements
     gname, kind = group_name(_small_generating_set(elems) if len(elems) <= 64 else list(elems))
     labels: Dict[Perm, str] = {}
     if rack.group_order <= ENUM_LIMIT:
         gens = list(elems)
         labels = atlas_labels(conjugacy_classes(generate_group(gens), gens))
-    parts = []
+    parts, reps = [], []
     for c in range(rack.num_colors):
         members = [x for x, col in zip(elems, rack.color) if col == c]
         rep = representative(members)
         lab, plain = labels.get(rep, ""), plain_class_name(rep, len(members), gname, kind)
         head = f"{lab} ({plain})" if lab and plain else lab or plain or "class"
-        parts.append(f"{head} [{cycle_string(rep)}]")
-    return gname, parts
+        parts.append(head)
+        reps.append(cycle_string(rep))
+    return gname, parts, reps
 
 
 def rack_name(rack: Rack) -> str:
-    """``<X>: label (plain name) [representative] + ...``, one term per component."""
-    gname, parts = component_names(rack)
+    """``<X>: label (plain name) + ...``, one term per component."""
+    gname, parts, _ = component_names(rack)
     return f"{gname}: " + " + ".join(parts)
 
 
@@ -274,6 +276,6 @@ def describe(spec: str, rack: Rack) -> Dict:
     The rack's own name (e.g. "S4 transpositions") is kept in ``also`` as a searchable alias."""
     if spec.startswith("table:") or not rack.faithful:
         return {}
-    gname, parts = component_names(rack)
+    gname, parts, reps = component_names(rack)
     name = f"{gname}: " + " + ".join(parts)
-    return {"name": name, "component_names": parts, **({"also": [rack.name]} if rack.name != name and not rack.name.startswith("classes of ") else {})}
+    return {"name": name, "component_names": parts, "component_reps": reps, **({"also": [rack.name]} if rack.name != name and not rack.name.startswith("classes of ") else {})}

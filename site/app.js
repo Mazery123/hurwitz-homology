@@ -121,8 +121,9 @@ function renderMulti(table) {
     h += `<tr class="total"><th>total</th>${Array.from({length: top + 1}, (_, j) => cell(tot[j])).join("")}</tr>`;
     $("#mghelp").innerHTML = "rows are multidegrees (n<sub>1</sub>,…,n<sub>k</sub>) (letters from each component, in the order of the rack's components), columns are j";
   }
-  const cn = (current && current.component_names) || [];
-  if (cn.length) $("#mghelp").innerHTML += "<br>" + cn.map((c, i) => `n<sub>${i + 1}</sub> counts ${esc(c)}`).join(" · ");
+  const cn = (current && current.component_names) || [], cr = (current && current.component_reps) || [];
+  if (cn.length) $("#mghelp").innerHTML += "<br>" + cn.map((c, i) =>
+      `n<sub>${i + 1}</sub> counts ${esc(c)}${cr[i] ? `, e.g. ${esc(cr[i])}` : ""}`).join(" · ");
   $("#betti").innerHTML = h;
   $("#tupdated").textContent = table.updated ? `updated ${new Date(table.updated).toLocaleString()}` : "";
 }
@@ -214,7 +215,9 @@ function openRack(r) {
   $("#dtitle").textContent = `${r.name} · H_j(${VLABEL(variant.space, variant.field)})`;
   $("#dmeta").innerHTML = `<code>${esc(r.spec || r.instance)}</code>` + (r.size != null ? ` · |X|=${r.size}` : "") +
     (r.group_order != null ? ` · |G|=${r.group_order}` : "") +
-    (r.components ? ` · ${r.components} component${r.components > 1 ? "s" : ""}` : "") + ` · ${speedBadge(r.speed || "native")}`;
+    (r.components ? ` · ${r.components} component${r.components > 1 ? "s" : ""}` : "") + ` · ${speedBadge(r.speed || "native")}` +
+    ((r.component_reps || []).length ? "<br>class representatives: " + r.component_reps.map((c, i) =>
+      `${esc((r.component_names || [])[i] || "")} <code>${esc(c)}</code>`).join(" · ") : "");
   $("#rmsg").textContent = "";
   renderAliases(r); histSha = null;
   renderList(); refreshDetail();

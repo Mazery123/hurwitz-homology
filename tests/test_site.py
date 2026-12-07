@@ -46,3 +46,18 @@ def test_multigrade_rides_along_with_hur_only_when_caught_up(tmp_path):
     assert not multigrade_with_hur(entry, tmp_path, "F31", 12)
     save_json(tmp_path / "tables" / "dihedral-6--mg.json", {"rows": {"10": [1]}})
     assert multigrade_with_hur(entry, tmp_path, "F31", 12)
+
+
+def test_perm_rack_names_use_group_class_labels_and_representatives():
+    from hurwitz_homology import naming
+    from hurwitz_homology.racks import rack_from_spec
+    spec = "perm:3:(0,1);(0,1,2):(0,1);(0,1,2)"
+    d = naming.describe(spec, rack_from_spec(spec))
+    assert d["name"] == "S3: 2A (transpositions) [(0,1)] + 3A (3-cycles) [(0,1,2)]"
+    assert len(d["component_names"]) == 2
+    spec = "perm:5:(0,1);(0,1,2,3,4):(0,1)(2,3)"
+    assert naming.describe(spec, rack_from_spec(spec))["name"] == "A5: 2A (double transpositions) [(0,1)(2,3)]"
+    d = naming.describe("dihedral:5", rack_from_spec("dihedral:5"))
+    assert d["name"] == "D10: 2A (reflections) [(0,1)(2,4)]" and d["also"] == ["(Z/5) x| Z/2 reflections"]
+    assert naming.describe("affine:17:3", rack_from_spec("affine:17:3"))["name"].startswith("C17 : C16: 16A ")
+    assert naming.group_name([naming.parse_cycles("(0,1,2,3)", 4), naming.parse_cycles("(0,2)", 4)])[0] == "D8"

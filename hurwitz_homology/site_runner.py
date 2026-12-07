@@ -28,7 +28,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from . import iso, native
+from . import iso, naming, native
 from .racks import rack_from_spec
 from .site_request import variant_key
 
@@ -88,6 +88,7 @@ def resolve(data: Path, rack: str) -> Dict:
              "group_order": r.group_order, "components": r.num_colors,
              "speed": native.speed_class(r) if native.have_native() else "none",
              "family": "custom"}
+    entry.update(naming.describe(entry["spec"], r))
     if not r.faithful:
         entry["faithful"] = False
     racks.append(entry)

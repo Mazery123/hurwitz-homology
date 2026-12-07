@@ -3,7 +3,7 @@ const REPO = "Mazery123/hurwitz-homology", DATA_REF = "data", WORKFLOW = "comput
 const $ = s => document.querySelector(s);
 let racks = [], summary = {}, current = null, pollTimer = null;
 let variant = {space: "whole", field: "F31"};
-const VLABEL = (s, f) => `${s === "full" ? "CHur" : s === "multi" ? "Hur by multidegree" : "Hur"}, ${f === "Q" ? "Q" : "F31"}`;
+const VLABEL = (s, f) => `${s === "full" ? "CHur" : s === "multi" ? "Hur by (n₁,…,n_k)" : "Hur"}, ${f === "Q" ? "Q" : "F31"}`;
 const vkey = (id, v = variant) => {
   const tags = [...(v.space === "full" ? ["chur"] : v.space === "multi" ? ["mg"] : []), ...(v.field === "Q" ? ["q"] : [])];
   return tags.length ? `${id}--${tags.join("-")}` : id;
@@ -121,6 +121,8 @@ function renderMulti(table) {
     h += `<tr class="total"><th>total</th>${Array.from({length: top + 1}, (_, j) => cell(tot[j])).join("")}</tr>`;
     $("#mghelp").innerHTML = "rows are multidegrees (n<sub>1</sub>,…,n<sub>k</sub>) (letters from each component, in the order of the rack's components), columns are j";
   }
+  const cn = (current && current.component_names) || [];
+  if (cn.length) $("#mghelp").innerHTML += "<br>" + cn.map((c, i) => `n<sub>${i + 1}</sub> counts ${esc(c)}`).join(" · ");
   $("#betti").innerHTML = h;
   $("#tupdated").textContent = table.updated ? `updated ${new Date(table.updated).toLocaleString()}` : "";
 }
@@ -339,7 +341,7 @@ async function refreshUsage() {
 }
 
 function cancelLinks(run, issue, rack, user) {
-  const tip = "Opens this job's issue on GitHub: comment /cancel there to stop it (requester or collaborators)";
+  const tip = "Opens this job's issue on GitHub: comment /cancel there, or close the issue, to stop it (requester or collaborators)";
   const url = issue ? `https://github.com/${REPO}/issues/${issue}#new_comment_field`
     : user ? `https://github.com/${REPO}/issues?q=${encodeURIComponent(`is:issue author:${user} "run ${rack}"`)}` : "";
   const act = `<a class="cancel" href="${run.html_url}" target="_blank" title="Collaborators: opens the job on GitHub; click &quot;Cancel workflow&quot; there">actions</a>`;

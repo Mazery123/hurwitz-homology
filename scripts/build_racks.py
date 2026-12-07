@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from hurwitz_homology import native, rack_from_spec
+from hurwitz_homology import native, naming, rack_from_spec
 from hurwitz_homology.iso import find_isomorphism, invariant
 
 DUMP = Path(__file__).resolve().parents[1] / "native" / "build" / "dump-rack"
@@ -77,12 +77,13 @@ def mark_isomorphic(entries):
 
 
 def main(data):
-    entries = []
+    entries, names = [], {}
     for spec, family in SPECS:
         r = rack_from_spec(spec)
         entries.append({"id": slug(spec), "spec": spec, "name": r.name, "size": len(r),
                         "group_order": r.group_order, "components": r.num_colors,
                         "speed": native.speed_class(r), "family": family})
+        names[entries[-1]["id"]] = naming.describe(spec, r)
     for name in INSTANCES:
         order, size = instance_info(name)
         entries.append({"id": slug(name), "instance": name, "name": name, "size": size,
@@ -93,6 +94,14 @@ def main(data):
     known = {e["id"] for e in entries}
     entries += [e for e in old if e["id"] not in known]
     mark_isomorphic(entries)
+    for e in entries:
+        d = dict(names.get(e["id"]) or {})
+        if d:
+            also = d.pop("also", []) + e.get("also", [])
+            e.update(d)
+            e["also"] = [x for x in dict.fromkeys(also) if x != e["name"]]
+            if not e["also"]:
+                del e["also"]
     path.write_text(json.dumps(entries, indent=1) + "\n")
     for e in entries:
         if e.get("same_as"):

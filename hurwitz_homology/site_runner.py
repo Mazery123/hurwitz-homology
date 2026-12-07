@@ -119,7 +119,9 @@ def multigrade_args(entry: Dict, checkpoint_dir: Path, n: int) -> List[str]:
         while m < 64 and native.graded_order(r, m) <= cap:
             m += 1
     if native.graded_order(r, m - 1) > native.MAX_GROUP:
-        raise ValueError(f"grading group |G|*{m}^{r.num_colors} is too large; lower n")
+        top = next((k for k in range(n, 0, -1) if native.graded_order(r, k) <= native.MAX_GROUP), 0)
+        raise ValueError(f"grading group |G|*{m}^{r.num_colors} is too large for {r.num_colors} components; "
+                         + (f"multidegrees fit up to n = {top}" if top else "run Hur without multidegrees"))
     mfile.write_text(str(m))
     path, comp = checkpoint_dir / "rack-mg.txt", checkpoint_dir / "components.txt"
     native.write_rack_file(r, str(path), m - 1)

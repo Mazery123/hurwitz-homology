@@ -78,7 +78,7 @@
       <span id="rmsg" class="meta" role="status"></span>
     </form>
     <p class="meta" id="runhelp">Opens GitHub in a new tab; submit the issue to start. Public runs allow up to 60 minutes. Progress is saved when time runs out; request the same j again to resume.</p>
-    <p id="mgbar" class="meta" hidden>n = <select id="mgn"></select> · rows are multidegrees (n<sub>1</sub>,…,n<sub>k</sub>) (letters from each component, in the order of the rack's components), columns are j</p>
+    <p id="mgbar" class="meta" hidden>view <select id="mgview"><option value="n">fixed n</option><option value="slice">slice (one n<sub>i</sub> free)</option></select> · <span id="mgnwrap">n = <select id="mgn"></select></span><span id="mgslice"></span> · <span id="mghelp"></span></p>
     <h3>Betti numbers</h3>
     <p class="meta">For Hur and CHur, columns are n and rows are homology degree j. For multidegrees, columns are j. A ? means not computed yet; 0 means zero. Wide tables scroll horizontally.</p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Betti numbers, scroll horizontally for more columns"><table id="betti"></table></div>

@@ -76,20 +76,51 @@ function renderMulti(table) {
   const mg = table.multigrade || {}, ns = Object.keys(mg).map(Number).sort((a, b) => a - b), sel = $("#mgn");
   $("#mgbar").hidden = !ns.length;
   if (!ns.length) { $("#betti").innerHTML = "<tr><td>no data yet: press Request run</td></tr>"; $("#tupdated").textContent = ""; return; }
-  const keep = Number(sel.value);
-  sel.innerHTML = ns.map(n => `<option>${n}</option>`).join("");
-  sel.value = ns.includes(keep) ? keep : ns[ns.length - 1];
-  const n = Number(sel.value), part = mg[n], degs = Object.keys(part).sort((a, b) => {
-    const x = a.split("_").map(Number), y = b.split("_").map(Number);
-    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return y[i] - x[i];
-    return 0;
-  });
-  const maxJ = Math.max(...degs.map(d => part[d].length - 1)), top = Math.max(maxJ, 0);
-  let h = `<tr><th>(n<sub>1</sub>,…,n<sub>k</sub>)</th>${Array.from({length: top + 1}, (_, j) => `<th>j=${j}</th>`).join("")}</tr>`;
   const cell = v => v === undefined ? `<td class="na">?</td>` : `<td class="${v === 0 ? "z" : ""}">${v}</td>`;
-  for (const d of degs) h += `<tr><th>(${d.split("_").join(", ")})</th>${Array.from({length: top + 1}, (_, j) => cell(part[d][j])).join("")}</tr>`;
-  const tot = (table.rows || {})[n] || [];
-  h += `<tr class="total"><th>total</th>${Array.from({length: top + 1}, (_, j) => cell(tot[j])).join("")}</tr>`;
+  const jcols = top => Array.from({length: top + 1}, (_, j) => `<th>j=${j}</th>`).join("");
+  const slice = $("#mgview").value === "slice";
+  $("#mgnwrap").hidden = slice; $("#mgslice").hidden = !slice;
+  let h;
+  if (slice) {
+    const N = ns[ns.length - 1], k = Object.keys(mg[N])[0].split("_").length;
+    const box = $("#mgslice"), prev = [...box.querySelectorAll("select")].map(x => x.value);
+    if (box.dataset.k !== String(k) || box.dataset.n !== String(N)) {
+      const opts = Array.from({length: N + 1}, (_, v) => `<option>${v}</option>`).join("");
+      box.innerHTML = `free <select data-free>${Array.from({length: k}, (_, i) => `<option value="${i}">n<sub>${i + 1}</sub></option>`).join("")}</select>` +
+        Array.from({length: k}, (_, i) => `<span data-i="${i}"> n<sub>${i + 1}</sub> = <select data-fix="${i}">${opts}</select></span>`).join("");
+      box.dataset.k = k; box.dataset.n = N;
+      box.querySelectorAll("select").forEach((x, i) => { if (prev[i] !== undefined && [...x.options].some(o => o.value === prev[i])) x.value = prev[i]; x.onchange = () => refreshDetail(); });
+    }
+    const free = Number(box.querySelector("[data-free]").value);
+    const fix = [...box.querySelectorAll("[data-fix]")].map(x => Number(x.value));
+    box.querySelectorAll("[data-i]").forEach(x => x.hidden = Number(x.dataset.i) === free);
+    const rest = fix.reduce((s, v, i) => s + (i === free ? 0 : v), 0), rows = [];
+    for (let v = 0; v + rest <= N; v++) {
+      if (v + rest === 0) continue;
+      const d = fix.map((x, i) => i === free ? v : x);
+      rows.push([v, d, (mg[v + rest] || {})[d.join("_")] || (mg[v + rest] ? [] : undefined)]);
+    }
+    const top = Math.max(0, ...rows.map(r => (r[2] || []).length - 1));
+    h = `<tr><th>n<sub>${free + 1}</sub></th><th>(n<sub>1</sub>,…,n<sub>k</sub>)</th>${jcols(top)}</tr>`;
+    for (const [v, d, row] of rows) h += `<tr><th>${v}</th><th>(${d.join(", ")})</th>${Array.from({length: top + 1}, (_, j) => j >= v + rest ? "<td></td>" : row === undefined ? cell(undefined) : cell(row[j] === undefined && row.length === 0 ? 0 : row[j])).join("")}</tr>`;
+    if (!rows.length) h = "<tr><td>the fixed n<sub>i</sub> already exceed the largest computed n</td></tr>";
+    $("#mghelp").innerHTML = `rows are n<sub>${free + 1}</sub> with the other n<sub>i</sub> fixed (components in the rack's order), columns are j; filled up to total n = ${N}`;
+  } else {
+    const keep = Number(sel.value);
+    sel.innerHTML = ns.map(n => `<option>${n}</option>`).join("");
+    sel.value = ns.includes(keep) ? keep : ns[ns.length - 1];
+    const n = Number(sel.value), part = mg[n], degs = Object.keys(part).sort((a, b) => {
+      const x = a.split("_").map(Number), y = b.split("_").map(Number);
+      for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return y[i] - x[i];
+      return 0;
+    });
+    const top = Math.max(0, ...degs.map(d => part[d].length - 1));
+    h = `<tr><th>(n<sub>1</sub>,…,n<sub>k</sub>)</th>${jcols(top)}</tr>`;
+    for (const d of degs) h += `<tr><th>(${d.split("_").join(", ")})</th>${Array.from({length: top + 1}, (_, j) => cell(part[d][j])).join("")}</tr>`;
+    const tot = (table.rows || {})[n] || [];
+    h += `<tr class="total"><th>total</th>${Array.from({length: top + 1}, (_, j) => cell(tot[j])).join("")}</tr>`;
+    $("#mghelp").innerHTML = "rows are multidegrees (n<sub>1</sub>,…,n<sub>k</sub>) (letters from each component, in the order of the rack's components), columns are j";
+  }
   $("#betti").innerHTML = h;
   $("#tupdated").textContent = table.updated ? `updated ${new Date(table.updated).toLocaleString()}` : "";
 }
@@ -363,7 +394,7 @@ async function init() {
   $("#famchips").onclick = e => { const b = e.target.closest(".chip"); if (b) { famFilter = b.dataset.f; renderList(); } };
   $("#runform").onsubmit = dispatch;
   $("#ract").onclick = runViaActions;
-  $("#mgn").onchange = () => refreshDetail();
+  $("#mgn").onchange = $("#mgview").onchange = () => refreshDetail();
   [racks, summary] = await Promise.all([getJSON("racks.json", []), getJSON("summary.json", {})]);
   renderList();
   let h = location.hash === "#list" ? "" : decodeURIComponent(location.hash.slice(1));

@@ -3,6 +3,6 @@
  "user": "Mazery123",
  "start": 1796605360.2778366,
  "privileged": true,
- "minutes": 60.0,
- "state": "running"
+ "minutes": 2.0,
+ "state": "success"
 }

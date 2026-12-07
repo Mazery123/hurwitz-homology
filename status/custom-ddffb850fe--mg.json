@@ -5,17 +5,17 @@
   "multi"
  ],
  "field": "F31",
- "state": "running",
+ "state": "done",
  "k": 4,
  "target_n": 20,
- "completed_n": 18,
- "current_n": 18,
- "sectors": "29/29",
- "elapsed_s": 56.6,
- "mem_mib": 573.4,
- "peak_mib": 784.5,
+ "completed_n": 20,
+ "current_n": 20,
+ "sectors": "32/32",
+ "elapsed_s": 72.4,
+ "mem_mib": 593.8,
+ "peak_mib": 785.7,
  "started": "2026-12-07T01:02:42Z",
- "updated": "2026-12-07T01:03:39Z",
+ "updated": "2026-12-07T01:03:54Z",
  "run_url": "https://github.com/Mazery123/hurwitz-homology/actions/runs/47726261965",
  "attempt": 1,
  "auto_resume": false,
@@ -92,6 +92,14 @@
   "18": {
    "seconds": 6.8,
    "peak_mib": 784.5
+  },
+  "19": {
+   "seconds": 7.9,
+   "peak_mib": 784.5
+  },
+  "20": {
+   "seconds": 7.8,
+   "peak_mib": 785.7
   }
  },
  "message": "",
